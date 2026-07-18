@@ -59,11 +59,11 @@ Der Zugriffstoken gehört ausschließlich auf die verwalteten Geräte der Lehrkr
 
 ### Grenze des Kern-Webservice für die Vorgangsverwaltung
 
-Für einen Apple-Kurzbefehl ist der Kernendpunkt `core_completion_override_activity_completion_status` geeignet: Er überschreibt den Abschluss eines bestimmten Schülers in einer vorhandenen Aktivität. Moodle dokumentiert jedoch keinen gleichwertigen, stabilen Kern-Webservice zum Anlegen einer beliebigen Kursaktivität samt Titel, Abschlussregel und Zugriffsrestriktionen. `core_course_edit_module` bearbeitet nur ein bereits vorhandenes Kursmodul (etwa Sichtbarkeit, Duplizieren oder Löschen); `core_course_create_courses` legt ganze Kurse an, nicht einzelne Seiten oder Aktivitäten.
+Für einen Apple-Kurzbefehl ist der Kernendpunkt `core_completion_override_activity_completion_status` geeignet: Er überschreibt den Abschluss eines bestimmten Schülers in einer vorhandenen Aktivität. Moodle dokumentiert jedoch keinen gleichwertigen, stabilen Kern-Webservice zum Anlegen einer beliebigen Kursaktivität samt Titel, Abschlussregel und Zugriffsrestriktionen. Die ältere MoodleDocs-Funktionsliste führt `core_course_edit_module` als Bearbeitung vorhandener Module auf, doch die API-Dokumentation der konkreten Schulinstanz listet ihn nicht. Damit ist er dort nicht als verfügbarer Endpunkt nutzbar. `core_course_duplicate_course` kopiert nur einen ganzen Kurs, nicht eine einzelne Aktivität.
 
 Die Schülerauswahl kann für Ausnahmefälle teilweise vorbereitet werden: `core_group_create_groups` und `core_group_add_group_members` legen Gruppen an und füllen sie. Das Verknüpfen einer solchen Gruppe als konkrete Zugriffsrestriktion einer neuen Aktivität ist aber keine dokumentierte Kern-Webservice-Operation. Ohne eigene Erweiterung ist daher der belastbare Zuschnitt:
 
-1. Lehrkraft erstellt bzw. dupliziert den schlanken **Vorgang** in Moodle selbst; eine vorgefertigte, unsichtbare Vorlagenaktivität reduziert die Eingaben.
+1. Lehrkraft erstellt oder dupliziert den schlanken **Vorgang** in Moodle selbst; eine vorgefertigte, unsichtbare Vorlagenaktivität reduziert die Eingaben.
 2. Der Kurzbefehl liest Teilnehmer und Abschlusszustände und setzt für vorhandene Vorgänge die gewählten Abschlüsse – je Schüler ein Override-Aufruf; ein Kern-Bulk-Endpunkt ist nicht belegt.
 3. Teilmengenvorgänge bleiben die Ausnahme und erhalten ihre Voraussetzung oder Gruppenrestriktion zunächst im Moodle-UI.
 
