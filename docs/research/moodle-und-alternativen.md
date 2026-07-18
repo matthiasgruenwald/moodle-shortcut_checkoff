@@ -57,6 +57,18 @@ Moodle bietet ein Webservice-Framework; die API-Dokumentation der konkreten Inst
 
 Der Zugriffstoken gehört ausschließlich auf die verwalteten Geräte der Lehrkräfte, darf nicht in einen geteilten Kurzbefehl oder in Schülergeräte gelangen und muss bei Geräteverlust widerrufen werden. Vor Freigabe sind die Fähigkeiten des Dienstnutzers und die Rückgaben mit einem Testkurs zu prüfen. Ein Kurzbefehl ist kein Ersatz für eine Server-seitige Rechteprüfung; Moodle muss jede Aktion anhand der Kursrolle autorisieren.
 
+### Grenze des Kern-Webservice für die Vorgangsverwaltung
+
+Für einen Apple-Kurzbefehl ist der Kernendpunkt `core_completion_override_activity_completion_status` geeignet: Er überschreibt den Abschluss eines bestimmten Schülers in einer vorhandenen Aktivität. Moodle dokumentiert jedoch keinen gleichwertigen, stabilen Kern-Webservice zum Anlegen einer beliebigen Kursaktivität samt Titel, Abschlussregel und Zugriffsrestriktionen. `core_course_edit_module` bearbeitet nur ein bereits vorhandenes Kursmodul (etwa Sichtbarkeit, Duplizieren oder Löschen); `core_course_create_courses` legt ganze Kurse an, nicht einzelne Seiten oder Aktivitäten.
+
+Die Schülerauswahl kann für Ausnahmefälle teilweise vorbereitet werden: `core_group_create_groups` und `core_group_add_group_members` legen Gruppen an und füllen sie. Das Verknüpfen einer solchen Gruppe als konkrete Zugriffsrestriktion einer neuen Aktivität ist aber keine dokumentierte Kern-Webservice-Operation. Ohne eigene Erweiterung ist daher der belastbare Zuschnitt:
+
+1. Lehrkraft erstellt bzw. dupliziert den schlanken **Vorgang** in Moodle selbst; eine vorgefertigte, unsichtbare Vorlagenaktivität reduziert die Eingaben.
+2. Der Kurzbefehl liest Teilnehmer und Abschlusszustände und setzt für vorhandene Vorgänge die gewählten Abschlüsse – je Schüler ein Override-Aufruf; ein Kern-Bulk-Endpunkt ist nicht belegt.
+3. Teilmengenvorgänge bleiben die Ausnahme und erhalten ihre Voraussetzung oder Gruppenrestriktion zunächst im Moodle-UI.
+
+Das konkrete, installationsspezifische API-Angebot muss vor dem Pilot in *Website-Administration → Server → Webservices → API-Dokumentation* gegen die dortige Moodle-Version geprüft werden.
+
 ## Prüffund: „Fortschrittsliste“ / Checklist
 
 Die im deutschsprachigen Moodle-Kontext teils als **„Fortschrittsliste“** bezeichnete Aktivität ist sehr wahrscheinlich das contributed Plugin **Checklist** (`mod_checklist`) von Davo Smith – nicht die Moodle-Kernfunktion „Aktivitätsabschluss“. Die offizielle Moodle-Dokumentation bezeichnet es ausdrücklich als *add-on*; die Schnellhilfe sagt ebenfalls, dass Aktivität und zugehöriger Block vom Administrator aus dem Plugin-Verzeichnis installiert werden müssen. Es darf deshalb weder für den MVP vorausgesetzt noch über die vorhandenen Webservice-Rechte „nachinstalliert“ werden. Falls es auf der Schulinstanz bereits vorhanden ist oder später bewusst genehmigt wird, ist es eine ernsthafte Vergleichsoption. Der aktuelle Quellstand deklariert Unterstützung für Moodle 4.1 bis 5.2; die konkrete Moodle-Version der Schule und die installierte Plugin-Version müssen dennoch geprüft werden.
