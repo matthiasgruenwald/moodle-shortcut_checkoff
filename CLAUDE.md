@@ -1,0 +1,13 @@
+## Agent skills
+
+### Issue tracker
+
+Issues liegen im privaten GitHub-Repository; externe Pull Requests sind keine Triage-Anfragen. Siehe `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Die fünf Standardlabels bilden die Triage-Rollen ab. Siehe `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-Context: Das Glossar liegt in `CONTEXT.md`; wichtige Architekturentscheidungen liegen unter `docs/adr/`. Siehe `docs/agents/domain.md`.

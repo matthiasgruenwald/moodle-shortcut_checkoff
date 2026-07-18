@@ -1,0 +1,25 @@
+# Abhaklisten
+
+## Glossar
+
+- **Abhaklisten-System**: Das gemeinsame digitale System, mit dem Lehrkräfte offene und erledigte schulbezogene Vorgänge je Schüler verwalten.
+- **Vorgang**: Eine konkrete, für einen oder mehrere Schüler nachzuverfolgende Anforderung, etwa die Rückgabe eines Elternbriefs.
+- **Abhaken**: Das Markieren eines Vorgangs als erledigt für einen bestimmten Schüler.
+- **Abhakprotokoll**: Die nachvollziehbare Aufzeichnung, welche Lehrkraft einen Vorgang für welchen Schüler zu welchem Zeitpunkt als erledigt markiert hat.
+- **Schülertransparenz**: Eine Ansicht, in der Schüler ihre eigenen offenen bzw. erledigten Vorgänge einsehen können.
+- **Moodle**: Die bevorzugte bestehende Plattform, weil Nutzerkonten und Kurskontext bereits vorhanden sind; eine Alternative bleibt zulässig, wenn sie die Anforderungen wesentlich besser erfüllt.
+- **Kursmitgliedschaft**: Die bestehende Moodle-Einschreibung ist die maßgebliche Schülerquelle für das Abhaklisten-System. Namen und Zugehörigkeiten werden nicht manuell gepflegt.
+- **Kursübergreifende Nutzbarkeit**: Der Ablauf muss für jeden Moodle-Kurs mit Lehrkräften und Schülern wiederverwendbar sein; ein einzelner Klassen-Kurs ist lediglich der erste produktive Einsatz.
+- **Lehrkraft**: Eine im Kurs als Trainer eingetragene Person, die dieselben Vorgänge und Bearbeitungsrechte wie die andere Lehrkraft hat.
+
+## Umfang der ersten Version
+
+- Vorgänge lassen sich für mehrere Schüler anlegen und für einzelne oder mehrere Schüler als erledigt markieren.
+- Lehrkräfte können offene Vorgänge je Schüler und je Vorgang auswerten.
+- Schülertransparenz wird von Beginn an berücksichtigt; falls sie sich nicht sinnvoll mit den übrigen Kernabläufen verbinden lässt, wird die Plattformentscheidung erneut geprüft.
+- Erinnerungen, Dateien und Fristen gehören nicht zur ersten Version.
+- Schüler können nur ihre eigenen Vorgänge einsehen.
+- Die Schüleransicht zeigt offene und erledigte eigene Vorgänge und bietet einen Filter auf ausschließlich offene Vorgänge; Daten anderer Schüler bleiben unsichtbar.
+- Die Lehrkraftoberfläche muss auf dem iPhone schnell durchsuchbar, über eine Auswahl schnell auffindbar, zügig um neue Vorgänge ergänzbar und für Mehrfachauswahl übersichtlich sein.
+- Ein Kurzbefehl darf den Ablauf beschleunigen, ist aber keine Voraussetzung für die Grundfunktion.
+- Abhakänderungen müssen im Abhakprotokoll nachvollziehbar sein.
