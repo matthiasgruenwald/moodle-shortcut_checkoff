@@ -12,6 +12,7 @@
 - **Kursübergreifende Nutzbarkeit**: Der Ablauf muss für jeden Moodle-Kurs mit Lehrkräften und Schülern wiederverwendbar sein; ein einzelner Klassen-Kurs ist lediglich der erste produktive Einsatz.
 - **Lehrkraft**: Eine im Kurs als Trainer eingetragene Person, die dieselben Vorgänge und Bearbeitungsrechte wie die andere Lehrkraft hat.
 - **Teilmengenvorgang**: Ein Vorgang, der nur bestimmte Schüler eines Kurses betrifft. Er ist ausschließlich für diese Schüler sichtbar und wird bevorzugt über Moodle-Voraussetzungen, bei Bedarf über Gruppen, eingeschränkt.
+- **Kursgebundener Kurzbefehl**: Ein Kurzbefehl, der fest einem Moodle-Kurs zugeordnet ist. Für jeden weiteren Kurs wird ein eigener Kurzbefehl eingerichtet; die erste Version bietet kein kursübergreifendes Auswahlmenü.
 
 ## Umfang der ersten Version
 
@@ -25,3 +26,4 @@
 - Ein Kurzbefehl darf den Ablauf beschleunigen, ist aber keine Voraussetzung für die Grundfunktion.
 - Abhakänderungen müssen im Abhakprotokoll nachvollziehbar sein.
 - Teilmengenvorgänge sind ein Ausnahmefall; für nicht betroffene Schüler bleiben sie vollständig unsichtbar.
+- Die erste Version verwendet pro Moodle-Kurs einen eigenen kursgebundenen Kurzbefehl.
