@@ -11,6 +11,7 @@
 - **Kursmitgliedschaft**: Die bestehende Moodle-Einschreibung ist die maßgebliche Schülerquelle für das Abhaklisten-System. Namen und Zugehörigkeiten werden nicht manuell gepflegt.
 - **Kursübergreifende Nutzbarkeit**: Der Ablauf muss für jeden Moodle-Kurs mit Lehrkräften und Schülern wiederverwendbar sein; ein einzelner Klassen-Kurs ist lediglich der erste produktive Einsatz.
 - **Lehrkraft**: Eine im Kurs als Trainer eingetragene Person, die dieselben Vorgänge und Bearbeitungsrechte wie die andere Lehrkraft hat.
+- **Teilmengenvorgang**: Ein Vorgang, der nur bestimmte Schüler eines Kurses betrifft. Er ist ausschließlich für diese Schüler sichtbar und wird bevorzugt über Moodle-Voraussetzungen, bei Bedarf über Gruppen, eingeschränkt.
 
 ## Umfang der ersten Version
 
@@ -23,3 +24,4 @@
 - Die Lehrkraftoberfläche muss auf dem iPhone schnell durchsuchbar, über eine Auswahl schnell auffindbar, zügig um neue Vorgänge ergänzbar und für Mehrfachauswahl übersichtlich sein.
 - Ein Kurzbefehl darf den Ablauf beschleunigen, ist aber keine Voraussetzung für die Grundfunktion.
 - Abhakänderungen müssen im Abhakprotokoll nachvollziehbar sein.
+- Teilmengenvorgänge sind ein Ausnahmefall; für nicht betroffene Schüler bleiben sie vollständig unsichtbar.
