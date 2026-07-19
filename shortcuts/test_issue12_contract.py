@@ -66,15 +66,15 @@ def main() -> int:
     assert "Vorgang auswählen" in prompts, "Weg Vorgänge fehlt"
     assert "Schüler auswählen" in prompts, "Weg Schüler fehlt"
     assert "Offene Schüler hinzufügen" in prompts, "Offene Schülerliste fehlt"
-    assert "Erledigte Schüler entfernen" in prompts, "Erledigte Schülerliste fehlt"
+    assert "Erledigte Schüler kontrollieren/entfernen" in prompts, "Erledigte Schülerliste fehlt"
     assert "Offene Vorgänge hinzufügen" in prompts, "Offene Vorgangsliste fehlt"
-    assert "Erledigte Vorgänge entfernen" in prompts, "Erledigte Vorgangsliste fehlt"
+    assert "Erledigte Vorgänge kontrollieren/entfernen" in prompts, "Erledigte Vorgangsliste fehlt"
 
     sources = prompt_sources(actions)
     assert sources["Offene Schüler hinzufügen"] == "Offene Schüler Auswahltexte"
-    assert sources["Erledigte Schüler entfernen"] == "Erledigte Schüler Auswahltexte"
+    assert sources["Erledigte Schüler kontrollieren/entfernen"] == "Erledigte Schüler Auswahltexte"
     assert sources["Offene Vorgänge hinzufügen"] == "Offene Vorgang Auswahltexte"
-    assert sources["Erledigte Vorgänge entfernen"] == "Erledigte Vorgang Auswahltexte"
+    assert sources["Erledigte Vorgänge kontrollieren/entfernen"] == "Erledigte Vorgang Auswahltexte"
 
     texts = list(text_action_strings(actions))
     assert any("core_course_get_contents" in text for text in texts), "Sichtbarkeit wird nicht gelesen"
@@ -90,6 +90,9 @@ def main() -> int:
     visible_strings = "\n".join(strings([parameters for _, parameters in actions]))
     assert "Schüler Dictionary" not in visible_strings, "Teilnehmerantwort ist eine Liste, kein users-Dictionary"
     assert "users" not in list(dictionary_keys(actions)), "Teilnehmerantwort darf nicht über users gelesen werden"
+    assert "roles.1.shortname" in list(dictionary_keys(actions)), "Schüler müssen über die Moodle-Rolle student gefiltert werden"
+    assert "⟦" not in visible_strings and "⟧" not in visible_strings, "Moodle-IDs dürfen nicht sichtbar in Auswahllisten stehen"
+    assert "Anzahl zu entfernende Schüler" in visible_strings, "Entfernen-Abfrage muss leere Auswahl überspringen"
     assert "Entfernen" in visible_strings and "Nicht entfernen" in visible_strings, "Rücknahmebestätigung fehlt"
     assert "🟩" in visible_strings and "🟥" in visible_strings, "Statusmarkierung fehlt"
     assert "── Erledigt ──" in visible_strings, "Status-Trenner fehlt"
