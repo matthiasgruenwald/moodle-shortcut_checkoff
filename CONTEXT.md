@@ -3,7 +3,7 @@
 ## Glossar
 
 - **Abhaklisten-System**: Das gemeinsame digitale System, mit dem Lehrkräfte offene und erledigte schulbezogene Vorgänge je Schüler verwalten.
-- **Vorgang**: Eine konkrete, für einen oder mehrere Schüler nachzuverfolgende Anforderung, etwa die Rückgabe eines Elternbriefs.
+- **Vorgang**: Eine konkrete, für einen oder mehrere Schüler nachzuverfolgende Anforderung, etwa die Rückgabe eines Elternbriefs, ein zu zeigendes Zeugnis oder eine Unterschrift. In der ersten Version wird ein Vorgang durch eine Moodle-Aktivität „Aufgabe“ umgesetzt.
 - **Abhaken**: Das Markieren eines Vorgangs als erledigt für einen bestimmten Schüler.
 - **Abhakprotokoll**: Die nachvollziehbare Aufzeichnung, welche Lehrkraft einen Vorgang für welchen Schüler zu welchem Zeitpunkt als erledigt markiert hat.
 - **Schülertransparenz**: Eine Ansicht, in der Schüler ihre eigenen offenen bzw. erledigten Vorgänge einsehen können.
@@ -17,9 +17,10 @@
 ## Umfang der ersten Version
 
 - Vorgänge lassen sich für mehrere Schüler anlegen und für einzelne oder mehrere Schüler als erledigt markieren.
+- Die Lehrkraft kann offene Vorgänge auch aus der Schüleransicht einzeln oder gesammelt abhaken.
 - Lehrkräfte können offene Vorgänge je Schüler und je Vorgang auswerten.
 - Schülertransparenz wird von Beginn an berücksichtigt; falls sie sich nicht sinnvoll mit den übrigen Kernabläufen verbinden lässt, wird die Plattformentscheidung erneut geprüft.
-- Erinnerungen, Dateien und Fristen gehören nicht zur ersten Version.
+- Ein Vorgang kann einen optionalen Abgabetermin haben; Erinnerungen und Dateien gehören nicht zur ersten Version.
 - Schüler können nur ihre eigenen Vorgänge einsehen.
 - Die Schüleransicht zeigt offene und erledigte eigene Vorgänge und bietet einen Filter auf ausschließlich offene Vorgänge; Daten anderer Schüler bleiben unsichtbar.
 - Die Lehrkraftoberfläche muss auf dem iPhone schnell durchsuchbar, über eine Auswahl schnell auffindbar, zügig um neue Vorgänge ergänzbar und für Mehrfachauswahl übersichtlich sein.
