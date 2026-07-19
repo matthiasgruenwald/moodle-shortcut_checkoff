@@ -16,6 +16,34 @@ def values(actions):
         )
 
 
+def strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from strings(item)
+
+
+def prompt_sources(actions):
+    sources = {}
+    for identifier, parameters in actions:
+        if identifier != "is.workflow.actions.choosefromlist":
+            continue
+        prompt = parameters.get("WFChooseFromListActionPrompt")
+        source = parameters.get("WFInput", {}).get("Value", {}).get("VariableName")
+        sources[prompt] = source
+    return sources
+
+
+def text_action_strings(actions):
+    for identifier, parameters in actions:
+        if identifier == "is.workflow.actions.gettext":
+            yield from strings(parameters.get("WFTextActionText", {}))
+
+
 def main() -> int:
     with SOURCE.open("rb") as source:
         workflow = plistlib.load(source)
@@ -31,21 +59,34 @@ def main() -> int:
     ]
     assert "Vorgang auswählen" in prompts, "Weg Vorgänge fehlt"
     assert "Schüler auswählen" in prompts, "Weg Schüler fehlt"
-    assert "Offene Schüler auswählen" in prompts, "Offene Schülerliste fehlt"
-    assert "Erledigte Schüler auswählen" in prompts, "Erledigte Schülerliste fehlt"
-    assert "Offene Vorgänge auswählen" in prompts, "Offene Vorgangsliste fehlt"
-    assert "Erledigte Vorgänge auswählen" in prompts, "Erledigte Vorgangsliste fehlt"
+    assert "Offene Schüler hinzufügen" in prompts, "Offene Schülerliste fehlt"
+    assert "Erledigte Schüler entfernen" in prompts, "Erledigte Schülerliste fehlt"
+    assert "Offene Vorgänge hinzufügen" in prompts, "Offene Vorgangsliste fehlt"
+    assert "Erledigte Vorgänge entfernen" in prompts, "Erledigte Vorgangsliste fehlt"
 
-    xml = SOURCE.read_text(encoding="utf-8")
-    assert "core_course_get_contents" in xml, "Sichtbarkeit wird nicht gelesen"
-    assert "core_completion_get_activities_completion_status" in xml, "Statusabgleich fehlt"
-    assert "core_completion_override_activity_completion_status" in xml, "Änderungsschreiben fehlt"
-    assert "newstate=0" in xml, "Rücknahme fehlt"
-    assert "Entfernen" in xml and "Nicht entfernen" in xml, "Rücknahmebestätigung fehlt"
-    assert "🟩" in xml and "🟥" in xml, "Statusmarkierung fehlt"
-    assert "── Erledigt ──" in xml, "Status-Trenner fehlt"
-    assert "Trenner wird ignoriert" in xml, "Trenner muss beim Schreiben ignoriert werden"
-    assert "Neuer Vorgang" in xml, "Startmenü ist unvollständig"
+    sources = prompt_sources(actions)
+    assert sources["Offene Schüler hinzufügen"] == "Offene Schüler Auswahltexte"
+    assert sources["Erledigte Schüler entfernen"] == "Erledigte Schüler Auswahltexte"
+    assert sources["Offene Vorgänge hinzufügen"] == "Offene Vorgang Auswahltexte"
+    assert sources["Erledigte Vorgänge entfernen"] == "Erledigte Vorgang Auswahltexte"
+
+    texts = list(text_action_strings(actions))
+    assert any("core_course_get_contents" in text for text in texts), "Sichtbarkeit wird nicht gelesen"
+    assert sum("core_completion_get_activities_completion_status" in text for text in texts) >= 4, "Statusabgleich fehlt"
+    overrides = [
+        text for text in texts
+        if "core_completion_override_activity_completion_status" in text
+    ]
+    assert len(overrides) >= 4, "Änderungsschreiben fehlt"
+    assert sum("newstate=1" in text for text in overrides) >= 2, "Hinzufügen muss beide Wege abdecken"
+    assert sum("newstate=0" in text for text in overrides) >= 2, "Entfernen muss beide Wege abdecken"
+
+    visible_strings = "\n".join(strings([parameters for _, parameters in actions]))
+    assert "Entfernen" in visible_strings and "Nicht entfernen" in visible_strings, "Rücknahmebestätigung fehlt"
+    assert "🟩" in visible_strings and "🟥" in visible_strings, "Statusmarkierung fehlt"
+    assert "── Erledigt ──" in visible_strings, "Status-Trenner fehlt"
+    assert "Trenner wird ignoriert" in visible_strings, "Trenner muss beim Schreiben ignoriert werden"
+    assert "Neuer Vorgang" in visible_strings, "Startmenü ist unvollständig"
     return 0
 
 

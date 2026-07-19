@@ -1,75 +1,153 @@
 #!/usr/bin/env python3
-"""Build the issue-12 Shortcut XML from its explicit action graph."""
-
+"""Generate the course-bound Moodle checklist Shortcut for Issue #12."""
 from pathlib import Path
 import plistlib
 import uuid
 
-
-ROOT = Path(__file__).parent
-SOURCE = ROOT / "Abhaklisten Kurskurzbefehl.xml"
-
-
-def token(variable):
-    return {"Value": {"VariableName": variable, "Type": "Variable"},
-            "WFSerializationType": "WFTextTokenAttachment"}
+FFFC = "￼"
+actions = []
 
 
-def action(identifier, **parameters):
-    return {"WFWorkflowActionIdentifier": identifier,
-            "WFWorkflowActionParameters": parameters}
-
-
-def comment(text):
-    return action("is.workflow.actions.comment", WFCommentActionText=text)
-
-
-def choose(prompt, source, multiple=False):
-    params = {"UUID": str(uuid.uuid4()).upper(),
-              "WFChooseFromListActionPrompt": prompt, "WFInput": token(source)}
-    if multiple:
-        params["WFChooseFromListActionSelectMultiple"] = True
-    return action("is.workflow.actions.choosefromlist", **params)
+def u(): return str(uuid.uuid4()).upper()
+def out(uid, name): return {"OutputUUID": uid, "OutputName": name, "Type": "ActionOutput"}
+def var(name): return {"VariableName": name, "Type": "Variable"}
+def attachment(ref): return {"Value": ref, "WFSerializationType": "WFTextTokenAttachment"}
+def if_input(ref): return {"Type": "Variable", "Variable": attachment(ref)}
+def token(*parts):
+    text, links = "", {}
+    for part in parts:
+        if isinstance(part, str): text += part
+        else:
+            offset = len(text.encode("utf-16-le")) // 2
+            links[f"{{{offset}, 1}}"] = part
+            text += FFFC
+    value = {"string": text}
+    if links: value["attachmentsByRange"] = links
+    return {"Value": value, "WFSerializationType": "WFTextTokenString"}
+def add(identifier, params=None, uid=None, name=None):
+    params = dict(params or {})
+    if uid: params["UUID"] = uid
+    if name: params["CustomOutputName"] = name
+    actions.append({"WFWorkflowActionIdentifier": f"is.workflow.actions.{identifier}", "WFWorkflowActionParameters": params})
+def note(text): add("comment", {"WFCommentActionText": text})
+def text(value, name):
+    uid = u(); add("gettext", {"WFTextActionText": token(value)}, uid, name); return uid
+def get(source, key, name):
+    uid = u(); add("getvalueforkey", {"WFInput": attachment(source), "WFDictionaryKey": token(key), "WFGetDictionaryValueType": "Value"}, uid, name); return uid
+def _url(function, extra, name):
+    uid = u(); add("gettext", {"WFTextActionText": token(var("REST-Endpunkt"), "?wstoken=", var("Moodle-Token"), "&wsfunction=", function, "&moodlewsrestformat=json", extra)}, uid, name); return uid
+def download(url_uid, name):
+    uid = u(); add("downloadurl", {"WFURL": token(out(url_uid, name.replace(" Antwort", " URL"))), "WFHTTPMethod": "GET"}, uid, name); return uid
+def choose(prompt, source, multi=False, name="Auswahl"):
+    uid = u(); p={"WFChooseFromListActionPrompt": prompt, "WFInput": attachment(source)}
+    if multi: p["WFChooseFromListActionSelectMultiple"] = True
+    add("choosefromlist", p, uid, name); return uid
+def match_id(source, item_name, id_name):
+    m = u(); add("text.match", {"WFMatchTextPattern": ".*⟦(\\d+)⟧$", "text": token(source)}, m, item_name)
+    g = u(); add("text.match.getgroup", {"WFGetGroupType": "Group At Index", "matches": attachment(out(m, item_name))}, g, id_name); return g
+def loop(source, body):
+    g=u(); add("repeat.each", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFInput":attachment(source)}); body(); add("repeat.each", {"GroupingIdentifier":g,"WFControlFlowMode":2},u())
+def setvar(source, name): add("setvariable", {"WFVariableName":name,"WFInput":attachment(source)})
+def completion(user_ref, cmid_ref, state, label):
+    status = _url("core_completion_get_activities_completion_status", "", f"{label} Status URL")
+    actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_completion_get_activities_completion_status&moodlewsrestformat=json&courseid=",var("Kurs-ID"),"&userid=",user_ref)
+    download(status, f"{label} Status Antwort")
+    override = _url("core_completion_override_activity_completion_status", "", f"{label} Override URL")
+    actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_completion_override_activity_completion_status&moodlewsrestformat=json&userid=",user_ref,"&cmid=",cmid_ref,"&newstate=",state)
+    download(override, f"{label} Override Antwort")
 
 
 def main():
-    with SOURCE.open("rb") as handle:
-        workflow = plistlib.load(handle)
-    actions = workflow["WFWorkflowActions"]
+    global actions
+    actions = []
 
-    # The existing network and write blocks remain the source of truth.  This
-    # interaction layer documents the status-toggle contract next to them.
-    menu_group = str(uuid.uuid4()).upper()
-    interaction = [
-        comment("Statusauswahl\n- 🟥 bedeutet offen und wird beim Antippen erledigt.\n- 🟩 bedeutet erledigt und wird erst nach Bestätigung entfernt.\n- ── Erledigt ── ist ein auswählbarer Trenner ohne Wirkung.\nTrenner wird ignoriert."),
-        action("is.workflow.actions.choosefrommenu",
-               GroupingIdentifier=menu_group, WFControlFlowMode=0,
-               WFMenuItems=["Vorgänge", "Schüler", "Neuer Vorgang"],
-               WFMenuPrompt="Abhaklisten"),
-        action("is.workflow.actions.choosefrommenu", GroupingIdentifier=menu_group,
-               WFControlFlowMode=1, WFMenuItemTitle="Vorgänge"),
-        choose("Vorgang auswählen", "Vorgang Auswahltexte"),
-        choose("Offene Schüler auswählen", "Schüler Auswahltexte", True),
-        choose("Erledigte Schüler auswählen", "Schüler Auswahltexte", True),
-        action("is.workflow.actions.choosefrommenu", GroupingIdentifier=menu_group,
-               WFControlFlowMode=1, WFMenuItemTitle="Schüler"),
-        choose("Schüler auswählen", "Schüler Auswahltexte"),
-        choose("Offene Vorgänge auswählen", "Vorgang Auswahltexte", True),
-        choose("Erledigte Vorgänge auswählen", "Vorgang Auswahltexte", True),
-        action("is.workflow.actions.choosefrommenu", GroupingIdentifier=menu_group,
-               WFControlFlowMode=1, WFMenuItemTitle="Neuer Vorgang"),
-        action("is.workflow.actions.alert", WFAlertActionTitle="Neuer Vorgang",
-               WFAlertActionMessage="Dieser Ablauf folgt nach dem stabilen Abhaken."),
-        action("is.workflow.actions.choosefrommenu", GroupingIdentifier=menu_group,
-               WFControlFlowMode=2),
-        comment("── Erledigt ──\nDer Trenner besitzt keine Moodle-ID. Die ID-Auswertung verarbeitet deshalb nur Einträge mit 🟥 oder 🟩."),
-        comment("core_course_get_contents liest die Sichtbarkeit der Moodle-Module.\ncore_completion_override_activity_completion_status verwendet beim Entfernen newstate=0.\nVor jeder Rücknahme erscheint die Wahl Entfernen oder Nicht entfernen."),
-    ]
-    # Keep the interactive catalogue after the established API flow until the
-    # next slice moves its status loops into the two menu branches.
-    actions.extend(interaction)
-    with SOURCE.open("wb") as handle:
-        plistlib.dump(workflow, handle, fmt=plistlib.FMT_XML, sort_keys=False)
+    note("Abhaklisten für einen Moodle-Kurs. 🟥 ist offen, 🟩 ist erledigt. Der Eintrag ── Erledigt ── ist ein Trenner und wird ignoriert.")
+    note("Shortcuts generated by Shortcuts Playground. May contain mistakes. Always check the shortcut's actions first.\nVor dem Unterricht einmal in Kurzbefehle prüfen.")
+    note("Konfiguration: Moodle-Basis ohne https://, persönlicher Moodle-Token und Kurs-ID.")
+    base=text("MOODLE-BASIS", "Moodle-Basis"); setvar(out(base,"Moodle-Basis"),"Moodle-Basis")
+    secret=text("MOODLE-TOKEN-HIER-EINTRAGEN", "Moodle-Token"); setvar(out(secret,"Moodle-Token"),"Moodle-Token")
+    course=text("123", "Kurs-ID"); setvar(out(course,"Kurs-ID"),"Kurs-ID")
+    endpoint=text("https://"+FFFC+"/webservice/rest/server.php", "REST-Endpunkt"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token("https://",var("Moodle-Basis"),"/webservice/rest/server.php"); setvar(out(endpoint,"REST-Endpunkt"),"REST-Endpunkt")
+
+    note("- core_course_get_contents wird für die Sichtbarkeit der Kursmodule verwendet.\n- Die versteckte Vorlage wird nicht in Auswahltexte übernommen.")
+    contents_url=_url("core_course_get_contents", "", "Kursinhalt URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_course_get_contents&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
+    contents=download(contents_url,"Kursinhalt Antwort"); add("detect.dictionary", {"WFInput":attachment(out(contents,"Kursinhalt Antwort"))}, u(), "Kursinhalt Dictionary")
+    assign_url=_url("mod_assign_get_assignments", "", "Vorgänge URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=mod_assign_get_assignments&moodlewsrestformat=json&courseids[0]=",var("Kurs-ID"))
+    assign=download(assign_url,"Vorgänge Antwort"); add("detect.dictionary", {"WFInput":attachment(out(assign,"Vorgänge Antwort"))}, u(), "Vorgänge Dictionary")
+    assignments=get(out(actions[-1]["WFWorkflowActionParameters"]["UUID"],"Vorgänge Dictionary"),"courses.1.assignments","Vorgänge")
+    users_url=_url("core_enrol_get_enrolled_users", "", "Schüler URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_enrol_get_enrolled_users&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
+    users=download(users_url,"Schüler Antwort"); add("detect.dictionary", {"WFInput":attachment(out(users,"Schüler Antwort"))}, u(), "Schüler Dictionary")
+    students=get(out(actions[-1]["WFWorkflowActionParameters"]["UUID"],"Schüler Dictionary"),"users","Schüler")
+
+    def make_activity():
+        name=get(var("Repeat Item"),"name","Vorgang Name")
+        name_text=text(FFFC,"Vorgang Name Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(name,"Vorgang Name"))
+        note("- Die unsichtbare Moodle-Vorlage mit dem Namen Vorlage wird nicht angeboten.")
+        group=u(); add("conditional", {"GroupingIdentifier":group,"WFControlFlowMode":0,"WFCondition":5,"WFConditionalActionString":"Vorlage","WFInput":if_input(out(name_text,"Vorgang Name Text"))})
+        cmid=get(var("Repeat Item"),"cmid","Vorgang CMID"); label=text(FFFC+" ⟦"+FFFC+"⟧","Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(name,"Vorgang Name")," ⟦",out(cmid,"Vorgang CMID"),"⟧"); add("appendvariable", {"WFVariableName":"Vorgang Auswahltexte","WFInput":attachment(out(label,"Vorgang Text"))})
+        open_label=text("🟥 "+FFFC+" ⟦"+FFFC+"⟧","Offener Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Vorgang Name")," ⟦",out(cmid,"Vorgang CMID"),"⟧"); add("appendvariable", {"WFVariableName":"Offene Vorgang Auswahltexte","WFInput":attachment(out(open_label,"Offener Vorgang Text"))})
+        done_label=text("🟩 "+FFFC+" ⟦"+FFFC+"⟧","Erledigter Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Vorgang Name")," ⟦",out(cmid,"Vorgang CMID"),"⟧"); add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Vorgang Text"))})
+        add("conditional", {"GroupingIdentifier":group,"WFControlFlowMode":2})
+    note("- Repeat Item ist jeweils ein sichtbarer Moodle-Vorgang.\n- Der Text enthält Name und CMID.")
+    loop(out(assignments,"Vorgänge"),make_activity)
+    def make_student():
+        name=get(var("Repeat Item"),"fullname","Schüler Name"); user=get(var("Repeat Item"),"id","Schüler ID"); label=text(FFFC+" ⟦"+FFFC+"⟧","Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(name,"Schüler Name")," ⟦",out(user,"Schüler ID"),"⟧"); add("appendvariable", {"WFVariableName":"Schüler Auswahltexte","WFInput":attachment(out(label,"Schüler Text"))})
+        open_label=text("🟥 "+FFFC+" ⟦"+FFFC+"⟧","Offener Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Schüler Name")," ⟦",out(user,"Schüler ID"),"⟧"); add("appendvariable", {"WFVariableName":"Offene Schüler Auswahltexte","WFInput":attachment(out(open_label,"Offener Schüler Text"))})
+        done_label=text("🟩 "+FFFC+" ⟦"+FFFC+"⟧","Erledigter Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Schüler Name")," ⟦",out(user,"Schüler ID"),"⟧"); add("appendvariable", {"WFVariableName":"Erledigte Schüler Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Schüler Text"))})
+    note("- Repeat Item ist jeweils ein eingeschriebener Schüler.\n- Der Text enthält Name und Moodle-ID.")
+    loop(out(students,"Schüler"),make_student)
+
+    note("- Das Startmenü führt direkt zu Vorgängen, Schülern oder dem späteren neuen Vorgang.")
+    menu=u(); add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":0,"WFMenuItems":["Vorgänge","Schüler","Neuer Vorgang"],"WFMenuPrompt":"Abhaklisten"})
+    add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Vorgänge"})
+    activity_choice=choose("Vorgang auswählen",var("Vorgang Auswahltexte"),False,"Vorgang Auswahl")
+    activity_id=match_id(out(activity_choice,"Vorgang Auswahl"),"Vorgang-ID Treffer","Vorgang CMID Auswahl")
+    note("- Offene Schüler werden als Mehrfachauswahl hinzugefügt.\n- Erledigte Schüler werden in der zweiten Auswahl nach Bestätigung entfernt.\n- 🟥 und 🟩 ersetzen nicht verfügbare Zeilenfarben.\n- Trenner wird ignoriert.")
+    add_students=choose("Offene Schüler hinzufügen",var("Offene Schüler Auswahltexte"),True,"Neue Schüler-Abschlüsse")
+    def add_student_completion():
+        student_id=match_id(var("Repeat Item"),"Schüler-ID Treffer","Schüler-ID Auswahl")
+        completion(out(student_id,"Schüler-ID Auswahl"), out(activity_id,"Vorgang CMID Auswahl"), "1", "Schüler hinzufügen")
+    note("- Repeat Item ist ein ausgewählter offener Schüler.\n- Der gewählte Vorgang bleibt die Zielaktivität.")
+    loop(out(add_students,"Neue Schüler-Abschlüsse"),add_student_completion)
+    remove_students=choose("Erledigte Schüler entfernen",var("Erledigte Schüler Auswahltexte"),True,"Zu entfernende Schüler-Abschlüsse")
+    note("- Die Auswahl enthält erledigte Schüler, die wieder geöffnet werden sollen.\n- Entfernen bestätigt das Schreiben von offen.")
+    confirm_students=u(); add("choosefrommenu", {"GroupingIdentifier":confirm_students,"WFControlFlowMode":0,"WFMenuItems":["Entfernen","Nicht entfernen"],"WFMenuPrompt":"Abschluss entfernen für die ausgewählten Schüler?"})
+    add("choosefrommenu", {"GroupingIdentifier":confirm_students,"WFControlFlowMode":1,"WFMenuItemTitle":"Entfernen"})
+    def remove_student_completion():
+        student_id=match_id(var("Repeat Item"),"Schüler-ID Entfernen Treffer","Schüler-ID Entfernen")
+        completion(out(student_id,"Schüler-ID Entfernen"), out(activity_id,"Vorgang CMID Auswahl"), "0", "Schüler entfernen")
+    note("- Repeat Item ist ein ausgewählter erledigter Schüler.\n- Entfernen schreibt den Abschluss wieder offen.")
+    loop(out(remove_students,"Zu entfernende Schüler-Abschlüsse"),remove_student_completion)
+    add("choosefrommenu", {"GroupingIdentifier":confirm_students,"WFControlFlowMode":1,"WFMenuItemTitle":"Nicht entfernen"})
+    add("choosefrommenu", {"GroupingIdentifier":confirm_students,"WFControlFlowMode":2})
+    add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Schüler"})
+    student_choice=choose("Schüler auswählen",var("Schüler Auswahltexte"),False,"Schüler Auswahl")
+    student_choice_id=match_id(out(student_choice,"Schüler Auswahl"),"Schüler-Auswahl-ID Treffer","Schüler Auswahl ID")
+    add_activities=choose("Offene Vorgänge hinzufügen",var("Offene Vorgang Auswahltexte"),True,"Neue Vorgangs-Abschlüsse")
+    def add_activity_completion():
+        cmid=match_id(var("Repeat Item"),"Vorgang-ID Hinzufügen Treffer","Vorgang-ID Hinzufügen")
+        completion(out(student_choice_id,"Schüler Auswahl ID"), out(cmid,"Vorgang-ID Hinzufügen"), "1", "Vorgang hinzufügen")
+    note("- Repeat Item ist ein ausgewählter offener Vorgang.\n- Der gewählte Schüler bleibt der Zielnutzer.")
+    loop(out(add_activities,"Neue Vorgangs-Abschlüsse"),add_activity_completion)
+    remove_activities=choose("Erledigte Vorgänge entfernen",var("Erledigte Vorgang Auswahltexte"),True,"Zu entfernende Vorgangs-Abschlüsse")
+    note("- Die Auswahl enthält erledigte Vorgänge, die wieder geöffnet werden sollen.\n- Entfernen bestätigt das Schreiben von offen.")
+    confirm_activities=u(); add("choosefrommenu", {"GroupingIdentifier":confirm_activities,"WFControlFlowMode":0,"WFMenuItems":["Entfernen","Nicht entfernen"],"WFMenuPrompt":"Abschluss entfernen für die ausgewählten Vorgänge?"})
+    add("choosefrommenu", {"GroupingIdentifier":confirm_activities,"WFControlFlowMode":1,"WFMenuItemTitle":"Entfernen"})
+    def remove_activity_completion():
+        cmid=match_id(var("Repeat Item"),"Vorgang-ID Entfernen Treffer","Vorgang-ID Entfernen")
+        completion(out(student_choice_id,"Schüler Auswahl ID"), out(cmid,"Vorgang-ID Entfernen"), "0", "Vorgang entfernen")
+    note("- Repeat Item ist ein ausgewählter erledigter Vorgang.\n- Entfernen schreibt den Abschluss wieder offen.")
+    loop(out(remove_activities,"Zu entfernende Vorgangs-Abschlüsse"),remove_activity_completion)
+    add("choosefrommenu", {"GroupingIdentifier":confirm_activities,"WFControlFlowMode":1,"WFMenuItemTitle":"Nicht entfernen"})
+    add("choosefrommenu", {"GroupingIdentifier":confirm_activities,"WFControlFlowMode":2})
+    add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Neuer Vorgang"})
+    add("alert", {"WFAlertActionTitle":"Neuer Vorgang","WFAlertActionMessage":"Dieser Ablauf folgt, sobald die beiden Abhakwege im Unterricht erprobt sind."})
+    add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":2})
+    note("Für jede Auswahl liest core_completion_get_activities_completion_status den Status. Neue Abschlüsse werden mit core_completion_override_activity_completion_status und newstate=1 geschrieben. Vor newstate=0 erscheint Entfernen oder Nicht entfernen.")
+
+    root={"WFWorkflowActions":actions,"WFWorkflowClientVersion":"2700.0.4","WFWorkflowHasOutputFallback":False,"WFWorkflowIcon":{"WFWorkflowIconGlyphNumber":61486,"WFWorkflowIconStartColor":431817727},"WFWorkflowImportQuestions":[],"WFWorkflowInputContentItemClasses":[],"WFWorkflowMinimumClientVersion":900,"WFWorkflowMinimumClientVersionString":"900","WFWorkflowName":"Abhaklisten – Moodle-Kurs","WFWorkflowOutputContentItemClasses":[],"WFWorkflowTypes":[]}
+    with Path(__file__).with_name("Abhaklisten Kurskurzbefehl.xml").open("wb") as file: plistlib.dump(root,file,fmt=plistlib.FMT_XML,sort_keys=False)
+    print(f"wrote {len(actions)} actions")
 
 
 if __name__ == "__main__":
