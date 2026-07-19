@@ -5,7 +5,8 @@ import plistlib
 import uuid
 
 FFFC = "￼"
-HIDDEN_ID = "\u2063"
+TAG_DIGITS = {str(digit): chr(0xFE00 + digit) for digit in range(10)}
+TAG_PATTERN = "[" + "".join(TAG_DIGITS.values()) + "]+"
 actions = []
 
 
@@ -43,9 +44,21 @@ def choose(prompt, source, multi=False, name="Auswahl"):
     uid = u(); p={"WFChooseFromListActionPrompt": prompt, "WFInput": attachment(source)}
     if multi: p["WFChooseFromListActionSelectMultiple"] = True
     add("choosefromlist", p, uid, name); return uid
+def replace_text(source, find, replace, name, regex=False):
+    uid = u(); add("text.replace", {"WFInput": token(source), "WFReplaceTextFind": token(find), "WFReplaceTextReplace": replace, "WFReplaceTextRegularExpression": regex}, uid, name); return uid
+def encode_id(source, name):
+    current = text(FFFC, name + " Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(source)
+    for digit, tag in TAG_DIGITS.items():
+        current = replace_text(out(current, name + (" Text" if digit == "0" else f" {int(digit)-1}")), digit, tag, f"{name} {digit}")
+    return current
+def decode_id(source, item_name, id_name):
+    m = u(); add("text.match", {"WFMatchTextPattern": f".*({TAG_PATTERN})$", "text": token(source)}, m, item_name)
+    current = u(); add("text.match.getgroup", {"WFGetGroupType": "Group At Index", "matches": attachment(out(m, item_name))}, current, id_name + " codiert")
+    for digit, tag in TAG_DIGITS.items():
+        current = replace_text(out(current, id_name + (" codiert" if digit == "0" else f" {int(digit)-1}")), tag, digit, f"{id_name} {digit}")
+    return current
 def match_id(source, item_name, id_name):
-    m = u(); add("text.match", {"WFMatchTextPattern": f".*{HIDDEN_ID}(\\d+)$", "text": token(source)}, m, item_name)
-    g = u(); add("text.match.getgroup", {"WFGetGroupType": "Group At Index", "matches": attachment(out(m, item_name))}, g, id_name); return g
+    return decode_id(source, item_name, id_name)
 def loop(source, body):
     g=u(); add("repeat.each", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFInput":attachment(source)}); body(); add("repeat.each", {"GroupingIdentifier":g,"WFControlFlowMode":2},u())
 def setvar(source, name): add("setvariable", {"WFVariableName":name,"WFInput":attachment(source)})
@@ -53,6 +66,9 @@ def count(source, name):
     uid = u(); add("count", {"WFInput": attachment(source), "Input": attachment(source)}, uid, name); return uid
 def if_count_positive(count_uid, body):
     g=u(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFCondition":2,"WFNumberValue":"0","WFInput":if_input(count_uid)}); body(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":2})
+def if_count_positive_else(count_uid, true_body, false_body):
+    note("- Bedingung prüft, ob die gezählte Liste Einträge enthält.\n- Danach wird zwischen erledigt und offen verzweigt.")
+    g=u(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFCondition":2,"WFNumberValue":"0","WFInput":if_input(count_uid)}); true_body(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":1}); false_body(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":2})
 def completion(user_ref, cmid_ref, state, label):
     status = _url("core_completion_get_activities_completion_status", "", f"{label} Status URL")
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_completion_get_activities_completion_status&moodlewsrestformat=json&courseid=",var("Kurs-ID"),"&userid=",user_ref)
@@ -60,6 +76,14 @@ def completion(user_ref, cmid_ref, state, label):
     override = _url("core_completion_override_activity_completion_status", "", f"{label} Override URL")
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_completion_override_activity_completion_status&moodlewsrestformat=json&userid=",user_ref,"&cmid=",cmid_ref,"&newstate=",state)
     download(override, f"{label} Override Antwort")
+def completion_status_done(user_ref, cmid_ref, label):
+    status = _url("core_completion_get_activities_completion_status", "", f"{label} Status URL")
+    actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_completion_get_activities_completion_status&moodlewsrestformat=json&courseid=",var("Kurs-ID"),"&userid=",user_ref)
+    response = download(status, f"{label} Status Antwort")
+    pattern = text('"cmid"\\s*:\\s*'+FFFC+'[^{}]*?"state"\\s*:\\s*1', f"{label} Statusmuster")
+    actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token('"cmid"\\s*:\\s*', cmid_ref, '[^{}]*?"state"\\s*:\\s*1')
+    match = u(); add("text.match", {"WFMatchTextPattern": token(out(pattern, f"{label} Statusmuster")), "text": token(out(response, f"{label} Status Antwort"))}, match, f"{label} Erledigt Treffer")
+    return count(out(match, f"{label} Erledigt Treffer"), f"{label} Erledigt Anzahl")
 
 
 def main():
@@ -88,9 +112,9 @@ def main():
         name_text=text(FFFC,"Vorgang Name Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(name,"Vorgang Name"))
         note("- Die unsichtbare Moodle-Vorlage mit dem Namen Vorlage wird nicht angeboten.")
         group=u(); add("conditional", {"GroupingIdentifier":group,"WFControlFlowMode":0,"WFCondition":5,"WFConditionalActionString":"Vorlage","WFInput":if_input(out(name_text,"Vorgang Name Text"))})
-        cmid=get(var("Repeat Item"),"cmid","Vorgang CMID"); label=text(FFFC+HIDDEN_ID+FFFC,"Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(name,"Vorgang Name"),HIDDEN_ID,out(cmid,"Vorgang CMID")); add("appendvariable", {"WFVariableName":"Vorgang Auswahltexte","WFInput":attachment(out(label,"Vorgang Text"))})
-        open_label=text("🟥 "+FFFC+HIDDEN_ID+FFFC,"Offener Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Vorgang Name"),HIDDEN_ID,out(cmid,"Vorgang CMID")); add("appendvariable", {"WFVariableName":"Offene Vorgang Auswahltexte","WFInput":attachment(out(open_label,"Offener Vorgang Text"))})
-        done_label=text("🟩 "+FFFC+HIDDEN_ID+FFFC,"Erledigter Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Vorgang Name"),HIDDEN_ID,out(cmid,"Vorgang CMID")); add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Vorgang Text"))})
+        cmid=get(var("Repeat Item"),"cmid","Vorgang CMID"); encoded_cmid=encode_id(out(cmid,"Vorgang CMID"),"Vorgang CMID versteckt"); label=text(FFFC+FFFC,"Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(name,"Vorgang Name"),out(encoded_cmid,"Vorgang CMID versteckt 9")); add("appendvariable", {"WFVariableName":"Vorgang Auswahltexte","WFInput":attachment(out(label,"Vorgang Text"))})
+        open_label=text("🟥 "+FFFC+FFFC,"Offener Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Vorgang Name"),out(encoded_cmid,"Vorgang CMID versteckt 9")); add("appendvariable", {"WFVariableName":"Offene Vorgang Auswahltexte","WFInput":attachment(out(open_label,"Offener Vorgang Text"))})
+        done_label=text("🟩 "+FFFC+FFFC,"Erledigter Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Vorgang Name"),out(encoded_cmid,"Vorgang CMID versteckt 9")); add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Vorgang Text"))})
         add("conditional", {"GroupingIdentifier":group,"WFControlFlowMode":2})
     note("- Repeat Item ist jeweils ein sichtbarer Moodle-Vorgang.\n- Der Text enthält Name und CMID.")
     loop(out(assignments,"Vorgänge"),make_activity)
@@ -99,9 +123,7 @@ def main():
         role_text=text(FFFC,"Teilnehmerrolle Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(role,"Teilnehmerrolle"))
         note("- Bedingung prüft, ob Repeat Item die Kursrolle student hat.\n- Nur Schüler werden in die Auswahllisten übernommen.")
         student_group=u(); add("conditional", {"GroupingIdentifier":student_group,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"student","WFInput":if_input(out(role_text,"Teilnehmerrolle Text"))})
-        name=get(var("Repeat Item"),"fullname","Schüler Name"); user=get(var("Repeat Item"),"id","Schüler ID"); label=text(FFFC+HIDDEN_ID+FFFC,"Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(name,"Schüler Name"),HIDDEN_ID,out(user,"Schüler ID")); add("appendvariable", {"WFVariableName":"Schüler Auswahltexte","WFInput":attachment(out(label,"Schüler Text"))})
-        open_label=text("🟥 "+FFFC+HIDDEN_ID+FFFC,"Offener Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Schüler Name"),HIDDEN_ID,out(user,"Schüler ID")); add("appendvariable", {"WFVariableName":"Offene Schüler Auswahltexte","WFInput":attachment(out(open_label,"Offener Schüler Text"))})
-        done_label=text("🟩 "+FFFC+HIDDEN_ID+FFFC,"Erledigter Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Schüler Name"),HIDDEN_ID,out(user,"Schüler ID")); add("appendvariable", {"WFVariableName":"Erledigte Schüler Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Schüler Text"))})
+        name=get(var("Repeat Item"),"fullname","Schüler Name"); user=get(var("Repeat Item"),"id","Schüler ID"); encoded_user=encode_id(out(user,"Schüler ID"),"Schüler ID versteckt"); label=text(FFFC+FFFC,"Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(name,"Schüler Name"),out(encoded_user,"Schüler ID versteckt 9")); add("appendvariable", {"WFVariableName":"Schüler Auswahltexte","WFInput":attachment(out(label,"Schüler Text"))})
         add("conditional", {"GroupingIdentifier":student_group,"WFControlFlowMode":2})
     note("- Repeat Item ist jeweils ein eingeschriebener Nutzer.\n- Nur Nutzer mit Rolle student werden übernommen.")
     loop(out(students,"Schüler"),make_student)
@@ -111,6 +133,21 @@ def main():
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Vorgänge"})
     activity_choice=choose("Vorgang auswählen",var("Vorgang Auswahltexte"),False,"Vorgang Auswahl")
     activity_id=match_id(out(activity_choice,"Vorgang Auswahl"),"Vorgang-ID Treffer","Vorgang CMID Auswahl")
+    note("- Für jeden Schüler wird der Abschlussstatus des gewählten Vorgangs gelesen.\n- Nur offene Schüler landen in der roten Liste.")
+    def build_student_status_lists():
+        role=get(var("Repeat Item"),"roles.1.shortname","Statuslisten Teilnehmerrolle")
+        role_text=text(FFFC,"Statuslisten Teilnehmerrolle Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(role,"Statuslisten Teilnehmerrolle"))
+        note("- Bedingung prüft, ob Repeat Item die Kursrolle student hat.\n- Nur Schüler werden nach Abschlussstatus einsortiert.")
+        student_group=u(); add("conditional", {"GroupingIdentifier":student_group,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"student","WFInput":if_input(out(role_text,"Statuslisten Teilnehmerrolle Text"))})
+        name=get(var("Repeat Item"),"fullname","Statuslisten Schüler Name"); user=get(var("Repeat Item"),"id","Statuslisten Schüler ID"); encoded_user=encode_id(out(user,"Statuslisten Schüler ID"),"Statuslisten Schüler ID versteckt")
+        done_count=completion_status_done(out(user,"Statuslisten Schüler ID"), out(activity_id,"Vorgang CMID Auswahl"), "Statusliste Schüler")
+        def add_done_student():
+            done_label=text("🟩 "+FFFC+FFFC,"Erledigter Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Statuslisten Schüler Name"),out(encoded_user,"Statuslisten Schüler ID versteckt 9")); add("appendvariable", {"WFVariableName":"Erledigte Schüler Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Schüler Text"))})
+        def add_open_student():
+            open_label=text("🟥 "+FFFC+FFFC,"Offener Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Statuslisten Schüler Name"),out(encoded_user,"Statuslisten Schüler ID versteckt 9")); add("appendvariable", {"WFVariableName":"Offene Schüler Auswahltexte","WFInput":attachment(out(open_label,"Offener Schüler Text"))})
+        if_count_positive_else(out(done_count,"Statusliste Schüler Erledigt Anzahl"), add_done_student, add_open_student)
+        add("conditional", {"GroupingIdentifier":student_group,"WFControlFlowMode":2})
+    loop(out(students,"Schüler"),build_student_status_lists)
     note("- Offene Schüler werden als Mehrfachauswahl hinzugefügt.\n- Erledigte Schüler werden in der zweiten Auswahl nach Bestätigung entfernt.\n- 🟥 und 🟩 ersetzen nicht verfügbare Zeilenfarben.\n- Trenner wird ignoriert.")
     add_students=choose("Offene Schüler hinzufügen",var("Offene Schüler Auswahltexte"),True,"Neue Schüler-Abschlüsse")
     def add_student_completion():
