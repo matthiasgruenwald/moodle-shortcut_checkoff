@@ -116,7 +116,7 @@ def main():
         open_label=text("🟥 "+FFFC+FFFC,"Offener Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Vorgang Name"),out(encoded_cmid,"Vorgang CMID versteckt 9")); add("appendvariable", {"WFVariableName":"Offene Vorgang Auswahltexte","WFInput":attachment(out(open_label,"Offener Vorgang Text"))})
         done_label=text("🟩 "+FFFC+FFFC,"Erledigter Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Vorgang Name"),out(encoded_cmid,"Vorgang CMID versteckt 9")); add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Vorgang Text"))})
         add("conditional", {"GroupingIdentifier":group,"WFControlFlowMode":2})
-    note("- Repeat Item ist jeweils ein sichtbarer Moodle-Vorgang.\n- Der Text enthält Name und CMID.")
+    note("- Repeat Item ist jeweils ein sichtbarer Moodle-Vorgang.\n- Angezeigt wird nur der Name; die interne Modulnummer bleibt versteckt.")
     loop(out(assignments,"Vorgänge"),make_activity)
     def make_student():
         role=get(var("Repeat Item"),"roles.1.shortname","Teilnehmerrolle")
@@ -153,6 +153,7 @@ def main():
     def add_student_completion():
         student_id=match_id(var("Repeat Item"),"Schüler-ID Treffer","Schüler-ID Auswahl")
         completion(out(student_id,"Schüler-ID Auswahl"), out(activity_id,"Vorgang CMID Auswahl"), "1", "Schüler hinzufügen")
+        add("appendvariable", {"WFVariableName":"Erledigte Schüler Auswahltexte","WFInput":attachment(var("Repeat Item"))})
     note("- Repeat Item ist ein ausgewählter offener Schüler.\n- Der gewählte Vorgang bleibt die Zielaktivität.")
     loop(out(add_students,"Neue Schüler-Abschlüsse"),add_student_completion)
     remove_students=choose("Erledigte Schüler kontrollieren/entfernen",var("Erledigte Schüler Auswahltexte"),True,"Zu entfernende Schüler-Abschlüsse")
@@ -177,6 +178,7 @@ def main():
     def add_activity_completion():
         cmid=match_id(var("Repeat Item"),"Vorgang-ID Hinzufügen Treffer","Vorgang-ID Hinzufügen")
         completion(out(student_choice_id,"Schüler Auswahl ID"), out(cmid,"Vorgang-ID Hinzufügen"), "1", "Vorgang hinzufügen")
+        add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte","WFInput":attachment(var("Repeat Item"))})
     note("- Repeat Item ist ein ausgewählter offener Vorgang.\n- Der gewählte Schüler bleibt der Zielnutzer.")
     loop(out(add_activities,"Neue Vorgangs-Abschlüsse"),add_activity_completion)
     remove_activities=choose("Erledigte Vorgänge kontrollieren/entfernen",var("Erledigte Vorgang Auswahltexte"),True,"Zu entfernende Vorgangs-Abschlüsse")
