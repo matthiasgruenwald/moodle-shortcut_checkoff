@@ -5,7 +5,9 @@ import plistlib
 import uuid
 
 FFFC = "￼"
-TAG_DIGITS = {str(digit): chr(0xFE00 + digit) for digit in range(10)}
+# Unicode tag digits are standalone invisible characters. Variation selectors looked
+# invisible but were not reliable after choosing an item from a Shortcuts list.
+TAG_DIGITS = {str(digit): chr(0xE0030 + digit) for digit in range(10)}
 TAG_PATTERN = "[" + "".join(TAG_DIGITS.values()) + "]+"
 actions = []
 
@@ -46,6 +48,8 @@ def choose(prompt, source, multi=False, name="Auswahl"):
     add("choosefromlist", p, uid, name); return uid
 def replace_text(source, find, replace, name, regex=False):
     uid = u(); add("text.replace", {"WFInput": token(source), "WFReplaceTextFind": token(find), "WFReplaceTextReplace": replace, "WFReplaceTextRegularExpression": regex}, uid, name); return uid
+def replace_marker(source, find, replace, name):
+    return replace_text(source, "^" + find + " ", replace + " ", name, regex=True)
 def encode_id(source, name):
     current = text(FFFC, name + " Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(source)
     for digit, tag in TAG_DIGITS.items():
@@ -153,7 +157,8 @@ def main():
     def add_student_completion():
         student_id=match_id(var("Repeat Item"),"Schüler-ID Treffer","Schüler-ID Auswahl")
         completion(out(student_id,"Schüler-ID Auswahl"), out(activity_id,"Vorgang CMID Auswahl"), "1", "Schüler hinzufügen")
-        add("appendvariable", {"WFVariableName":"Erledigte Schüler Auswahltexte","WFInput":attachment(var("Repeat Item"))})
+        done_item=replace_marker(var("Repeat Item"),"🟥","🟩","Neu erledigter Schüler Text")
+        add("appendvariable", {"WFVariableName":"Erledigte Schüler Auswahltexte","WFInput":attachment(out(done_item,"Neu erledigter Schüler Text"))})
     note("- Repeat Item ist ein ausgewählter offener Schüler.\n- Der gewählte Vorgang bleibt die Zielaktivität.")
     loop(out(add_students,"Neue Schüler-Abschlüsse"),add_student_completion)
     remove_students=choose("Erledigte Schüler kontrollieren/entfernen",var("Erledigte Schüler Auswahltexte"),True,"Zu entfernende Schüler-Abschlüsse")
@@ -178,7 +183,8 @@ def main():
     def add_activity_completion():
         cmid=match_id(var("Repeat Item"),"Vorgang-ID Hinzufügen Treffer","Vorgang-ID Hinzufügen")
         completion(out(student_choice_id,"Schüler Auswahl ID"), out(cmid,"Vorgang-ID Hinzufügen"), "1", "Vorgang hinzufügen")
-        add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte","WFInput":attachment(var("Repeat Item"))})
+        done_item=replace_marker(var("Repeat Item"),"🟥","🟩","Neu erledigter Vorgang Text")
+        add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte","WFInput":attachment(out(done_item,"Neu erledigter Vorgang Text"))})
     note("- Repeat Item ist ein ausgewählter offener Vorgang.\n- Der gewählte Schüler bleibt der Zielnutzer.")
     loop(out(add_activities,"Neue Vorgangs-Abschlüsse"),add_activity_completion)
     remove_activities=choose("Erledigte Vorgänge kontrollieren/entfernen",var("Erledigte Vorgang Auswahltexte"),True,"Zu entfernende Vorgangs-Abschlüsse")
