@@ -76,8 +76,7 @@ def main():
     assign=download(assign_url,"Vorgänge Antwort"); add("detect.dictionary", {"WFInput":attachment(out(assign,"Vorgänge Antwort"))}, u(), "Vorgänge Dictionary")
     assignments=get(out(actions[-1]["WFWorkflowActionParameters"]["UUID"],"Vorgänge Dictionary"),"courses.1.assignments","Vorgänge")
     users_url=_url("core_enrol_get_enrolled_users", "", "Schüler URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_enrol_get_enrolled_users&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
-    users=download(users_url,"Schüler Antwort"); add("detect.dictionary", {"WFInput":attachment(out(users,"Schüler Antwort"))}, u(), "Schüler Dictionary")
-    students=get(out(actions[-1]["WFWorkflowActionParameters"]["UUID"],"Schüler Dictionary"),"users","Schüler")
+    students=download(users_url,"Schüler")
 
     def make_activity():
         name=get(var("Repeat Item"),"name","Vorgang Name")

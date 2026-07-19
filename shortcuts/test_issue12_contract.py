@@ -44,6 +44,12 @@ def text_action_strings(actions):
             yield from strings(parameters.get("WFTextActionText", {}))
 
 
+def dictionary_keys(actions):
+    for identifier, parameters in actions:
+        if identifier == "is.workflow.actions.getvalueforkey":
+            yield from strings(parameters.get("WFDictionaryKey", {}))
+
+
 def main() -> int:
     with SOURCE.open("rb") as source:
         workflow = plistlib.load(source)
@@ -82,6 +88,8 @@ def main() -> int:
     assert sum("newstate=0" in text for text in overrides) >= 2, "Entfernen muss beide Wege abdecken"
 
     visible_strings = "\n".join(strings([parameters for _, parameters in actions]))
+    assert "Schüler Dictionary" not in visible_strings, "Teilnehmerantwort ist eine Liste, kein users-Dictionary"
+    assert "users" not in list(dictionary_keys(actions)), "Teilnehmerantwort darf nicht über users gelesen werden"
     assert "Entfernen" in visible_strings and "Nicht entfernen" in visible_strings, "Rücknahmebestätigung fehlt"
     assert "🟩" in visible_strings and "🟥" in visible_strings, "Statusmarkierung fehlt"
     assert "── Erledigt ──" in visible_strings, "Status-Trenner fehlt"
