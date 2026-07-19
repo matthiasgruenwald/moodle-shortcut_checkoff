@@ -11,3 +11,9 @@ Die fünf Standardlabels bilden die Triage-Rollen ab. Siehe `docs/agents/triage-
 ### Domain docs
 
 Single-Context: Das Glossar liegt in `CONTEXT.md`; wichtige Architekturentscheidungen liegen unter `docs/adr/`. Siehe `docs/agents/domain.md`.
+
+### Moodle-Webservices
+
+Aktivierte Moodle-Webservice-Funktionen, ihr Zweck und ausgeschlossene Alternativen
+stehen in `docs/agents/moodle-webservices.md`. Tokens und URLs niemals dokumentieren
+oder ausgeben.
