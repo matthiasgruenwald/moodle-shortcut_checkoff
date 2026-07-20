@@ -100,6 +100,43 @@ def completion_status_done(user_ref, cmid_ref, label):
     done_count = count(out(match, f"{label} Erledigt Treffer"), f"{label} Erledigt Anzahl")
     debug_notify("12 Treffer geprüft", "such=", out(pattern, f"{label} Suchzeile"), " treffer=", out(done_count, f"{label} Erledigt Anzahl"))
     return done_count
+def build_activity_status_lists(user_ref, contents_ref, label):
+    status = _url("core_completion_get_activities_completion_status", "", f"{label} Status URL")
+    actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_completion_get_activities_completion_status&moodlewsrestformat=json&courseid=",var("Kurs-ID"),"&userid=",user_ref)
+    response = download(status, f"{label} Status Antwort")
+    statuses = get(out(response, f"{label} Status Antwort"), "statuses", f"{label} Statusliste")
+    seed = text("keine", f"{label} Statuszeilen leer")
+    setvar(out(seed, f"{label} Statuszeilen leer"), f"{label} Statuszeilen")
+    def append_status_line():
+        item_cmid=get(var("Repeat Item"),"cmid",f"{label} Eintrag CMID")
+        item_state=get(var("Repeat Item"),"state",f"{label} Eintrag Status")
+        line=text(FFFC+":"+FFFC, f"{label} Statuszeile"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(item_cmid, f"{label} Eintrag CMID"), ":", out(item_state, f"{label} Eintrag Status"))
+        add("appendvariable", {"WFVariableName":f"{label} Statuszeilen","WFInput":attachment(out(line, f"{label} Statuszeile"))})
+    loop(out(statuses, f"{label} Statusliste"), append_status_line)
+    def handle_activity_module():
+        modname=get(var("Repeat Item 2"),"modname",f"{label} Typ")
+        mod_text=text(FFFC,f"{label} Typ Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(modname,f"{label} Typ"))
+        note("- Nur Aufgabenmodule werden in die Vorgangslisten übernommen.\n- Kursinterne Hilfsmodule bleiben außen vor.")
+        mod_group=u(); add("conditional", {"GroupingIdentifier":mod_group,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"assign","WFInput":if_input(out(mod_text,f"{label} Typ Text"))})
+        name=get(var("Repeat Item 2"),"name",f"{label} Name")
+        name_text=text(FFFC,f"{label} Name Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(name,f"{label} Name"))
+        note("- Die Vorlage wird im Schülerpfad ebenfalls ausgeblendet.\n- Alle anderen Aufgaben werden nach Status einsortiert.")
+        template_group=u(); add("conditional", {"GroupingIdentifier":template_group,"WFControlFlowMode":0,"WFCondition":5,"WFConditionalActionString":"Vorlage","WFInput":if_input(out(name_text,f"{label} Name Text"))})
+        cmid=get(var("Repeat Item 2"),"id",f"{label} CMID")
+        pattern = text(FFFC+":1", f"{label} Suchzeile"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(cmid,f"{label} CMID"), ":1")
+        match = u(); add("text.match", {"WFMatchTextPattern": token(out(pattern, f"{label} Suchzeile")), "text": token(var(f"{label} Statuszeilen"))}, match, f"{label} Erledigt Treffer")
+        done_count = count(out(match, f"{label} Erledigt Treffer"), f"{label} Erledigt Anzahl")
+        def add_done_activity():
+            done_label=text("🟩 "+FFFC+" ["+FFFC+"]",f"{label} erledigter Vorgang"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,f"{label} Name")," [",out(cmid,f"{label} CMID"),"]"); add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte Schüler","WFInput":attachment(out(done_label,f"{label} erledigter Vorgang"))})
+        def add_open_activity():
+            open_label=text("🟥 "+FFFC+" ["+FFFC+"]",f"{label} offener Vorgang"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,f"{label} Name")," [",out(cmid,f"{label} CMID"),"]"); add("appendvariable", {"WFVariableName":"Offene Vorgang Auswahltexte Schüler","WFInput":attachment(out(open_label,f"{label} offener Vorgang"))})
+        if_count_positive_else(out(done_count, f"{label} Erledigt Anzahl"), add_done_activity, add_open_activity)
+        add("conditional", {"GroupingIdentifier":template_group,"WFControlFlowMode":2})
+        add("conditional", {"GroupingIdentifier":mod_group,"WFControlFlowMode":2})
+    def handle_activity_section():
+        modules=get(var("Repeat Item"),"modules",f"{label} Module")
+        loop(out(modules,f"{label} Module"), handle_activity_module)
+    loop(contents_ref, handle_activity_section)
 def main():
     global actions
     actions = []
@@ -208,15 +245,16 @@ def main():
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Schüler"})
     student_choice=choose("Schüler auswählen",var("Schüler Auswahltexte"),False,"Schüler Auswahl")
     student_choice_id=out(match_id(out(student_choice,"Schüler Auswahl"),"Schüler-Auswahl-ID Treffer","Schüler Auswahl ID"),"Schüler Auswahl ID")
-    add_activities=choose("Offene Vorgänge hinzufügen",var("Offene Vorgang Auswahltexte"),True,"Neue Vorgangs-Abschlüsse")
+    build_activity_status_lists(student_choice_id, out(contents,"Kursinhalt Antwort"), "Vorgangliste Schüler")
+    add_activities=choose("Offene Vorgänge hinzufügen",var("Offene Vorgang Auswahltexte Schüler"),True,"Neue Vorgangs-Abschlüsse")
     def add_activity_completion():
         cmid=out(match_id(var("Repeat Item"),"Vorgang-ID Hinzufügen Treffer","Vorgang-ID Hinzufügen"),"Vorgang-ID Hinzufügen")
         completion(student_choice_id, cmid, "1", "Vorgang hinzufügen")
         done_item=replace_marker(var("Repeat Item"),"🟥","🟩","Neu erledigter Vorgang Text")
-        add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte","WFInput":attachment(out(done_item,"Neu erledigter Vorgang Text"))})
+        add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte Schüler","WFInput":attachment(out(done_item,"Neu erledigter Vorgang Text"))})
     note("- Repeat Item ist ein ausgewählter offener Vorgang.\n- Der gewählte Schüler bleibt der Zielnutzer.")
     loop(out(add_activities,"Neue Vorgangs-Abschlüsse"),add_activity_completion)
-    remove_activities=choose("Erledigte Vorgänge kontrollieren/entfernen",var("Erledigte Vorgang Auswahltexte"),True,"Zu entfernende Vorgangs-Abschlüsse")
+    remove_activities=choose("Erledigte Vorgänge kontrollieren/entfernen",var("Erledigte Vorgang Auswahltexte Schüler"),True,"Zu entfernende Vorgangs-Abschlüsse")
     remove_activity_count=count(out(remove_activities,"Zu entfernende Vorgangs-Abschlüsse"),"Anzahl zu entfernende Vorgänge")
     note("- Bedingung prüft, ob mindestens ein erledigter Vorgang ausgewählt wurde.\n- Ohne Auswahl wird keine Entfernen-Abfrage angezeigt.")
     def confirm_activity_removal():

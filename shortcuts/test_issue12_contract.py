@@ -74,8 +74,8 @@ def main() -> int:
     sources = prompt_sources(actions)
     assert sources["Offene Schüler hinzufügen"] == "Offene Schüler Auswahltexte"
     assert sources["Erledigte Schüler kontrollieren/entfernen"] == "Erledigte Schüler Auswahltexte"
-    assert sources["Offene Vorgänge hinzufügen"] == "Offene Vorgang Auswahltexte"
-    assert sources["Erledigte Vorgänge kontrollieren/entfernen"] == "Erledigte Vorgang Auswahltexte"
+    assert sources["Offene Vorgänge hinzufügen"] == "Offene Vorgang Auswahltexte Schüler"
+    assert sources["Erledigte Vorgänge kontrollieren/entfernen"] == "Erledigte Vorgang Auswahltexte Schüler"
 
     texts = list(text_action_strings(actions))
     assert any("core_course_get_contents" in text for text in texts), "Sichtbarkeit wird nicht gelesen"
@@ -107,6 +107,9 @@ def main() -> int:
     assert "08 Statusantwort erhalten" in visible_strings, "Statusantwort muss debugbar sein"
     assert "12 Treffer geprüft" in visible_strings, "Statustreffer muss debugbar sein"
     assert "Repeat Item 2" in visible_strings, "Innere Wiederholungen müssen Repeat Item 2 nutzen"
+    assert "Offene Vorgang Auswahltexte Schüler" in visible_strings, "Schülerpfad braucht eigene offene Vorgänge"
+    assert "Erledigte Vorgang Auswahltexte Schüler" in visible_strings, "Schülerpfad braucht eigene erledigte Vorgänge"
+    assert "details.1.name" not in list(dictionary_keys(actions)), "Statusantwort enthält keinen Vorgangsnamen"
     return 0
 
 
