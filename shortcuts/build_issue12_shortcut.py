@@ -64,13 +64,6 @@ def if_count_positive(count_uid, body):
 def if_count_positive_else(count_uid, true_body, false_body):
     note("- Bedingung prüft, ob die gezählte Liste Einträge enthält.\n- Danach wird zwischen erledigt und offen verzweigt.")
     g=u(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFCondition":2,"WFNumberValue":"0","WFInput":if_input(count_uid)}); true_body(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":1}); false_body(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":2})
-def if_text_equals(left_ref, right_ref, body):
-    note("- Die beiden Textwerte werden verglichen.\n- Nur bei Übereinstimmung läuft der eingerückte Schritt.")
-    g=u(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":token(right_ref),"WFInput":if_input(left_ref)}); body(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":2})
-def if_number_text_equals(left_ref, right_ref, body):
-    left_text=text(FFFC, "Vergleich links"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(left_ref)
-    right_text=text(FFFC, "Vergleich rechts"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(right_ref)
-    if_text_equals(out(left_text, "Vergleich links"), out(right_text, "Vergleich rechts"), body)
 def completion(user_ref, cmid_ref, state, label):
     status = _url("core_completion_get_activities_completion_status", "", f"{label} Status URL")
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_completion_get_activities_completion_status&moodlewsrestformat=json&courseid=",var("Kurs-ID"),"&userid=",user_ref)
@@ -79,21 +72,21 @@ def completion(user_ref, cmid_ref, state, label):
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_completion_override_activity_completion_status&moodlewsrestformat=json&userid=",user_ref,"&cmid=",cmid_ref,"&newstate=",state)
     download(override, f"{label} Override Antwort")
 def completion_status_done(user_ref, cmid_ref, label):
+    empty = text("keine", f"{label} Statuszeilen leer")
+    setvar(out(empty, f"{label} Statuszeilen leer"), f"{label} Statuszeilen")
     status = _url("core_completion_get_activities_completion_status", "", f"{label} Status URL")
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_completion_get_activities_completion_status&moodlewsrestformat=json&courseid=",var("Kurs-ID"),"&userid=",user_ref)
     response = download(status, f"{label} Status Antwort")
     statuses = get(out(response, f"{label} Status Antwort"), "statuses", f"{label} Statusliste")
-    def check_status_item():
+    def append_status_line():
         item_cmid=get(var("Repeat Item"),"cmid",f"{label} Eintrag CMID")
-        def check_state():
-            item_state=get(var("Repeat Item"),"state",f"{label} Eintrag Status")
-            def mark_done():
-                marker=text("erledigt", f"{label} Treffer")
-                add("appendvariable", {"WFVariableName":f"{label} Trefferliste","WFInput":attachment(out(marker, f"{label} Treffer"))})
-            if_number_text_equals(out(item_state, f"{label} Eintrag Status"), "1", mark_done)
-        if_number_text_equals(out(item_cmid, f"{label} Eintrag CMID"), cmid_ref, check_state)
-    loop(out(statuses, f"{label} Statusliste"), check_status_item)
-    return count(var(f"{label} Trefferliste"), f"{label} Erledigt Anzahl")
+        item_state=get(var("Repeat Item"),"state",f"{label} Eintrag Status")
+        line=text(FFFC+":"+FFFC, f"{label} Statuszeile"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(item_cmid, f"{label} Eintrag CMID"), ":", out(item_state, f"{label} Eintrag Status"))
+        add("appendvariable", {"WFVariableName":f"{label} Statuszeilen","WFInput":attachment(out(line, f"{label} Statuszeile"))})
+    loop(out(statuses, f"{label} Statusliste"), append_status_line)
+    pattern = text(FFFC+":1", f"{label} Suchzeile"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(cmid_ref, ":1")
+    match = u(); add("text.match", {"WFMatchTextPattern": token(out(pattern, f"{label} Suchzeile")), "text": token(var(f"{label} Statuszeilen"))}, match, f"{label} Erledigt Treffer")
+    return count(out(match, f"{label} Erledigt Treffer"), f"{label} Erledigt Anzahl")
 def main():
     global actions
     actions = []
