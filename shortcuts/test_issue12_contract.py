@@ -60,6 +60,7 @@ def main() -> int:
     assert "is.workflow.actions.choosefrommenu" in identifiers, "Startmenü fehlt"
     assert "is.workflow.actions.notification" in identifiers, "Debug-Benachrichtigungen fehlen"
     assert "is.workflow.actions.alert" in identifiers, "Abschluss-Zusammenfassung fehlt"
+    assert "is.workflow.actions.exit" in identifiers, "Fehlerpfad muss den Kurzbefehl stoppen"
 
     prompts = [
         parameters.get("WFChooseFromListActionPrompt", "")
@@ -120,6 +121,10 @@ def main() -> int:
     assert "Änderungen Anzahl Zusammenfassung" in visible_strings, "Zusammenfassung darf nur nach geschriebenen Änderungen erscheinen"
     assert "Moodle-Basis ohne https://" in visible_strings, "Konfigurationskommentar zur Moodle-Basis fehlt"
     assert "Debugmodus: 1 zeigt Benachrichtigungen" in visible_strings, "Konfigurationskommentar zum Debugmodus fehlt"
+    assert "Konfiguration prüfen" in visible_strings, "Platzhalterwerte müssen früh gemeldet werden"
+    assert "Moodle-Abruf prüfen" in visible_strings, "Moodle-Fehlerantworten müssen früh gemeldet werden"
+    assert "Moodle-Basis, Moodle-Token und Kurs-ID" in visible_strings, "Fehlerhinweis muss auf die drei Moodle-Werte zeigen"
+    assert "Fehler Treffer" in visible_strings, "Moodle-Fehlerantwort muss vor dem Listenaufbau geprüft werden"
     assert "Titel für neuen Vorgang" in visible_strings, "Titelabfrage für neuen Vorgang fehlt"
     assert "Vorlage CMID" in visible_strings, "Vorlage muss intern gefunden werden"
     assert "Debugmodus" in visible_strings, "Debugmodus fehlt"

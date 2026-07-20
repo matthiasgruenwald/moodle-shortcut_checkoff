@@ -64,6 +64,25 @@ def summary_value(count_ref, list_var_name, output_var_name):
     if_count_positive_else(count_ref, has_values, no_values)
 def summary_alert(title, *body_parts):
     add("alert", {"WFAlertActionTitle": token("Zusammenfassung"), "WFAlertActionMessage": token(*body_parts, "\n\nMit OK bestätigen.")})
+def stop_shortcut():
+    add("exit", {})
+def stop_with_alert(title, *body_parts):
+    add("alert", {"WFAlertActionTitle": token(title), "WFAlertActionMessage": token(*body_parts)})
+    stop_shortcut()
+def if_text_equals(source, expected, body):
+    g=u(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":expected,"WFInput":if_input(source)})
+    body()
+    add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":2})
+def stop_if_placeholder(source, placeholder, label):
+    note("- Pflichtkonfiguration wird vor dem Moodle-Abruf geprüft.\n- Bei einem Platzhalterwert stoppt der Kurzbefehl mit einem klaren Hinweis.")
+    if_text_equals(source, placeholder, lambda: stop_with_alert("Konfiguration prüfen", label, " ist noch nicht eingetragen.\n\nBitte die vier Textfelder oben im Kurzbefehl prüfen."))
+def stop_if_moodle_error(response_ref, label):
+    response_text=text(FFFC, f"{label} Fehlerprüfung Text")
+    actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(response_ref)
+    error_match=u(); add("text.match", {"WFMatchTextPattern": r'"exception"|"errorcode"|invalidtoken|invalidparameter|dml_missing_record_exception', "text": token(out(response_text, f"{label} Fehlerprüfung Text"))}, error_match, f"{label} Fehler Treffer")
+    error_count=count(out(error_match, f"{label} Fehler Treffer"), f"{label} Fehler Anzahl")
+    note("- Moodle-Fehlerantworten werden vor dem Listenaufbau erkannt.\n- Sonst würden Fehlerobjekte als ein Kursabschnitt oder ein Nutzer gezählt.")
+    if_count_positive(out(error_count, f"{label} Fehler Anzahl"), lambda: stop_with_alert("Moodle-Abruf prüfen", label, " konnte nicht geladen werden.\n\nBitte Moodle-Basis, Moodle-Token und Kurs-ID oben im Kurzbefehl prüfen.\n\nAntwort:\n", out(response_text, f"{label} Fehlerprüfung Text")))
 def match_id(source, item_name, id_name):
     m = u(); add("text.match", {"WFMatchTextPattern": r".*\[(\d+)\]$", "text": token(source)}, m, item_name)
     current = u(); add("text.match.getgroup", {"WFGetGroupType": "Group At Index", "matches": attachment(out(m, item_name))}, current, id_name)
@@ -188,14 +207,20 @@ def main():
     debug=text("1", "Debugmodus"); setvar(out(debug,"Debugmodus"),"Debugmodus")
     note("- REST-Endpunkt wird automatisch aus der Moodle-Basis gebaut.\n- Hier normalerweise nichts ändern.")
     endpoint=text("https://"+FFFC+"/webservice/rest/server.php", "REST-Endpunkt"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token("https://",var("Moodle-Basis"),"/webservice/rest/server.php"); setvar(out(endpoint,"REST-Endpunkt"),"REST-Endpunkt")
+    stop_if_placeholder(var("Moodle-Basis"), "MOODLE-BASIS", "Moodle-Basis")
+    stop_if_placeholder(var("Moodle-Token"), "MOODLE-TOKEN-HIER-EINTRAGEN", "Moodle-Token")
+    stop_if_placeholder(var("Kurs-ID"), "123", "Kurs-ID")
 
     note("- core_course_get_contents wird für die Sichtbarkeit der Kursmodule verwendet.\n- Die versteckte Vorlage wird nicht in Auswahltexte übernommen.")
     contents_url=_url("core_course_get_contents", "", "Kursinhalt URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_course_get_contents&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
-    contents=download(contents_url,"Kursinhalt Antwort"); add("detect.dictionary", {"WFInput":attachment(out(contents,"Kursinhalt Antwort"))}, u(), "Kursinhalt Dictionary")
+    contents=download(contents_url,"Kursinhalt Antwort")
+    stop_if_moodle_error(out(contents,"Kursinhalt Antwort"), "Kursinhalt")
+    add("detect.dictionary", {"WFInput":attachment(out(contents,"Kursinhalt Antwort"))}, u(), "Kursinhalt Dictionary")
     section_count = count(out(contents,"Kursinhalt Antwort"), "Kursabschnitt Anzahl")
     debug_notify("01 Kursinhalt geladen", "abschnitte=", out(section_count, "Kursabschnitt Anzahl"))
     users_url=_url("core_enrol_get_enrolled_users", "", "Schüler URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_enrol_get_enrolled_users&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
     students=download(users_url,"Schüler")
+    stop_if_moodle_error(out(students,"Schüler"), "Schüler")
     user_count = count(out(students,"Schüler"), "Nutzer Anzahl")
     debug_notify("02 Nutzer geladen", "nutzer=", out(user_count, "Nutzer Anzahl"))
 
