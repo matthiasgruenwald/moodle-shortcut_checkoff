@@ -104,8 +104,9 @@ def main() -> int:
     assert "Trenner wird ignoriert" in visible_strings, "Trenner muss beim Schreiben ignoriert werden"
     assert "Neuer Vorgang" in visible_strings, "Startmenü ist unvollständig"
     assert "Debugmodus" in visible_strings, "Debugmodus fehlt"
-    assert "Debug Statusantwort" in visible_strings, "Statusantwort muss debugbar sein"
-    assert "Debug Statustreffer" in visible_strings, "Statustreffer muss debugbar sein"
+    assert "08 Statusantwort erhalten" in visible_strings, "Statusantwort muss debugbar sein"
+    assert "12 Treffer geprüft" in visible_strings, "Statustreffer muss debugbar sein"
+    assert "Repeat Item 2" in visible_strings, "Innere Wiederholungen müssen Repeat Item 2 nutzen"
     return 0
 
 
