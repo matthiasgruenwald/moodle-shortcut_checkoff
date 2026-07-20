@@ -58,6 +58,7 @@ def main() -> int:
     identifiers = [identifier for identifier, _ in actions]
     assert "is.workflow.actions.choosefrommenu" in identifiers, "Startmenü fehlt"
     assert "is.workflow.actions.notification" in identifiers, "Debug-Benachrichtigungen fehlen"
+    assert "is.workflow.actions.alert" in identifiers, "Abschluss-Zusammenfassung fehlt"
 
     prompts = [
         parameters.get("WFChooseFromListActionPrompt", "")
@@ -109,6 +110,14 @@ def main() -> int:
     assert "── Erledigt ──" in visible_strings, "Status-Trenner fehlt"
     assert "Trenner wird ignoriert" in visible_strings, "Trenner muss beim Schreiben ignoriert werden"
     assert "Neuer Vorgang" in visible_strings, "Startmenü ist unvollständig"
+    assert "Zusammenfassung" in visible_strings, "Abschlussmeldung muss Zusammenfassung heißen"
+    assert "Mit OK bestätigen." in visible_strings, "Zusammenfassung muss bewusst bestätigt werden"
+    assert "Aktivierte Schüler Zusammenfassung" in visible_strings, "Vorgangspfad muss aktivierte Schüler zusammenfassen"
+    assert "Deaktivierte Schüler Zusammenfassung" in visible_strings, "Vorgangspfad muss deaktivierte Schüler zusammenfassen"
+    assert "Aktivierte Vorgänge Zusammenfassung" in visible_strings, "Schülerpfad muss aktivierte Vorgänge zusammenfassen"
+    assert "Deaktivierte Vorgänge Zusammenfassung" in visible_strings, "Schülerpfad muss deaktivierte Vorgänge zusammenfassen"
+    assert "Moodle-Basis ohne https://" in visible_strings, "Konfigurationskommentar zur Moodle-Basis fehlt"
+    assert "Debugmodus: 1 zeigt Benachrichtigungen" in visible_strings, "Konfigurationskommentar zum Debugmodus fehlt"
     assert "Titel für neuen Vorgang" in visible_strings, "Titelabfrage für neuen Vorgang fehlt"
     assert "Vorlage CMID" in visible_strings, "Vorlage muss intern gefunden werden"
     assert "Debugmodus" in visible_strings, "Debugmodus fehlt"
