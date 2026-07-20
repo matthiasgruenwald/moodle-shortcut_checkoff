@@ -63,6 +63,10 @@ def loop(source, body):
 def setvar(source, name): add("setvariable", {"WFVariableName":name,"WFInput":attachment(source)})
 def count(source, name):
     uid = u(); add("count", {"WFInput": attachment(source), "Input": attachment(source)}, uid, name); return uid
+def student_role_count(source, label):
+    role_text=text(FFFC, f"{label} Rollen Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(source)
+    role_match=u(); add("text.match", {"WFMatchTextPattern": r'"shortname"\s*:\s*"student"', "text": token(out(role_text, f"{label} Rollen Text"))}, role_match, f"{label} Rollen Treffer")
+    return count(out(role_match, f"{label} Rollen Treffer"), f"{label} Rollen Anzahl")
 def debug_notify(title, *body_parts):
     note("- Debugmodus steuert diese Benachrichtigung.\n- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.")
     g=u(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"1","WFInput":if_input(var("Debugmodus"))})
@@ -214,13 +218,12 @@ def main():
     note("- Repeat Item ist jeweils ein Kursabschnitt.\n- Die Vorgangsliste wird aus den Aufgabenmodulen im Kursinhalt aufgebaut.")
     loop(out(contents,"Kursinhalt Antwort"),make_section_activities)
     def make_student():
-        role=get(var("Repeat Item"),"roles.1.shortname","Teilnehmerrolle")
-        role_text=text(FFFC,"Teilnehmerrolle Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(role,"Teilnehmerrolle"))
-        debug_notify("05 Rolle geprüft", "rolle=", out(role,"Teilnehmerrolle"))
-        note("- Bedingung prüft, ob Repeat Item die Kursrolle student hat.\n- Nur Schüler werden in die Auswahllisten übernommen.")
-        student_group=u(); add("conditional", {"GroupingIdentifier":student_group,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"student","WFInput":if_input(out(role_text,"Teilnehmerrolle Text"))})
-        name=get(var("Repeat Item"),"fullname","Schüler Name"); user=get(var("Repeat Item"),"id","Schüler ID"); label=text(FFFC+" ["+FFFC+"]","Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(name,"Schüler Name")," [",out(user,"Schüler ID"),"]"); add("appendvariable", {"WFVariableName":"Schüler Auswahltexte","WFInput":attachment(out(label,"Schüler Text"))})
-        add("conditional", {"GroupingIdentifier":student_group,"WFControlFlowMode":2})
+        role_count=student_role_count(var("Repeat Item"), "Teilnehmer")
+        debug_notify("05 Rolle geprüft", "student-treffer=", out(role_count,"Teilnehmer Rollen Anzahl"))
+        def append_student_choice():
+            name=get(var("Repeat Item"),"fullname","Schüler Name"); user=get(var("Repeat Item"),"id","Schüler ID"); label=text(FFFC+" ["+FFFC+"]","Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(name,"Schüler Name")," [",out(user,"Schüler ID"),"]"); add("appendvariable", {"WFVariableName":"Schüler Auswahltexte","WFInput":attachment(out(label,"Schüler Text"))})
+        note("- Bedingung prüft, ob im Nutzertext die Rolle student gefunden wurde.\n- Nur dann werden Name und Nutzer-ID gelesen.")
+        if_count_positive(out(role_count,"Teilnehmer Rollen Anzahl"), append_student_choice)
     note("- Repeat Item ist jeweils ein eingeschriebener Nutzer.\n- Nur Nutzer mit Rolle student werden übernommen.")
     loop(out(students,"Schüler"),make_student)
 
@@ -232,21 +235,20 @@ def main():
     debug_notify("06 Vorgang gewählt", "vorgang=", out(activity_choice,"Vorgang Auswahl"), " cmid=", activity_id)
     note("- Für jeden Schüler wird der Abschlussstatus des gewählten Vorgangs gelesen.\n- Nur offene Schüler landen in der roten Liste.")
     def build_student_status_lists():
-        role=get(var("Repeat Item"),"roles.1.shortname","Statuslisten Teilnehmerrolle")
-        role_text=text(FFFC,"Statuslisten Teilnehmerrolle Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(role,"Statuslisten Teilnehmerrolle"))
-        note("- Bedingung prüft, ob Repeat Item die Kursrolle student hat.\n- Nur Schüler werden nach Abschlussstatus einsortiert.")
-        student_group=u(); add("conditional", {"GroupingIdentifier":student_group,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"student","WFInput":if_input(out(role_text,"Statuslisten Teilnehmerrolle Text"))})
-        name=get(var("Repeat Item"),"fullname","Statuslisten Schüler Name"); user=get(var("Repeat Item"),"id","Statuslisten Schüler ID")
-        debug_notify("07 Schülerstatus gestartet", out(name,"Statuslisten Schüler Name"), " userid=", out(user,"Statuslisten Schüler ID"), " cmid=", activity_id)
-        done_count=completion_status_done(out(user,"Statuslisten Schüler ID"), activity_id, "Statusliste Schüler")
-        def add_done_student():
-            debug_notify("13 Einsortierung", out(name,"Statuslisten Schüler Name"), " -> erledigt")
-            done_label=text("🟩 "+FFFC+" ["+FFFC+"]","Erledigter Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Statuslisten Schüler Name")," [",out(user,"Statuslisten Schüler ID"),"]"); add("appendvariable", {"WFVariableName":"Erledigte Schüler Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Schüler Text"))})
-        def add_open_student():
-            debug_notify("13 Einsortierung", out(name,"Statuslisten Schüler Name"), " -> offen")
-            open_label=text("🟥 "+FFFC+" ["+FFFC+"]","Offener Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Statuslisten Schüler Name")," [",out(user,"Statuslisten Schüler ID"),"]"); add("appendvariable", {"WFVariableName":"Offene Schüler Auswahltexte","WFInput":attachment(out(open_label,"Offener Schüler Text"))})
-        if_count_positive_else(out(done_count,"Statusliste Schüler Erledigt Anzahl"), add_done_student, add_open_student)
-        add("conditional", {"GroupingIdentifier":student_group,"WFControlFlowMode":2})
+        role_count=student_role_count(var("Repeat Item"), "Statuslisten Teilnehmer")
+        def sort_student_by_status():
+            name=get(var("Repeat Item"),"fullname","Statuslisten Schüler Name"); user=get(var("Repeat Item"),"id","Statuslisten Schüler ID")
+            debug_notify("07 Schülerstatus gestartet", out(name,"Statuslisten Schüler Name"), " userid=", out(user,"Statuslisten Schüler ID"), " cmid=", activity_id)
+            done_count=completion_status_done(out(user,"Statuslisten Schüler ID"), activity_id, "Statusliste Schüler")
+            def add_done_student():
+                debug_notify("13 Einsortierung", out(name,"Statuslisten Schüler Name"), " -> erledigt")
+                done_label=text("🟩 "+FFFC+" ["+FFFC+"]","Erledigter Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Statuslisten Schüler Name")," [",out(user,"Statuslisten Schüler ID"),"]"); add("appendvariable", {"WFVariableName":"Erledigte Schüler Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Schüler Text"))})
+            def add_open_student():
+                debug_notify("13 Einsortierung", out(name,"Statuslisten Schüler Name"), " -> offen")
+                open_label=text("🟥 "+FFFC+" ["+FFFC+"]","Offener Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Statuslisten Schüler Name")," [",out(user,"Statuslisten Schüler ID"),"]"); add("appendvariable", {"WFVariableName":"Offene Schüler Auswahltexte","WFInput":attachment(out(open_label,"Offener Schüler Text"))})
+            if_count_positive_else(out(done_count,"Statusliste Schüler Erledigt Anzahl"), add_done_student, add_open_student)
+        note("- Bedingung prüft, ob im Nutzertext die Rolle student gefunden wurde.\n- Nur Schüler werden nach Abschlussstatus einsortiert.")
+        if_count_positive(out(role_count,"Statuslisten Teilnehmer Rollen Anzahl"), sort_student_by_status)
     loop(out(students,"Schüler"),build_student_status_lists)
     note("- Offene Schüler werden als Mehrfachauswahl hinzugefügt.\n- Erledigte Schüler werden in der zweiten Auswahl nach Bestätigung entfernt.\n- 🟥 und 🟩 ersetzen nicht verfügbare Zeilenfarben.\n- Trenner wird ignoriert.")
     add_students=choose("Offene Schüler hinzufügen",var("Offene Schüler Auswahltexte"),True,"Neue Schüler-Abschlüsse")

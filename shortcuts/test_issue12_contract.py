@@ -97,7 +97,8 @@ def main() -> int:
     visible_strings = "\n".join(strings([parameters for _, parameters in actions]))
     assert "Schüler Dictionary" not in visible_strings, "Teilnehmerantwort ist eine Liste, kein users-Dictionary"
     assert "users" not in list(dictionary_keys(actions)), "Teilnehmerantwort darf nicht über users gelesen werden"
-    assert "roles.1.shortname" in list(dictionary_keys(actions)), "Schüler müssen über die Moodle-Rolle student gefiltert werden"
+    assert "roles.1.shortname" not in list(dictionary_keys(actions)), "Rollen dürfen nicht über einen fragilen Pflichtpfad gelesen werden"
+    assert r'"shortname"\s*:\s*"student"' in visible_strings, "Schüler müssen über die Moodle-Rolle student gefiltert werden"
     assert "courses.1.assignments" not in list(dictionary_keys(actions)), "Vorgänge dürfen nicht über den instabilen Aufgabenpfad gelesen werden"
     assert "modules" in list(dictionary_keys(actions)), "Kursmodule müssen aus Kursabschnitten gelesen werden"
     assert "modname" in list(dictionary_keys(actions)), "Nur Aufgabenmodule dürfen Vorgänge werden"
