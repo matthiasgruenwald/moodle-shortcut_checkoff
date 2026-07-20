@@ -32,6 +32,10 @@ def add(identifier, params=None, uid=None, name=None):
 def note(text): add("comment", {"WFCommentActionText": text})
 def text(value, name):
     uid = u(); add("gettext", {"WFTextActionText": token(value)}, uid, name); return uid
+def ask(prompt, name):
+    uid = u(); add("ask", {"WFAskActionPrompt": prompt, "WFInputType": "Text"}, uid, name); return uid
+def urlencode(source, name):
+    uid = u(); add("urlencode", {"WFInput": attachment(source)}, uid, name); return uid
 def get(source, key, name):
     uid = u(); add("getvalueforkey", {"WFInput": attachment(source), "WFDictionaryKey": token(key), "WFGetDictionaryValueType": "Value"}, uid, name); return uid
 def _url(function, extra, name):
@@ -76,6 +80,18 @@ def completion(user_ref, cmid_ref, state, label):
     override = _url("core_completion_override_activity_completion_status", "", f"{label} Override URL")
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_completion_override_activity_completion_status&moodlewsrestformat=json&userid=",user_ref,"&cmid=",cmid_ref,"&newstate=",state)
     download(override, f"{label} Override Antwort")
+def course_update(action, ids_ref, label, target_section_ref=None):
+    url = _url("core_courseformat_update_course", "", f"{label} URL")
+    if target_section_ref:
+        actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_courseformat_update_course&moodlewsrestformat=json&courseid=",var("Kurs-ID"),"&action=",action,"&ids%5B0%5D=",ids_ref,"&targetsectionid=",target_section_ref)
+    else:
+        actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_courseformat_update_course&moodlewsrestformat=json&courseid=",var("Kurs-ID"),"&action=",action,"&ids%5B0%5D=",ids_ref)
+    return download(url, f"{label} Antwort")
+def rename_activity(cmid_ref, title_ref, label):
+    encoded = urlencode(title_ref, f"{label} Titel kodiert")
+    url = _url("core_update_inplace_editable", "", f"{label} URL")
+    actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_update_inplace_editable&moodlewsrestformat=json&component=core_course&itemtype=activityname&itemid=",cmid_ref,"&value=",out(encoded, f"{label} Titel kodiert"))
+    return download(url, f"{label} Antwort")
 def completion_status_done(user_ref, cmid_ref, label):
     debug_notify("07 Statusabruf gestartet", "course=", var("Kurs-ID"), " userid=", user_ref, " cmid=", cmid_ref)
     empty = text("keine", f"{label} Statuszeilen leer")
@@ -168,6 +184,12 @@ def main():
         mod_group=u(); add("conditional", {"GroupingIdentifier":mod_group,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"assign","WFInput":if_input(out(mod_text,"Vorgang Typ Text"))})
         name=get(var("Repeat Item 2"),"name","Vorgang Name")
         name_text=text(FFFC,"Vorgang Name Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(name,"Vorgang Name"))
+        note("- Die interne Vorlage wird über ihren Namen erkannt.\n- Ihre Modul-ID wird nur für Neuer Vorgang gespeichert.")
+        template_found=u(); add("conditional", {"GroupingIdentifier":template_found,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"Vorlage","WFInput":if_input(out(name_text,"Vorgang Name Text"))})
+        template_cmid=get(var("Repeat Item 2"),"id","Vorlage CMID gelesen")
+        setvar(out(template_cmid,"Vorlage CMID gelesen"),"Vorlage CMID")
+        debug_notify("14 Vorlage gefunden", "cmid=", out(template_cmid,"Vorlage CMID gelesen"))
+        add("conditional", {"GroupingIdentifier":template_found,"WFControlFlowMode":2})
         note("- Die unsichtbare Moodle-Vorlage mit dem Namen Vorlage wird nicht angeboten.")
         group=u(); add("conditional", {"GroupingIdentifier":group,"WFControlFlowMode":0,"WFCondition":5,"WFConditionalActionString":"Vorlage","WFInput":if_input(out(name_text,"Vorgang Name Text"))})
         cmid=get(var("Repeat Item 2"),"id","Vorgang CMID")
@@ -178,6 +200,14 @@ def main():
         add("conditional", {"GroupingIdentifier":group,"WFControlFlowMode":2})
         add("conditional", {"GroupingIdentifier":mod_group,"WFControlFlowMode":2})
     def make_section_activities():
+        section_name=get(var("Repeat Item"),"name","Abschnitt Name")
+        section_name_text=text(FFFC,"Abschnitt Name Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(section_name,"Abschnitt Name"))
+        note("- Zielabschnitte werden aus dem Kursinhalt aufgebaut.\n- Allgemeines bleibt wegen der versteckten Vorlage außen vor.")
+        section_group=u(); add("conditional", {"GroupingIdentifier":section_group,"WFControlFlowMode":0,"WFCondition":5,"WFConditionalActionString":"Allgemeines","WFInput":if_input(out(section_name_text,"Abschnitt Name Text"))})
+        section_id=get(var("Repeat Item"),"id","Abschnitt ID")
+        section_label=text(FFFC+" ["+FFFC+"]","Abschnitt Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(section_name,"Abschnitt Name")," [",out(section_id,"Abschnitt ID"),"]")
+        add("appendvariable", {"WFVariableName":"Abschnitt Auswahltexte","WFInput":attachment(out(section_label,"Abschnitt Text"))})
+        add("conditional", {"GroupingIdentifier":section_group,"WFControlFlowMode":2})
         modules=get(var("Repeat Item"),"modules","Kursabschnitt Module")
         note("- Jeder Kursabschnitt liefert seine Module.\n- Daraus werden die sichtbaren Aufgabenvorgänge aufgebaut.")
         loop(out(modules,"Kursabschnitt Module"),make_activity)
@@ -270,7 +300,48 @@ def main():
         add("choosefrommenu", {"GroupingIdentifier":confirm_activities,"WFControlFlowMode":2})
     if_count_positive(out(remove_activity_count,"Anzahl zu entfernende Vorgänge"), confirm_activity_removal)
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Neuer Vorgang"})
-    add("alert", {"WFAlertActionTitle":"Neuer Vorgang","WFAlertActionMessage":"Dieser Ablauf folgt, sobald die beiden Abhakwege im Unterricht erprobt sind."})
+    new_title=ask("Titel für neuen Vorgang", "Neuer Vorgang Titel")
+    debug_notify("15 Titel eingegeben", out(new_title, "Neuer Vorgang Titel"))
+    target_section=choose("Zielabschnitt auswählen", var("Abschnitt Auswahltexte"), False, "Zielabschnitt Auswahl")
+    target_section_id=out(match_id(out(target_section,"Zielabschnitt Auswahl"),"Zielabschnitt-ID Treffer","Zielabschnitt ID"),"Zielabschnitt ID")
+    debug_notify("16 Zielabschnitt gewählt", out(target_section,"Zielabschnitt Auswahl"), " id=", target_section_id)
+    debug_notify("17 Vorlage wird kopiert", "vorlage=", var("Vorlage CMID"), " zielabschnitt=", target_section_id)
+    duplicate_response=course_update("cm_duplicate", var("Vorlage CMID"), "Vorlage duplizieren", target_section_id)
+    debug_notify("18 Kopierantwort erhalten", out(duplicate_response,"Vorlage duplizieren Antwort"))
+    refreshed_url=_url("core_course_get_contents", "", "Kursinhalt Nach Kopie URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_course_get_contents&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
+    refreshed=download(refreshed_url,"Kursinhalt Nach Kopie Antwort")
+    refreshed_count=count(out(refreshed,"Kursinhalt Nach Kopie Antwort"),"Kursabschnitte nach Kopie")
+    debug_notify("19 Kursinhalt nach Kopie geladen", "abschnitte=", out(refreshed_count,"Kursabschnitte nach Kopie"))
+    seed_new_cmid=text("0", "Neuer Vorgang CMID Start")
+    setvar(out(seed_new_cmid,"Neuer Vorgang CMID Start"), "Neuer Vorgang CMID")
+    def find_new_activity_section():
+        section_id=get(var("Repeat Item"),"id","Neuer Vorgang Abschnitt ID")
+        section_text=text(FFFC,"Neuer Vorgang Abschnitt ID Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(section_id,"Neuer Vorgang Abschnitt ID"))
+        section_match=u(); add("text.match", {"WFMatchTextPattern": token(target_section_id), "text": token(out(section_text,"Neuer Vorgang Abschnitt ID Text"))}, section_match, "Neuer Vorgang Zielabschnitt Treffer")
+        section_match_count=count(out(section_match,"Neuer Vorgang Zielabschnitt Treffer"),"Neuer Vorgang Zielabschnitt Anzahl")
+        def find_new_activity_module():
+            modname=get(var("Repeat Item 2"),"modname","Neuer Vorgang Typ")
+            mod_text=text(FFFC,"Neuer Vorgang Typ Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(modname,"Neuer Vorgang Typ"))
+            note("- Nur Aufgabenmodule können Kopien der Vorgangsvorlage sein.\n- Andere Module im Zielabschnitt werden übersprungen.")
+            mod_group=u(); add("conditional", {"GroupingIdentifier":mod_group,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"assign","WFInput":if_input(out(mod_text,"Neuer Vorgang Typ Text"))})
+            name=get(var("Repeat Item 2"),"name","Neuer Vorgang Kopiename")
+            name_text=text(FFFC,"Neuer Vorgang Kopiename Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(name,"Neuer Vorgang Kopiename"))
+            note("- Die frisch kopierte Aktivität trägt noch den Vorlagennamen.\n- Ihre Modul-ID wird für Umbenennen und Sichtbarkeit gespeichert.")
+            copy_group=u(); add("conditional", {"GroupingIdentifier":copy_group,"WFControlFlowMode":0,"WFCondition":99,"WFConditionalActionString":"Vorlage","WFInput":if_input(out(name_text,"Neuer Vorgang Kopiename Text"))})
+            cmid=get(var("Repeat Item 2"),"id","Neuer Vorgang CMID gelesen")
+            setvar(out(cmid,"Neuer Vorgang CMID gelesen"),"Neuer Vorgang CMID")
+            debug_notify("20 Neue Kopie gefunden", out(name,"Neuer Vorgang Kopiename"), " cmid=", out(cmid,"Neuer Vorgang CMID gelesen"))
+            add("conditional", {"GroupingIdentifier":copy_group,"WFControlFlowMode":2})
+            add("conditional", {"GroupingIdentifier":mod_group,"WFControlFlowMode":2})
+        modules=get(var("Repeat Item"),"modules","Neuer Vorgang Module")
+        note("- Nur der gewählte Zielabschnitt wird nach der neuen Kopie durchsucht.\n- Die Abschnitts-ID kommt aus der vorherigen Auswahl.")
+        if_count_positive(out(section_match_count,"Neuer Vorgang Zielabschnitt Anzahl"), lambda: loop(out(modules,"Neuer Vorgang Module"), find_new_activity_module))
+    loop(out(refreshed,"Kursinhalt Nach Kopie Antwort"), find_new_activity_section)
+    debug_notify("21 Neuer Vorgang wird umbenannt", "cmid=", var("Neuer Vorgang CMID"), " titel=", out(new_title, "Neuer Vorgang Titel"))
+    rename_response=rename_activity(var("Neuer Vorgang CMID"), out(new_title, "Neuer Vorgang Titel"), "Neuer Vorgang umbenennen")
+    debug_notify("22 Umbenennen bestätigt", out(rename_response,"Neuer Vorgang umbenennen Antwort"))
+    show_response=course_update("cm_show", var("Neuer Vorgang CMID"), "Neuer Vorgang sichtbar schalten")
+    debug_notify("23 Sichtbar schalten bestätigt", out(show_response,"Neuer Vorgang sichtbar schalten Antwort"))
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":2})
     note("Für jede Auswahl liest core_completion_get_activities_completion_status den Status. Neue Abschlüsse werden mit core_completion_override_activity_completion_status und newstate=1 geschrieben. Vor newstate=0 erscheint Entfernen oder Nicht entfernen.")
 
