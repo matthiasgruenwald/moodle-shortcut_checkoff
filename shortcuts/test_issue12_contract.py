@@ -53,6 +53,7 @@ def dictionary_keys(actions):
 def main() -> int:
     with SOURCE.open("rb") as source:
         workflow = plistlib.load(source)
+    assert workflow.get("WFWorkflowName") == "Abhaklisten", "Kurzbefehlsname muss kurz bleiben"
     actions = list(values(workflow["WFWorkflowActions"]))
 
     identifiers = [identifier for identifier, _ in actions]
