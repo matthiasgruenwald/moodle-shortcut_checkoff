@@ -70,14 +70,13 @@ def main() -> int:
     assert "Erledigte Schüler kontrollieren/entfernen" in prompts, "Erledigte Schülerliste fehlt"
     assert "Offene Vorgänge hinzufügen" in prompts, "Offene Vorgangsliste fehlt"
     assert "Erledigte Vorgänge kontrollieren/entfernen" in prompts, "Erledigte Vorgangsliste fehlt"
-    assert "Zielabschnitt auswählen" in prompts, "Zielabschnitt für neuen Vorgang fehlt"
+    assert "Zielabschnitt auswählen" not in prompts, "Neuer Vorgang soll den hervorgehobenen Abschnitt automatisch nutzen"
 
     sources = prompt_sources(actions)
     assert sources["Offene Schüler hinzufügen"] == "Offene Schüler Auswahltexte"
     assert sources["Erledigte Schüler kontrollieren/entfernen"] == "Erledigte Schüler Auswahltexte"
     assert sources["Offene Vorgänge hinzufügen"] == "Offene Vorgang Auswahltexte Schüler"
     assert sources["Erledigte Vorgänge kontrollieren/entfernen"] == "Erledigte Vorgang Auswahltexte Schüler"
-    assert sources["Zielabschnitt auswählen"] == "Abschnitt Auswahltexte"
 
     texts = list(text_action_strings(actions))
     assert any("core_course_get_contents" in text for text in texts), "Sichtbarkeit wird nicht gelesen"
@@ -92,6 +91,7 @@ def main() -> int:
     assert sum("newstate=0" in text for text in overrides) >= 2, "Entfernen muss beide Wege abdecken"
     assert any("core_courseformat_update_course" in text and "cm_duplicate" in text for text in texts), "Neuer Vorgang muss die Vorlage duplizieren"
     assert any("core_courseformat_update_course" in text and "cm_show" in text for text in texts), "Neuer Vorgang muss sichtbar geschaltet werden"
+    assert any("core_courseformat_get_state" in text for text in texts), "Neuer Vorgang muss den hervorgehobenen Abschnitt aus dem Kurszustand lesen"
     assert any("core_update_inplace_editable" in text and "activityname" in text for text in texts), "Neuer Vorgang muss umbenannt werden"
 
     visible_strings = "\n".join(strings([parameters for _, parameters in actions]))
@@ -115,6 +115,7 @@ def main() -> int:
     assert "08 Statusantwort erhalten" in visible_strings, "Statusantwort muss debugbar sein"
     assert "12 Treffer geprüft" in visible_strings, "Statustreffer muss debugbar sein"
     assert "18 Kopierantwort erhalten" in visible_strings, "Kopieren muss debugbar sein"
+    assert "16 Hervorgehobener Abschnitt" in visible_strings, "Automatischer Zielabschnitt muss debugbar sein"
     assert "23 Sichtbar schalten bestätigt" in visible_strings, "Sichtbarkeit muss debugbar sein"
     assert "Repeat Item 2" in visible_strings, "Innere Wiederholungen müssen Repeat Item 2 nutzen"
     assert "Offene Vorgang Auswahltexte Schüler" in visible_strings, "Schülerpfad braucht eigene offene Vorgänge"

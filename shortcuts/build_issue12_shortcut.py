@@ -34,8 +34,6 @@ def text(value, name):
     uid = u(); add("gettext", {"WFTextActionText": token(value)}, uid, name); return uid
 def ask(prompt, name):
     uid = u(); add("ask", {"WFAskActionPrompt": prompt, "WFInputType": "Text"}, uid, name); return uid
-def urlencode(source, name):
-    uid = u(); add("urlencode", {"WFInput": attachment(source)}, uid, name); return uid
 def get(source, key, name):
     uid = u(); add("getvalueforkey", {"WFInput": attachment(source), "WFDictionaryKey": token(key), "WFGetDictionaryValueType": "Value"}, uid, name); return uid
 def _url(function, extra, name):
@@ -56,6 +54,10 @@ def strip_marker(source, name):
 def match_id(source, item_name, id_name):
     m = u(); add("text.match", {"WFMatchTextPattern": r".*\[(\d+)\]$", "text": token(source)}, m, item_name)
     current = u(); add("text.match.getgroup", {"WFGetGroupType": "Group At Index", "matches": attachment(out(m, item_name))}, current, id_name)
+    return current
+def match_group(source, pattern, item_name, group_name):
+    m = u(); add("text.match", {"WFMatchTextPattern": pattern, "text": token(source)}, m, item_name)
+    current = u(); add("text.match.getgroup", {"WFGetGroupType": "Group At Index", "matches": attachment(out(m, item_name))}, current, group_name)
     return current
 def loop(source, body):
     note("- Die folgende Liste wird Eintrag für Eintrag geprüft.\n- Passende Werte werden für die nächsten Schritte übernommen.")
@@ -92,9 +94,8 @@ def course_update(action, ids_ref, label, target_section_ref=None):
         actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_courseformat_update_course&moodlewsrestformat=json&courseid=",var("Kurs-ID"),"&action=",action,"&ids%5B0%5D=",ids_ref)
     return download(url, f"{label} Antwort")
 def rename_activity(cmid_ref, title_ref, label):
-    encoded = urlencode(title_ref, f"{label} Titel kodiert")
     url = _url("core_update_inplace_editable", "", f"{label} URL")
-    actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_update_inplace_editable&moodlewsrestformat=json&component=core_course&itemtype=activityname&itemid=",cmid_ref,"&value=",out(encoded, f"{label} Titel kodiert"))
+    actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_update_inplace_editable&moodlewsrestformat=json&component=core_course&itemtype=activityname&itemid=",cmid_ref,"&value=",title_ref)
     return download(url, f"{label} Antwort")
 def completion_status_done(user_ref, cmid_ref, label):
     debug_notify("07 Statusabruf gestartet", "course=", var("Kurs-ID"), " userid=", user_ref, " cmid=", cmid_ref)
@@ -204,14 +205,6 @@ def main():
         add("conditional", {"GroupingIdentifier":group,"WFControlFlowMode":2})
         add("conditional", {"GroupingIdentifier":mod_group,"WFControlFlowMode":2})
     def make_section_activities():
-        section_name=get(var("Repeat Item"),"name","Abschnitt Name")
-        section_name_text=text(FFFC,"Abschnitt Name Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(section_name,"Abschnitt Name"))
-        note("- Zielabschnitte werden aus dem Kursinhalt aufgebaut.\n- Allgemeines bleibt wegen der versteckten Vorlage außen vor.")
-        section_group=u(); add("conditional", {"GroupingIdentifier":section_group,"WFControlFlowMode":0,"WFCondition":5,"WFConditionalActionString":"Allgemeines","WFInput":if_input(out(section_name_text,"Abschnitt Name Text"))})
-        section_id=get(var("Repeat Item"),"id","Abschnitt ID")
-        section_label=text(FFFC+" ["+FFFC+"]","Abschnitt Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(section_name,"Abschnitt Name")," [",out(section_id,"Abschnitt ID"),"]")
-        add("appendvariable", {"WFVariableName":"Abschnitt Auswahltexte","WFInput":attachment(out(section_label,"Abschnitt Text"))})
-        add("conditional", {"GroupingIdentifier":section_group,"WFControlFlowMode":2})
         modules=get(var("Repeat Item"),"modules","Kursabschnitt Module")
         note("- Jeder Kursabschnitt liefert seine Module.\n- Daraus werden die sichtbaren Aufgabenvorgänge aufgebaut.")
         loop(out(modules,"Kursabschnitt Module"),make_activity)
@@ -304,9 +297,10 @@ def main():
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Neuer Vorgang"})
     new_title=ask("Titel für neuen Vorgang", "Neuer Vorgang Titel")
     debug_notify("15 Titel eingegeben", out(new_title, "Neuer Vorgang Titel"))
-    target_section=choose("Zielabschnitt auswählen", var("Abschnitt Auswahltexte"), False, "Zielabschnitt Auswahl")
-    target_section_id=out(match_id(out(target_section,"Zielabschnitt Auswahl"),"Zielabschnitt-ID Treffer","Zielabschnitt ID"),"Zielabschnitt ID")
-    debug_notify("16 Zielabschnitt gewählt", out(target_section,"Zielabschnitt Auswahl"), " id=", target_section_id)
+    state_url=_url("core_courseformat_get_state", "", "Kurszustand URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_courseformat_get_state&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
+    state_response=download(state_url,"Kurszustand Antwort")
+    target_section_id=out(match_group(out(state_response,"Kurszustand Antwort"), r'"id":"(\d+)"[^}]*"current":true', "Hervorgehobener Abschnitt Treffer", "Hervorgehobener Abschnitt ID"), "Hervorgehobener Abschnitt ID")
+    debug_notify("16 Hervorgehobener Abschnitt", "id=", target_section_id)
     debug_notify("17 Vorlage wird kopiert", "vorlage=", var("Vorlage CMID"), " zielabschnitt=", target_section_id)
     duplicate_response=course_update("cm_duplicate", var("Vorlage CMID"), "Vorlage duplizieren", target_section_id)
     debug_notify("18 Kopierantwort erhalten", out(duplicate_response,"Vorlage duplizieren Antwort"))
