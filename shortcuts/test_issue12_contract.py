@@ -117,6 +117,7 @@ def main() -> int:
     assert "Deaktivierte Schüler Zusammenfassung" in visible_strings, "Vorgangspfad muss deaktivierte Schüler zusammenfassen"
     assert "Aktivierte Vorgänge Zusammenfassung" in visible_strings, "Schülerpfad muss aktivierte Vorgänge zusammenfassen"
     assert "Deaktivierte Vorgänge Zusammenfassung" in visible_strings, "Schülerpfad muss deaktivierte Vorgänge zusammenfassen"
+    assert "Änderungen Anzahl Zusammenfassung" in visible_strings, "Zusammenfassung darf nur nach geschriebenen Änderungen erscheinen"
     assert "Moodle-Basis ohne https://" in visible_strings, "Konfigurationskommentar zur Moodle-Basis fehlt"
     assert "Debugmodus: 1 zeigt Benachrichtigungen" in visible_strings, "Konfigurationskommentar zum Debugmodus fehlt"
     assert "Titel für neuen Vorgang" in visible_strings, "Titelabfrage für neuen Vorgang fehlt"
