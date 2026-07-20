@@ -101,6 +101,22 @@ def main() -> int:
     assert any("core_update_inplace_editable" in text and "activityname" in text for text in texts), "Neuer Vorgang muss umbenannt werden"
 
     visible_strings = "\n".join(strings([parameters for _, parameters in actions]))
+    config_text_indices = {}
+    config_variable_indices = {}
+    for index, (identifier, parameters) in enumerate(actions):
+        if identifier == "is.workflow.actions.gettext":
+            name = parameters.get("CustomOutputName")
+            if name in {"Moodle-Basis", "Moodle-Token", "Kurs-ID", "Debugmodus"}:
+                config_text_indices[name] = index
+        if identifier == "is.workflow.actions.setvariable":
+            name = parameters.get("WFVariableName")
+            if name in {"Moodle-Basis", "Moodle-Token", "Kurs-ID", "Debugmodus"}:
+                config_variable_indices[name] = index
+    assert list(config_text_indices) == ["Moodle-Basis", "Moodle-Token", "Kurs-ID", "Debugmodus"], "Konfigurationstexte müssen in gleicher Reihenfolge stehen"
+    first_config = config_text_indices["Moodle-Basis"]
+    last_config = config_text_indices["Debugmodus"]
+    assert not any(identifier == "is.workflow.actions.setvariable" for identifier, _ in actions[first_config:last_config]), "Zwischen Konfigurationskommentar/Textfeldern darf keine Variablenzuweisung stehen"
+    assert all(index > last_config for index in config_variable_indices.values()), "Konfigurationsvariablen sollen erst nach den Textfeldern gesetzt werden"
     rename_actions = [
         parameters for identifier, parameters in actions
         if identifier == "is.workflow.actions.gettext"
@@ -128,9 +144,10 @@ def main() -> int:
     assert "Aktivierte Vorgänge Zusammenfassung" in visible_strings, "Schülerpfad muss aktivierte Vorgänge zusammenfassen"
     assert "Deaktivierte Vorgänge Zusammenfassung" in visible_strings, "Schülerpfad muss deaktivierte Vorgänge zusammenfassen"
     assert "Änderungen Anzahl Zusammenfassung" in visible_strings, "Zusammenfassung darf nur nach geschriebenen Änderungen erscheinen"
-    assert "Moodle-Basis ohne https://" in visible_strings, "Konfigurationskommentar zur Moodle-Basis fehlt"
-    assert "Debugmodus: 0 ist aus, 1 zeigt Benachrichtigungen" in visible_strings, "Konfigurationskommentar zum Debugmodus fehlt"
-    assert "Für Fehlersuche kurz auf 1 setzen" in visible_strings, "Debugmodus soll standardmäßig aus sein"
+    assert "Moodle-Basis/Moodle-Domain" in visible_strings, "Konfigurationskommentar zur Moodle-Basis fehlt"
+    assert "Kommentar -> Textfeld" in visible_strings, "Konfiguration soll als Kommentar/Textfeld-Wechsel lesbar sein"
+    assert "Debugmodus im folgenden" in visible_strings and "0 ist aus, 1 zeigt Benachrichtigungen" in visible_strings, "Konfigurationskommentar zum Debugmodus fehlt"
+    assert "Für den Unterricht auf 0 lassen" in visible_strings, "Debugmodus soll standardmäßig aus sein"
     assert "Konfiguration prüfen" in visible_strings, "Platzhalterwerte müssen früh gemeldet werden"
     assert "Moodle-Abruf prüfen" in visible_strings, "Moodle-Fehlerantworten müssen früh gemeldet werden"
     assert "Moodle-Basis, Moodle-Token und Kurs-ID" in visible_strings, "Fehlerhinweis muss auf die drei Moodle-Werte zeigen"
