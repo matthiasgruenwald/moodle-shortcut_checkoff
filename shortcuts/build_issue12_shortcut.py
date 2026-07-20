@@ -40,6 +40,8 @@ def _url(function, extra, name):
     uid = u(); add("gettext", {"WFTextActionText": token(var("REST-Endpunkt"), "?wstoken=", var("Moodle-Token"), "&wsfunction=", function, "&moodlewsrestformat=json", extra)}, uid, name); return uid
 def download(url_uid, name):
     uid = u(); add("downloadurl", {"WFURL": token(out(url_uid, name.replace(" Antwort", " URL"))), "WFHTTPMethod": "GET"}, uid, name); return uid
+def url_encode(source, name):
+    uid = u(); add("urlencode", {"WFEncodeMode": "Encode", "WFInput": token(source)}, uid, name); return uid
 def choose(prompt, source, multi=False, name="Auswahl"):
     uid = u(); p={"WFChooseFromListActionPrompt": prompt, "WFInput": attachment(source)}
     if multi: p["WFChooseFromListActionSelectMultiple"] = True
@@ -263,6 +265,62 @@ def main():
     note("- Repeat Item ist jeweils ein eingeschriebener Nutzer.\n- Nur Nutzer mit Rolle student werden übernommen.")
     loop(out(students,"Schüler"),make_student)
 
+    def run_student_check_for_activity(activity_id, activity_summary_name):
+        note("- Für jeden Schüler wird der Abschlussstatus des gewählten Vorgangs gelesen.\n- Nur offene Schüler landen in der roten Liste.")
+        def build_student_status_lists():
+            role_count=student_role_count(var("Repeat Item"), "Statuslisten Teilnehmer")
+            def sort_student_by_status():
+                name=get(var("Repeat Item"),"fullname","Statuslisten Schüler Name"); user=get(var("Repeat Item"),"id","Statuslisten Schüler ID")
+                debug_notify("07 Schülerstatus gestartet", out(name,"Statuslisten Schüler Name"), " userid=", out(user,"Statuslisten Schüler ID"), " cmid=", activity_id)
+                done_count=completion_status_done(out(user,"Statuslisten Schüler ID"), activity_id, "Statusliste Schüler")
+                def add_done_student():
+                    debug_notify("13 Einsortierung", out(name,"Statuslisten Schüler Name"), " -> erledigt")
+                    done_label=text("🟩 "+FFFC+" ["+FFFC+"]","Erledigter Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Statuslisten Schüler Name")," [",out(user,"Statuslisten Schüler ID"),"]"); add("appendvariable", {"WFVariableName":"Erledigte Schüler Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Schüler Text"))})
+                def add_open_student():
+                    debug_notify("13 Einsortierung", out(name,"Statuslisten Schüler Name"), " -> offen")
+                    open_label=text("🟥 "+FFFC+" ["+FFFC+"]","Offener Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Statuslisten Schüler Name")," [",out(user,"Statuslisten Schüler ID"),"]"); add("appendvariable", {"WFVariableName":"Offene Schüler Auswahltexte","WFInput":attachment(out(open_label,"Offener Schüler Text"))})
+                if_count_positive_else(out(done_count,"Statusliste Schüler Erledigt Anzahl"), add_done_student, add_open_student)
+            note("- Bedingung prüft, ob im Nutzertext die Rolle student gefunden wurde.\n- Nur Schüler werden nach Abschlussstatus einsortiert.")
+            if_count_positive(out(role_count,"Statuslisten Teilnehmer Rollen Anzahl"), sort_student_by_status)
+        loop(out(students,"Schüler"),build_student_status_lists)
+        note("- Offene Schüler werden als Mehrfachauswahl hinzugefügt.\n- Erledigte Schüler werden in der zweiten Auswahl nach Bestätigung entfernt.\n- 🟥 und 🟩 ersetzen nicht verfügbare Zeilenfarben.\n- Trenner wird ignoriert.")
+        add_students=choose("Offene Schüler hinzufügen",var("Offene Schüler Auswahltexte"),True,"Neue Schüler-Abschlüsse")
+        def add_student_completion():
+            student_id=out(match_id(var("Repeat Item"),"Schüler-ID Treffer","Schüler-ID Auswahl"),"Schüler-ID Auswahl")
+            completion(student_id, activity_id, "1", "Schüler hinzufügen")
+            clean=summary_name(var("Repeat Item"),"Aktivierter Schüler Zusammenfassung")
+            add("appendvariable", {"WFVariableName":"Aktivierte Schüler Zusammenfassung","WFInput":attachment(out(clean,"Aktivierter Schüler Zusammenfassung"))})
+            add("appendvariable", {"WFVariableName":"Änderungen Zusammenfassung","WFInput":attachment(out(clean,"Aktivierter Schüler Zusammenfassung"))})
+            done_item=replace_marker(var("Repeat Item"),"🟥","🟩","Neu erledigter Schüler Text")
+            add("appendvariable", {"WFVariableName":"Erledigte Schüler Auswahltexte","WFInput":attachment(out(done_item,"Neu erledigter Schüler Text"))})
+        note("- Repeat Item ist ein ausgewählter offener Schüler.\n- Der gewählte Vorgang bleibt die Zielaktivität.")
+        loop(out(add_students,"Neue Schüler-Abschlüsse"),add_student_completion)
+        remove_students=choose("Erledigte Schüler kontrollieren/entfernen",var("Erledigte Schüler Auswahltexte"),True,"Zu entfernende Schüler-Abschlüsse")
+        remove_student_count=count(out(remove_students,"Zu entfernende Schüler-Abschlüsse"),"Anzahl zu entfernende Schüler")
+        note("- Bedingung prüft, ob mindestens ein erledigter Schüler ausgewählt wurde.\n- Ohne Auswahl wird keine Entfernen-Abfrage angezeigt.")
+        def confirm_student_removal():
+            note("- Die Auswahl enthält erledigte Schüler, die wieder geöffnet werden sollen.\n- Entfernen bestätigt das Schreiben von offen.")
+            confirm_students=u(); add("choosefrommenu", {"GroupingIdentifier":confirm_students,"WFControlFlowMode":0,"WFMenuItems":["Entfernen","Nicht entfernen"],"WFMenuPrompt":"Abschluss entfernen für die ausgewählten Schüler?"})
+            add("choosefrommenu", {"GroupingIdentifier":confirm_students,"WFControlFlowMode":1,"WFMenuItemTitle":"Entfernen"})
+            def remove_student_completion():
+                student_id=out(match_id(var("Repeat Item"),"Schüler-ID Entfernen Treffer","Schüler-ID Entfernen"),"Schüler-ID Entfernen")
+                completion(student_id, activity_id, "0", "Schüler entfernen")
+                clean=summary_name(var("Repeat Item"),"Deaktivierter Schüler Zusammenfassung")
+                add("appendvariable", {"WFVariableName":"Deaktivierte Schüler Zusammenfassung","WFInput":attachment(out(clean,"Deaktivierter Schüler Zusammenfassung"))})
+                add("appendvariable", {"WFVariableName":"Änderungen Zusammenfassung","WFInput":attachment(out(clean,"Deaktivierter Schüler Zusammenfassung"))})
+            note("- Repeat Item ist ein ausgewählter erledigter Schüler.\n- Entfernen schreibt den Abschluss wieder offen.")
+            loop(out(remove_students,"Zu entfernende Schüler-Abschlüsse"),remove_student_completion)
+            add("choosefrommenu", {"GroupingIdentifier":confirm_students,"WFControlFlowMode":1,"WFMenuItemTitle":"Nicht entfernen"})
+            add("choosefrommenu", {"GroupingIdentifier":confirm_students,"WFControlFlowMode":2})
+        if_count_positive(out(remove_student_count,"Anzahl zu entfernende Schüler"), confirm_student_removal)
+        activated_students_count=count(var("Aktivierte Schüler Zusammenfassung"),"Aktivierte Schüler Anzahl Zusammenfassung")
+        deactivated_students_count=count(var("Deaktivierte Schüler Zusammenfassung"),"Deaktivierte Schüler Anzahl Zusammenfassung")
+        summary_value(out(activated_students_count,"Aktivierte Schüler Anzahl Zusammenfassung"), "Aktivierte Schüler Zusammenfassung", "Aktivierte Schüler Anzeige")
+        summary_value(out(deactivated_students_count,"Deaktivierte Schüler Anzahl Zusammenfassung"), "Deaktivierte Schüler Zusammenfassung", "Deaktivierte Schüler Anzeige")
+        changes_count=count(var("Änderungen Zusammenfassung"),"Änderungen Anzahl Zusammenfassung")
+        note("- Die Zusammenfassung erscheint nur nach tatsächlich geschriebenen Änderungen.\n- Ohne Auswahl wird der Ablauf nicht durch eine leere Zusammenfassung blockiert.")
+        if_count_positive(out(changes_count,"Änderungen Anzahl Zusammenfassung"), lambda: summary_alert("Zusammenfassung", "Vorgang: ", activity_summary_name, "\n\nAktiviert:\n", var("Aktivierte Schüler Anzeige"), "\n\nDeaktiviert:\n", var("Deaktivierte Schüler Anzeige")))
+
     note("- Das Startmenü führt direkt zu Vorgängen, Schülern oder dem späteren neuen Vorgang.")
     menu=u(); add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":0,"WFMenuItems":["Vorgänge","Schüler","Neuer Vorgang"],"WFMenuPrompt":"Abhaklisten"})
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Vorgänge"})
@@ -270,60 +328,7 @@ def main():
     activity_id=out(match_id(out(activity_choice,"Vorgang Auswahl"),"Vorgang-ID Treffer","Vorgang CMID Auswahl"),"Vorgang CMID Auswahl")
     activity_summary_name = out(summary_name(out(activity_choice,"Vorgang Auswahl"), "Vorgang Zusammenfassung Name"), "Vorgang Zusammenfassung Name")
     debug_notify("06 Vorgang gewählt", "vorgang=", out(activity_choice,"Vorgang Auswahl"), " cmid=", activity_id)
-    note("- Für jeden Schüler wird der Abschlussstatus des gewählten Vorgangs gelesen.\n- Nur offene Schüler landen in der roten Liste.")
-    def build_student_status_lists():
-        role_count=student_role_count(var("Repeat Item"), "Statuslisten Teilnehmer")
-        def sort_student_by_status():
-            name=get(var("Repeat Item"),"fullname","Statuslisten Schüler Name"); user=get(var("Repeat Item"),"id","Statuslisten Schüler ID")
-            debug_notify("07 Schülerstatus gestartet", out(name,"Statuslisten Schüler Name"), " userid=", out(user,"Statuslisten Schüler ID"), " cmid=", activity_id)
-            done_count=completion_status_done(out(user,"Statuslisten Schüler ID"), activity_id, "Statusliste Schüler")
-            def add_done_student():
-                debug_notify("13 Einsortierung", out(name,"Statuslisten Schüler Name"), " -> erledigt")
-                done_label=text("🟩 "+FFFC+" ["+FFFC+"]","Erledigter Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Statuslisten Schüler Name")," [",out(user,"Statuslisten Schüler ID"),"]"); add("appendvariable", {"WFVariableName":"Erledigte Schüler Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Schüler Text"))})
-            def add_open_student():
-                debug_notify("13 Einsortierung", out(name,"Statuslisten Schüler Name"), " -> offen")
-                open_label=text("🟥 "+FFFC+" ["+FFFC+"]","Offener Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Statuslisten Schüler Name")," [",out(user,"Statuslisten Schüler ID"),"]"); add("appendvariable", {"WFVariableName":"Offene Schüler Auswahltexte","WFInput":attachment(out(open_label,"Offener Schüler Text"))})
-            if_count_positive_else(out(done_count,"Statusliste Schüler Erledigt Anzahl"), add_done_student, add_open_student)
-        note("- Bedingung prüft, ob im Nutzertext die Rolle student gefunden wurde.\n- Nur Schüler werden nach Abschlussstatus einsortiert.")
-        if_count_positive(out(role_count,"Statuslisten Teilnehmer Rollen Anzahl"), sort_student_by_status)
-    loop(out(students,"Schüler"),build_student_status_lists)
-    note("- Offene Schüler werden als Mehrfachauswahl hinzugefügt.\n- Erledigte Schüler werden in der zweiten Auswahl nach Bestätigung entfernt.\n- 🟥 und 🟩 ersetzen nicht verfügbare Zeilenfarben.\n- Trenner wird ignoriert.")
-    add_students=choose("Offene Schüler hinzufügen",var("Offene Schüler Auswahltexte"),True,"Neue Schüler-Abschlüsse")
-    def add_student_completion():
-        student_id=out(match_id(var("Repeat Item"),"Schüler-ID Treffer","Schüler-ID Auswahl"),"Schüler-ID Auswahl")
-        completion(student_id, activity_id, "1", "Schüler hinzufügen")
-        clean=summary_name(var("Repeat Item"),"Aktivierter Schüler Zusammenfassung")
-        add("appendvariable", {"WFVariableName":"Aktivierte Schüler Zusammenfassung","WFInput":attachment(out(clean,"Aktivierter Schüler Zusammenfassung"))})
-        add("appendvariable", {"WFVariableName":"Änderungen Zusammenfassung","WFInput":attachment(out(clean,"Aktivierter Schüler Zusammenfassung"))})
-        done_item=replace_marker(var("Repeat Item"),"🟥","🟩","Neu erledigter Schüler Text")
-        add("appendvariable", {"WFVariableName":"Erledigte Schüler Auswahltexte","WFInput":attachment(out(done_item,"Neu erledigter Schüler Text"))})
-    note("- Repeat Item ist ein ausgewählter offener Schüler.\n- Der gewählte Vorgang bleibt die Zielaktivität.")
-    loop(out(add_students,"Neue Schüler-Abschlüsse"),add_student_completion)
-    remove_students=choose("Erledigte Schüler kontrollieren/entfernen",var("Erledigte Schüler Auswahltexte"),True,"Zu entfernende Schüler-Abschlüsse")
-    remove_student_count=count(out(remove_students,"Zu entfernende Schüler-Abschlüsse"),"Anzahl zu entfernende Schüler")
-    note("- Bedingung prüft, ob mindestens ein erledigter Schüler ausgewählt wurde.\n- Ohne Auswahl wird keine Entfernen-Abfrage angezeigt.")
-    def confirm_student_removal():
-        note("- Die Auswahl enthält erledigte Schüler, die wieder geöffnet werden sollen.\n- Entfernen bestätigt das Schreiben von offen.")
-        confirm_students=u(); add("choosefrommenu", {"GroupingIdentifier":confirm_students,"WFControlFlowMode":0,"WFMenuItems":["Entfernen","Nicht entfernen"],"WFMenuPrompt":"Abschluss entfernen für die ausgewählten Schüler?"})
-        add("choosefrommenu", {"GroupingIdentifier":confirm_students,"WFControlFlowMode":1,"WFMenuItemTitle":"Entfernen"})
-        def remove_student_completion():
-            student_id=out(match_id(var("Repeat Item"),"Schüler-ID Entfernen Treffer","Schüler-ID Entfernen"),"Schüler-ID Entfernen")
-            completion(student_id, activity_id, "0", "Schüler entfernen")
-            clean=summary_name(var("Repeat Item"),"Deaktivierter Schüler Zusammenfassung")
-            add("appendvariable", {"WFVariableName":"Deaktivierte Schüler Zusammenfassung","WFInput":attachment(out(clean,"Deaktivierter Schüler Zusammenfassung"))})
-            add("appendvariable", {"WFVariableName":"Änderungen Zusammenfassung","WFInput":attachment(out(clean,"Deaktivierter Schüler Zusammenfassung"))})
-        note("- Repeat Item ist ein ausgewählter erledigter Schüler.\n- Entfernen schreibt den Abschluss wieder offen.")
-        loop(out(remove_students,"Zu entfernende Schüler-Abschlüsse"),remove_student_completion)
-        add("choosefrommenu", {"GroupingIdentifier":confirm_students,"WFControlFlowMode":1,"WFMenuItemTitle":"Nicht entfernen"})
-        add("choosefrommenu", {"GroupingIdentifier":confirm_students,"WFControlFlowMode":2})
-    if_count_positive(out(remove_student_count,"Anzahl zu entfernende Schüler"), confirm_student_removal)
-    activated_students_count=count(var("Aktivierte Schüler Zusammenfassung"),"Aktivierte Schüler Anzahl Zusammenfassung")
-    deactivated_students_count=count(var("Deaktivierte Schüler Zusammenfassung"),"Deaktivierte Schüler Anzahl Zusammenfassung")
-    summary_value(out(activated_students_count,"Aktivierte Schüler Anzahl Zusammenfassung"), "Aktivierte Schüler Zusammenfassung", "Aktivierte Schüler Anzeige")
-    summary_value(out(deactivated_students_count,"Deaktivierte Schüler Anzahl Zusammenfassung"), "Deaktivierte Schüler Zusammenfassung", "Deaktivierte Schüler Anzeige")
-    changes_count=count(var("Änderungen Zusammenfassung"),"Änderungen Anzahl Zusammenfassung")
-    note("- Die Zusammenfassung erscheint nur nach tatsächlich geschriebenen Änderungen.\n- Ohne Auswahl wird der Ablauf nicht durch eine leere Zusammenfassung blockiert.")
-    if_count_positive(out(changes_count,"Änderungen Anzahl Zusammenfassung"), lambda: summary_alert("Zusammenfassung", "Vorgang: ", activity_summary_name, "\n\nAktiviert:\n", var("Aktivierte Schüler Anzeige"), "\n\nDeaktiviert:\n", var("Deaktivierte Schüler Anzeige")))
+    run_student_check_for_activity(activity_id, activity_summary_name)
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Schüler"})
     student_choice=choose("Schüler auswählen",var("Schüler Auswahltexte"),False,"Schüler Auswahl")
     student_choice_id=out(match_id(out(student_choice,"Schüler Auswahl"),"Schüler-Auswahl-ID Treffer","Schüler Auswahl ID"),"Schüler Auswahl ID")
@@ -404,11 +409,14 @@ def main():
         note("- Nur der gewählte Zielabschnitt wird nach der neuen Kopie durchsucht.\n- Die Abschnitts-ID kommt aus der vorherigen Auswahl.")
         if_count_positive(out(section_match_count,"Neuer Vorgang Zielabschnitt Anzahl"), lambda: loop(out(modules,"Neuer Vorgang Module"), find_new_activity_module))
     loop(out(refreshed,"Kursinhalt Nach Kopie Antwort"), find_new_activity_section)
+    encoded_new_title=url_encode(out(new_title, "Neuer Vorgang Titel"), "Neuer Vorgang Titel URL-kodiert")
     debug_notify("21 Neuer Vorgang wird umbenannt", "cmid=", var("Neuer Vorgang CMID"), " titel=", out(new_title, "Neuer Vorgang Titel"))
-    rename_response=rename_activity(var("Neuer Vorgang CMID"), out(new_title, "Neuer Vorgang Titel"), "Neuer Vorgang umbenennen")
+    rename_response=rename_activity(var("Neuer Vorgang CMID"), out(encoded_new_title, "Neuer Vorgang Titel URL-kodiert"), "Neuer Vorgang umbenennen")
     debug_notify("22 Umbenennen bestätigt", out(rename_response,"Neuer Vorgang umbenennen Antwort"))
     show_response=course_update("cm_show", var("Neuer Vorgang CMID"), "Neuer Vorgang sichtbar schalten")
     debug_notify("23 Sichtbar schalten bestätigt", out(show_response,"Neuer Vorgang sichtbar schalten Antwort"))
+    summary_alert("Zusammenfassung", "Vorgang angelegt:\n", out(new_title, "Neuer Vorgang Titel"), "\n\nCMID: ", var("Neuer Vorgang CMID"), "\n\nJetzt Schüler abhaken.")
+    run_student_check_for_activity(var("Neuer Vorgang CMID"), out(new_title, "Neuer Vorgang Titel"))
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":2})
     note("Für jede Auswahl liest core_completion_get_activities_completion_status den Status. Neue Abschlüsse werden mit core_completion_override_activity_completion_status und newstate=1 geschrieben. Vor newstate=0 erscheint Entfernen oder Nicht entfernen.")
 

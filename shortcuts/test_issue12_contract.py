@@ -62,6 +62,7 @@ def main() -> int:
     assert "is.workflow.actions.notification" in identifiers, "Debug-Benachrichtigungen fehlen"
     assert "is.workflow.actions.alert" in identifiers, "Abschluss-Zusammenfassung fehlt"
     assert "is.workflow.actions.exit" in identifiers, "Fehlerpfad muss den Kurzbefehl stoppen"
+    assert "is.workflow.actions.urlencode" in identifiers, "Neue Vorgangstitel müssen URL-kodiert werden"
 
     prompts = [
         parameters.get("WFChooseFromListActionPrompt", "")
@@ -74,6 +75,7 @@ def main() -> int:
     assert "Erledigte Schüler kontrollieren/entfernen" in prompts, "Erledigte Schülerliste fehlt"
     assert "Offene Vorgänge hinzufügen" in prompts, "Offene Vorgangsliste fehlt"
     assert "Erledigte Vorgänge kontrollieren/entfernen" in prompts, "Erledigte Vorgangsliste fehlt"
+    assert prompts.count("Offene Schüler hinzufügen") >= 2, "Neuer Vorgang muss direkt in den Schüler-Abhakflow springen"
     assert "Zielabschnitt auswählen" not in prompts, "Neuer Vorgang soll den hervorgehobenen Abschnitt automatisch nutzen"
 
     sources = prompt_sources(actions)
@@ -99,6 +101,12 @@ def main() -> int:
     assert any("core_update_inplace_editable" in text and "activityname" in text for text in texts), "Neuer Vorgang muss umbenannt werden"
 
     visible_strings = "\n".join(strings([parameters for _, parameters in actions]))
+    rename_actions = [
+        parameters for identifier, parameters in actions
+        if identifier == "is.workflow.actions.gettext"
+        and "core_update_inplace_editable" in "\n".join(strings(parameters))
+    ]
+    assert any("Neuer Vorgang Titel URL-kodiert" in "\n".join(strings(parameters)) for parameters in rename_actions), "Umbenennen muss die URL-kodierte Titelvariable verwenden"
     assert "Schüler Dictionary" not in visible_strings, "Teilnehmerantwort ist eine Liste, kein users-Dictionary"
     assert "users" not in list(dictionary_keys(actions)), "Teilnehmerantwort darf nicht über users gelesen werden"
     assert "roles.1.shortname" not in list(dictionary_keys(actions)), "Rollen dürfen nicht über einen fragilen Pflichtpfad gelesen werden"
@@ -128,6 +136,10 @@ def main() -> int:
     assert "Moodle-Basis, Moodle-Token und Kurs-ID" in visible_strings, "Fehlerhinweis muss auf die drei Moodle-Werte zeigen"
     assert "Fehler Treffer" in visible_strings, "Moodle-Fehlerantwort muss vor dem Listenaufbau geprüft werden"
     assert "Titel für neuen Vorgang" in visible_strings, "Titelabfrage für neuen Vorgang fehlt"
+    assert "Neuer Vorgang Titel URL-kodiert" in visible_strings, "Titel muss vor dem Moodle-Aufruf URL-kodiert werden"
+    assert "Vorgang angelegt:" in visible_strings, "Neuer Vorgang braucht eine Abschlussbestätigung"
+    assert "Jetzt Schüler abhaken." in visible_strings, "Nach neuem Vorgang muss direkt der Abhakflow folgen"
+    assert "CMID:" in visible_strings, "Bestätigung für neuen Vorgang muss die CMID zeigen"
     assert "Vorlage CMID" in visible_strings, "Vorlage muss intern gefunden werden"
     assert "Debugmodus" in visible_strings, "Debugmodus fehlt"
     assert "08 Statusantwort erhalten" in visible_strings, "Statusantwort muss debugbar sein"
