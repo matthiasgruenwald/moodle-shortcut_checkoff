@@ -48,7 +48,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>EC84CA6A-124D-4FBF-B195-B053327197D7</string>
+				<string>B5B1CC81-B7EB-4C33-A10C-A7E43F2B0204</string>
 				<key>CustomOutputName</key>
 				<string>Moodle-Basis</string>
 			</dict>
@@ -65,7 +65,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>EC84CA6A-124D-4FBF-B195-B053327197D7</string>
+						<string>B5B1CC81-B7EB-4C33-A10C-A7E43F2B0204</string>
 						<key>OutputName</key>
 						<string>Moodle-Basis</string>
 						<key>Type</key>
@@ -92,7 +92,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>71275455-BA1C-459C-909B-8F13932F8134</string>
+				<string>4B468323-650E-4E17-9A21-52A970709B86</string>
 				<key>CustomOutputName</key>
 				<string>Moodle-Token</string>
 			</dict>
@@ -109,7 +109,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>71275455-BA1C-459C-909B-8F13932F8134</string>
+						<string>4B468323-650E-4E17-9A21-52A970709B86</string>
 						<key>OutputName</key>
 						<string>Moodle-Token</string>
 						<key>Type</key>
@@ -136,7 +136,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>1737CB28-1C6C-4027-B81D-9F0CDC39E2D6</string>
+				<string>DDCB30AF-69D1-4AD4-9FE9-8EA13CA09700</string>
 				<key>CustomOutputName</key>
 				<string>Kurs-ID</string>
 			</dict>
@@ -153,9 +153,53 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>1737CB28-1C6C-4027-B81D-9F0CDC39E2D6</string>
+						<string>DDCB30AF-69D1-4AD4-9FE9-8EA13CA09700</string>
 						<key>OutputName</key>
 						<string>Kurs-ID</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.gettext</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFTextActionText</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>1</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>UUID</key>
+				<string>BD4E79DA-A914-4F52-9B3A-903F9750603F</string>
+				<key>CustomOutputName</key>
+				<string>Debugmodus</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFVariableName</key>
+				<string>Debugmodus</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>BD4E79DA-A914-4F52-9B3A-903F9750603F</string>
+						<key>OutputName</key>
+						<string>Debugmodus</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -190,7 +234,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>5AF02606-B7CA-41FE-87BB-606F3BEB4586</string>
+				<string>EFF63041-6FD7-431D-842A-57155A0E01C0</string>
 				<key>CustomOutputName</key>
 				<string>REST-Endpunkt</string>
 			</dict>
@@ -207,7 +251,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>5AF02606-B7CA-41FE-87BB-606F3BEB4586</string>
+						<string>EFF63041-6FD7-431D-842A-57155A0E01C0</string>
 						<key>OutputName</key>
 						<string>REST-Endpunkt</string>
 						<key>Type</key>
@@ -268,7 +312,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>D0E114EF-B8BB-4C54-9CC2-98798EE23638</string>
+				<string>118CD248-4A68-4BFE-AB73-C9A3EC175203</string>
 				<key>CustomOutputName</key>
 				<string>Kursinhalt URL</string>
 			</dict>
@@ -289,7 +333,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>D0E114EF-B8BB-4C54-9CC2-98798EE23638</string>
+								<string>118CD248-4A68-4BFE-AB73-C9A3EC175203</string>
 								<key>OutputName</key>
 								<string>Kursinhalt URL</string>
 								<key>Type</key>
@@ -303,7 +347,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFHTTPMethod</key>
 				<string>GET</string>
 				<key>UUID</key>
-				<string>C63B156B-BFBD-47F3-8C64-0349DE520A45</string>
+				<string>5970E3B8-3AC4-4A02-9B8E-6C127C0717F3</string>
 				<key>CustomOutputName</key>
 				<string>Kursinhalt Antwort</string>
 			</dict>
@@ -318,7 +362,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>C63B156B-BFBD-47F3-8C64-0349DE520A45</string>
+						<string>5970E3B8-3AC4-4A02-9B8E-6C127C0717F3</string>
 						<key>OutputName</key>
 						<string>Kursinhalt Antwort</string>
 						<key>Type</key>
@@ -328,9 +372,140 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>UUID</key>
-				<string>68D49DFA-004E-4F5B-A54B-E63491A37123</string>
+				<string>007E0295-3DC0-4AF6-8D6A-0EC28AF119F6</string>
 				<key>CustomOutputName</key>
 				<string>Kursinhalt Dictionary</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.count</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>5970E3B8-3AC4-4A02-9B8E-6C127C0717F3</string>
+						<key>OutputName</key>
+						<string>Kursinhalt Antwort</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>Input</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>5970E3B8-3AC4-4A02-9B8E-6C127C0717F3</string>
+						<key>OutputName</key>
+						<string>Kursinhalt Antwort</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>UUID</key>
+				<string>244C7F87-35D4-47E2-9386-6FD52ADA3AF3</string>
+				<key>CustomOutputName</key>
+				<string>Kursabschnitt Anzahl</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>227DAC3C-8708-43E6-9D7D-4D381AB6D026</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Kursinhalt</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>abschnitte=￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{11, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>244C7F87-35D4-47E2-9386-6FD52ADA3AF3</string>
+								<key>OutputName</key>
+								<string>Kursabschnitt Anzahl</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>227DAC3C-8708-43E6-9D7D-4D381AB6D026</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -373,7 +548,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>0F3A1418-BEFF-49EB-98A3-7BD0B7575732</string>
+				<string>30E1FA0C-862E-4BD9-9A90-57EB738DA46F</string>
 				<key>CustomOutputName</key>
 				<string>Schüler URL</string>
 			</dict>
@@ -394,7 +569,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>0F3A1418-BEFF-49EB-98A3-7BD0B7575732</string>
+								<string>30E1FA0C-862E-4BD9-9A90-57EB738DA46F</string>
 								<key>OutputName</key>
 								<string>Schüler</string>
 								<key>Type</key>
@@ -408,9 +583,140 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFHTTPMethod</key>
 				<string>GET</string>
 				<key>UUID</key>
-				<string>D758479A-7218-42EF-8843-8F1A4644A806</string>
+				<string>151AB174-CDFC-4E8C-879D-788B00B27A05</string>
 				<key>CustomOutputName</key>
 				<string>Schüler</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.count</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>151AB174-CDFC-4E8C-879D-788B00B27A05</string>
+						<key>OutputName</key>
+						<string>Schüler</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>Input</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>151AB174-CDFC-4E8C-879D-788B00B27A05</string>
+						<key>OutputName</key>
+						<string>Schüler</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>UUID</key>
+				<string>F805BDF5-519B-45E9-A077-0D5D58E224A4</string>
+				<key>CustomOutputName</key>
+				<string>Nutzer Anzahl</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>E0B7773C-44BE-4FF3-8A59-EB4814DD9A75</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Nutzerabruf</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>nutzer=￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{7, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>F805BDF5-519B-45E9-A077-0D5D58E224A4</string>
+								<key>OutputName</key>
+								<string>Nutzer Anzahl</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>E0B7773C-44BE-4FF3-8A59-EB4814DD9A75</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -439,7 +745,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>DA53059E-100E-45C6-AE31-E866C987F1FC</string>
+				<string>EC4F9DF5-28C6-4425-9ABD-1CF7A36AB4CC</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFInput</key>
@@ -447,7 +753,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>C63B156B-BFBD-47F3-8C64-0349DE520A45</string>
+						<string>5970E3B8-3AC4-4A02-9B8E-6C127C0717F3</string>
 						<key>OutputName</key>
 						<string>Kursinhalt Antwort</string>
 						<key>Type</key>
@@ -488,7 +794,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFGetDictionaryValueType</key>
 				<string>Value</string>
 				<key>UUID</key>
-				<string>996CD0DF-8205-4CBB-9F96-93E1A9E72A54</string>
+				<string>98162609-445D-4B1C-ACDA-7BCABE1951A6</string>
 				<key>CustomOutputName</key>
 				<string>Kursabschnitt Module</string>
 			</dict>
@@ -519,7 +825,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>66B3E7A0-972A-47D2-8469-5B5AB9CA3847</string>
+				<string>8C4C61CF-F4FB-4439-9AD8-1E555275606E</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFInput</key>
@@ -527,7 +833,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>996CD0DF-8205-4CBB-9F96-93E1A9E72A54</string>
+						<string>98162609-445D-4B1C-ACDA-7BCABE1951A6</string>
 						<key>OutputName</key>
 						<string>Kursabschnitt Module</string>
 						<key>Type</key>
@@ -568,7 +874,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFGetDictionaryValueType</key>
 				<string>Value</string>
 				<key>UUID</key>
-				<string>6D0CF0FE-31B6-44DD-9BAC-A561B3412174</string>
+				<string>2A1E2B89-256F-496D-A662-3868B57C4080</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang Typ</string>
 			</dict>
@@ -589,7 +895,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>6D0CF0FE-31B6-44DD-9BAC-A561B3412174</string>
+								<string>2A1E2B89-256F-496D-A662-3868B57C4080</string>
 								<key>OutputName</key>
 								<string>Vorgang Typ</string>
 								<key>Type</key>
@@ -601,9 +907,101 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>F6430646-FA68-4365-9561-87A16041866C</string>
+				<string>C9F2577C-DC65-4BE7-8242-C20A5D8637C9</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang Typ Text</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>292A3A9F-AC0C-4132-A7AC-729D005451C4</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Modul</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>typ=￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{4, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>2A1E2B89-256F-496D-A662-3868B57C4080</string>
+								<key>OutputName</key>
+								<string>Vorgang Typ</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>292A3A9F-AC0C-4132-A7AC-729D005451C4</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -622,7 +1020,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>C53FA68B-C35D-4A60-BEB8-793987A4A94B</string>
+				<string>C787A10A-2D2B-4AFD-9F40-B6DD00B74C2F</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFCondition</key>
@@ -638,7 +1036,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 						<key>Value</key>
 						<dict>
 							<key>OutputUUID</key>
-							<string>F6430646-FA68-4365-9561-87A16041866C</string>
+							<string>C9F2577C-DC65-4BE7-8242-C20A5D8637C9</string>
 							<key>OutputName</key>
 							<string>Vorgang Typ Text</string>
 							<key>Type</key>
@@ -680,7 +1078,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFGetDictionaryValueType</key>
 				<string>Value</string>
 				<key>UUID</key>
-				<string>10B21C0B-9636-48F6-8024-BD51ED782B47</string>
+				<string>5472FEA2-258D-4525-AC52-D8AB16B8A9AC</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang Name</string>
 			</dict>
@@ -701,7 +1099,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>10B21C0B-9636-48F6-8024-BD51ED782B47</string>
+								<string>5472FEA2-258D-4525-AC52-D8AB16B8A9AC</string>
 								<key>OutputName</key>
 								<string>Vorgang Name</string>
 								<key>Type</key>
@@ -713,7 +1111,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>9504D3CF-40A0-4F08-8DD0-4897F592D1F8</string>
+				<string>A7A222B2-4BC8-4D06-8C84-3F0F51332F5E</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang Name Text</string>
 			</dict>
@@ -733,7 +1131,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>0D335715-6862-416A-98CF-5EFC3040E18A</string>
+				<string>0D0570E1-087D-44BC-B9BE-B99EC294C60F</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFCondition</key>
@@ -749,7 +1147,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 						<key>Value</key>
 						<dict>
 							<key>OutputUUID</key>
-							<string>9504D3CF-40A0-4F08-8DD0-4897F592D1F8</string>
+							<string>A7A222B2-4BC8-4D06-8C84-3F0F51332F5E</string>
 							<key>OutputName</key>
 							<string>Vorgang Name Text</string>
 							<key>Type</key>
@@ -791,9 +1189,110 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFGetDictionaryValueType</key>
 				<string>Value</string>
 				<key>UUID</key>
-				<string>C68F02BA-1DBA-4649-8178-60750BBD66BF</string>
+				<string>CC3159C7-BEFA-46FE-ABA3-0A10B42E29CC</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang CMID</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>49208D6E-98F7-491B-BD14-84FD9A5E4E96</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Vorgang</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼ [￼]</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>5472FEA2-258D-4525-AC52-D8AB16B8A9AC</string>
+								<key>OutputName</key>
+								<string>Vorgang Name</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+							<key>{3, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>CC3159C7-BEFA-46FE-ABA3-0A10B42E29CC</string>
+								<key>OutputName</key>
+								<string>Vorgang CMID</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>49208D6E-98F7-491B-BD14-84FD9A5E4E96</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -812,7 +1311,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>10B21C0B-9636-48F6-8024-BD51ED782B47</string>
+								<string>5472FEA2-258D-4525-AC52-D8AB16B8A9AC</string>
 								<key>OutputName</key>
 								<string>Vorgang Name</string>
 								<key>Type</key>
@@ -821,7 +1320,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{3, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>C68F02BA-1DBA-4649-8178-60750BBD66BF</string>
+								<string>CC3159C7-BEFA-46FE-ABA3-0A10B42E29CC</string>
 								<key>OutputName</key>
 								<string>Vorgang CMID</string>
 								<key>Type</key>
@@ -833,7 +1332,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>1E84C904-C38C-432D-950F-150BD3CA1E95</string>
+				<string>650EA53F-7136-4FA3-9F26-BCC8FCB7696B</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang Text</string>
 			</dict>
@@ -850,7 +1349,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>1E84C904-C38C-432D-950F-150BD3CA1E95</string>
+						<string>650EA53F-7136-4FA3-9F26-BCC8FCB7696B</string>
 						<key>OutputName</key>
 						<string>Vorgang Text</string>
 						<key>Type</key>
@@ -877,7 +1376,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{3, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>10B21C0B-9636-48F6-8024-BD51ED782B47</string>
+								<string>5472FEA2-258D-4525-AC52-D8AB16B8A9AC</string>
 								<key>OutputName</key>
 								<string>Vorgang Name</string>
 								<key>Type</key>
@@ -886,7 +1385,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{6, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>C68F02BA-1DBA-4649-8178-60750BBD66BF</string>
+								<string>CC3159C7-BEFA-46FE-ABA3-0A10B42E29CC</string>
 								<key>OutputName</key>
 								<string>Vorgang CMID</string>
 								<key>Type</key>
@@ -898,7 +1397,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>D341437A-F21C-4AD1-9F3D-4711C3D0EA53</string>
+				<string>777FFCF6-127E-425C-BA40-64994BF40954</string>
 				<key>CustomOutputName</key>
 				<string>Offener Vorgang Text</string>
 			</dict>
@@ -915,7 +1414,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>D341437A-F21C-4AD1-9F3D-4711C3D0EA53</string>
+						<string>777FFCF6-127E-425C-BA40-64994BF40954</string>
 						<key>OutputName</key>
 						<string>Offener Vorgang Text</string>
 						<key>Type</key>
@@ -942,7 +1441,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{3, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>10B21C0B-9636-48F6-8024-BD51ED782B47</string>
+								<string>5472FEA2-258D-4525-AC52-D8AB16B8A9AC</string>
 								<key>OutputName</key>
 								<string>Vorgang Name</string>
 								<key>Type</key>
@@ -951,7 +1450,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{6, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>C68F02BA-1DBA-4649-8178-60750BBD66BF</string>
+								<string>CC3159C7-BEFA-46FE-ABA3-0A10B42E29CC</string>
 								<key>OutputName</key>
 								<string>Vorgang CMID</string>
 								<key>Type</key>
@@ -963,7 +1462,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>47E11DB8-2068-4FFE-8869-B34601774AC5</string>
+				<string>82CA83A3-771F-4832-BF7A-E1A6833972E3</string>
 				<key>CustomOutputName</key>
 				<string>Erledigter Vorgang Text</string>
 			</dict>
@@ -980,7 +1479,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>47E11DB8-2068-4FFE-8869-B34601774AC5</string>
+						<string>82CA83A3-771F-4832-BF7A-E1A6833972E3</string>
 						<key>OutputName</key>
 						<string>Erledigter Vorgang Text</string>
 						<key>Type</key>
@@ -997,7 +1496,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>0D335715-6862-416A-98CF-5EFC3040E18A</string>
+				<string>0D0570E1-087D-44BC-B9BE-B99EC294C60F</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -1008,7 +1507,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>C53FA68B-C35D-4A60-BEB8-793987A4A94B</string>
+				<string>C787A10A-2D2B-4AFD-9F40-B6DD00B74C2F</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -1019,11 +1518,11 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>66B3E7A0-972A-47D2-8469-5B5AB9CA3847</string>
+				<string>8C4C61CF-F4FB-4439-9AD8-1E555275606E</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 				<key>UUID</key>
-				<string>68747FC4-6411-46A8-B1C8-DB4842CB396A</string>
+				<string>02F54C77-6EC2-434E-A82E-27FDF5E3B332</string>
 			</dict>
 		</dict>
 		<dict>
@@ -1032,11 +1531,11 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>DA53059E-100E-45C6-AE31-E866C987F1FC</string>
+				<string>EC4F9DF5-28C6-4425-9ABD-1CF7A36AB4CC</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 				<key>UUID</key>
-				<string>A0D01C07-270A-437B-93E0-852AFCF089D6</string>
+				<string>CA717EFA-9B08-4FAB-9703-D5CFDF750040</string>
 			</dict>
 		</dict>
 		<dict>
@@ -1065,7 +1564,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>C5CAB152-DFB6-4531-840A-5209F5F89D74</string>
+				<string>C9D19449-D7E5-4AAF-8293-879FDC59A377</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFInput</key>
@@ -1073,7 +1572,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>D758479A-7218-42EF-8843-8F1A4644A806</string>
+						<string>151AB174-CDFC-4E8C-879D-788B00B27A05</string>
 						<key>OutputName</key>
 						<string>Schüler</string>
 						<key>Type</key>
@@ -1114,7 +1613,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFGetDictionaryValueType</key>
 				<string>Value</string>
 				<key>UUID</key>
-				<string>070D6873-CDAF-45BE-9417-B432F01E2A35</string>
+				<string>ABCFABA9-7544-4FEA-AB6C-CA8145844187</string>
 				<key>CustomOutputName</key>
 				<string>Teilnehmerrolle</string>
 			</dict>
@@ -1135,7 +1634,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>070D6873-CDAF-45BE-9417-B432F01E2A35</string>
+								<string>ABCFABA9-7544-4FEA-AB6C-CA8145844187</string>
 								<key>OutputName</key>
 								<string>Teilnehmerrolle</string>
 								<key>Type</key>
@@ -1147,9 +1646,101 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>40F6C7C8-3896-4CDE-89FC-86574E56E8F6</string>
+				<string>4CFB482C-9808-474B-BF83-BA79FEAAE934</string>
 				<key>CustomOutputName</key>
 				<string>Teilnehmerrolle Text</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>C39DA000-7799-4BB8-9BC1-07CF2056FB72</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Rolle</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>rolle=￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{6, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>ABCFABA9-7544-4FEA-AB6C-CA8145844187</string>
+								<key>OutputName</key>
+								<string>Teilnehmerrolle</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>C39DA000-7799-4BB8-9BC1-07CF2056FB72</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -1168,7 +1759,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>09670134-A618-45E3-91F0-710AE86075C9</string>
+				<string>25998F9C-FD53-4EB0-9671-97C5EBEC27F5</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFCondition</key>
@@ -1184,7 +1775,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 						<key>Value</key>
 						<dict>
 							<key>OutputUUID</key>
-							<string>40F6C7C8-3896-4CDE-89FC-86574E56E8F6</string>
+							<string>4CFB482C-9808-474B-BF83-BA79FEAAE934</string>
 							<key>OutputName</key>
 							<string>Teilnehmerrolle Text</string>
 							<key>Type</key>
@@ -1226,7 +1817,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFGetDictionaryValueType</key>
 				<string>Value</string>
 				<key>UUID</key>
-				<string>0B5971C8-B8CB-4A18-8C40-40346A196670</string>
+				<string>CDC7E197-82A6-44F6-BF82-D37978D2F741</string>
 				<key>CustomOutputName</key>
 				<string>Schüler Name</string>
 			</dict>
@@ -1261,7 +1852,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFGetDictionaryValueType</key>
 				<string>Value</string>
 				<key>UUID</key>
-				<string>7BF2D70F-85D1-4C91-9E48-7F5DC11D2388</string>
+				<string>2997515A-87DB-48D6-9889-D5EEF8969A34</string>
 				<key>CustomOutputName</key>
 				<string>Schüler ID</string>
 			</dict>
@@ -1282,7 +1873,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>0B5971C8-B8CB-4A18-8C40-40346A196670</string>
+								<string>CDC7E197-82A6-44F6-BF82-D37978D2F741</string>
 								<key>OutputName</key>
 								<string>Schüler Name</string>
 								<key>Type</key>
@@ -1291,7 +1882,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{3, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>7BF2D70F-85D1-4C91-9E48-7F5DC11D2388</string>
+								<string>2997515A-87DB-48D6-9889-D5EEF8969A34</string>
 								<key>OutputName</key>
 								<string>Schüler ID</string>
 								<key>Type</key>
@@ -1303,7 +1894,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>1D8F454F-D581-427F-BB62-A2C70ADEF7FD</string>
+				<string>F041E455-6987-4F4F-A3EB-84735F8F41BD</string>
 				<key>CustomOutputName</key>
 				<string>Schüler Text</string>
 			</dict>
@@ -1320,7 +1911,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>1D8F454F-D581-427F-BB62-A2C70ADEF7FD</string>
+						<string>F041E455-6987-4F4F-A3EB-84735F8F41BD</string>
 						<key>OutputName</key>
 						<string>Schüler Text</string>
 						<key>Type</key>
@@ -1337,7 +1928,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>09670134-A618-45E3-91F0-710AE86075C9</string>
+				<string>25998F9C-FD53-4EB0-9671-97C5EBEC27F5</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -1348,11 +1939,11 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>C5CAB152-DFB6-4531-840A-5209F5F89D74</string>
+				<string>C9D19449-D7E5-4AAF-8293-879FDC59A377</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 				<key>UUID</key>
-				<string>53376E67-BEBF-4E04-9E96-3CB552637D06</string>
+				<string>CCDF1C9B-3DF3-45E4-8324-BF1F35C593A8</string>
 			</dict>
 		</dict>
 		<dict>
@@ -1370,7 +1961,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>86B907CF-C6EA-4EF1-A739-21E9CFDD7C70</string>
+				<string>7AE2C665-445B-4D31-B61E-B931A12459E1</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFMenuItems</key>
@@ -1389,7 +1980,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>86B907CF-C6EA-4EF1-A739-21E9CFDD7C70</string>
+				<string>7AE2C665-445B-4D31-B61E-B931A12459E1</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 				<key>WFMenuItemTitle</key>
@@ -1416,7 +2007,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>UUID</key>
-				<string>4FD897CE-5237-4100-A584-82644923F68F</string>
+				<string>A8CDAB7C-B14A-4B4C-8A51-819E322646A8</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang Auswahl</string>
 			</dict>
@@ -1439,7 +2030,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>4FD897CE-5237-4100-A584-82644923F68F</string>
+								<string>A8CDAB7C-B14A-4B4C-8A51-819E322646A8</string>
 								<key>OutputName</key>
 								<string>Vorgang Auswahl</string>
 								<key>Type</key>
@@ -1451,7 +2042,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>CB59E52A-CC2A-4B4C-93F4-B5120E940209</string>
+				<string>F2D235F7-2CC5-4898-A8B5-21FCB2937CA6</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang-ID Treffer</string>
 			</dict>
@@ -1468,7 +2059,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>CB59E52A-CC2A-4B4C-93F4-B5120E940209</string>
+						<string>F2D235F7-2CC5-4898-A8B5-21FCB2937CA6</string>
 						<key>OutputName</key>
 						<string>Vorgang-ID Treffer</string>
 						<key>Type</key>
@@ -1478,9 +2069,110 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>UUID</key>
-				<string>75436B5B-9BE0-4226-A9BA-A08264F05907</string>
+				<string>E6053452-0F75-4688-8F99-BC0A9DE4FA6F</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang CMID Auswahl</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>DD09DDBF-83AD-4A41-B2C6-642861801C46</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Auswahl</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>vorgang=￼ cmid=￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{8, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>A8CDAB7C-B14A-4B4C-8A51-819E322646A8</string>
+								<key>OutputName</key>
+								<string>Vorgang Auswahl</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+							<key>{15, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>E6053452-0F75-4688-8F99-BC0A9DE4FA6F</string>
+								<key>OutputName</key>
+								<string>Vorgang CMID Auswahl</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>DD09DDBF-83AD-4A41-B2C6-642861801C46</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -1509,7 +2201,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>6F0920D0-E079-4D88-A930-7CF5719708A4</string>
+				<string>3A77B321-5B4B-4582-878E-A1BC2275B827</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFInput</key>
@@ -1517,7 +2209,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>D758479A-7218-42EF-8843-8F1A4644A806</string>
+						<string>151AB174-CDFC-4E8C-879D-788B00B27A05</string>
 						<key>OutputName</key>
 						<string>Schüler</string>
 						<key>Type</key>
@@ -1558,7 +2250,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFGetDictionaryValueType</key>
 				<string>Value</string>
 				<key>UUID</key>
-				<string>905F4111-60FB-4DA7-ACEA-A866F1A7EA13</string>
+				<string>097EA10B-2AA5-4425-AD2B-7790B5D09407</string>
 				<key>CustomOutputName</key>
 				<string>Statuslisten Teilnehmerrolle</string>
 			</dict>
@@ -1579,7 +2271,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>905F4111-60FB-4DA7-ACEA-A866F1A7EA13</string>
+								<string>097EA10B-2AA5-4425-AD2B-7790B5D09407</string>
 								<key>OutputName</key>
 								<string>Statuslisten Teilnehmerrolle</string>
 								<key>Type</key>
@@ -1591,7 +2283,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>B108256D-CD1A-4A24-AE65-F643B6A46311</string>
+				<string>4C7F230D-9339-42AA-8C05-2FAC7330805C</string>
 				<key>CustomOutputName</key>
 				<string>Statuslisten Teilnehmerrolle Text</string>
 			</dict>
@@ -1612,7 +2304,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>AC0C6220-2965-472C-A1C8-50FB7A8978C4</string>
+				<string>2F854498-41A7-4F57-894A-2B43EAFF8088</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFCondition</key>
@@ -1628,7 +2320,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 						<key>Value</key>
 						<dict>
 							<key>OutputUUID</key>
-							<string>B108256D-CD1A-4A24-AE65-F643B6A46311</string>
+							<string>4C7F230D-9339-42AA-8C05-2FAC7330805C</string>
 							<key>OutputName</key>
 							<string>Statuslisten Teilnehmerrolle Text</string>
 							<key>Type</key>
@@ -1670,7 +2362,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFGetDictionaryValueType</key>
 				<string>Value</string>
 				<key>UUID</key>
-				<string>1088F651-7C8F-4D19-A127-197FC8BAE270</string>
+				<string>156C0EF1-264F-49DB-8C29-6CA6DE5639D5</string>
 				<key>CustomOutputName</key>
 				<string>Statuslisten Schüler Name</string>
 			</dict>
@@ -1705,9 +2397,227 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFGetDictionaryValueType</key>
 				<string>Value</string>
 				<key>UUID</key>
-				<string>6F0DF346-E4DB-47E9-8BF7-19586AA944C4</string>
+				<string>B3A2844A-86A4-465B-A629-698CD042E5C8</string>
 				<key>CustomOutputName</key>
 				<string>Statuslisten Schüler ID</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>C1919F88-F351-4E0E-986F-4113C317B8C1</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Schülerstatus</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼ userid=￼ cmid=￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>156C0EF1-264F-49DB-8C29-6CA6DE5639D5</string>
+								<key>OutputName</key>
+								<string>Statuslisten Schüler Name</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+							<key>{9, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>B3A2844A-86A4-465B-A629-698CD042E5C8</string>
+								<key>OutputName</key>
+								<string>Statuslisten Schüler ID</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+							<key>{16, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>E6053452-0F75-4688-8F99-BC0A9DE4FA6F</string>
+								<key>OutputName</key>
+								<string>Vorgang CMID Auswahl</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>C1919F88-F351-4E0E-986F-4113C317B8C1</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>5E619396-F941-4F67-85A4-8D762C4EF04F</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Statusabruf</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>course=￼ userid=￼ cmid=￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{7, 1}</key>
+							<dict>
+								<key>VariableName</key>
+								<string>Kurs-ID</string>
+								<key>Type</key>
+								<string>Variable</string>
+							</dict>
+							<key>{16, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>B3A2844A-86A4-465B-A629-698CD042E5C8</string>
+								<key>OutputName</key>
+								<string>Statuslisten Schüler ID</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+							<key>{23, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>E6053452-0F75-4688-8F99-BC0A9DE4FA6F</string>
+								<key>OutputName</key>
+								<string>Vorgang CMID Auswahl</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>5E619396-F941-4F67-85A4-8D762C4EF04F</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -1726,7 +2636,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>F80CF768-50CD-4B39-BB8D-9907B6655B2C</string>
+				<string>7070C498-A204-484F-AEE8-08F8F3E4395C</string>
 				<key>CustomOutputName</key>
 				<string>Statusliste Schüler Statuszeilen leer</string>
 			</dict>
@@ -1743,7 +2653,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>F80CF768-50CD-4B39-BB8D-9907B6655B2C</string>
+						<string>7070C498-A204-484F-AEE8-08F8F3E4395C</string>
 						<key>OutputName</key>
 						<string>Statusliste Schüler Statuszeilen leer</string>
 						<key>Type</key>
@@ -1791,7 +2701,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{114, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>6F0DF346-E4DB-47E9-8BF7-19586AA944C4</string>
+								<string>B3A2844A-86A4-465B-A629-698CD042E5C8</string>
 								<key>OutputName</key>
 								<string>Statuslisten Schüler ID</string>
 								<key>Type</key>
@@ -1803,7 +2713,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>47589585-88CA-4C98-89B8-5ED67F57908E</string>
+				<string>5562F02B-20EE-4E51-90D7-83C683917DEA</string>
 				<key>CustomOutputName</key>
 				<string>Statusliste Schüler Status URL</string>
 			</dict>
@@ -1824,7 +2734,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>47589585-88CA-4C98-89B8-5ED67F57908E</string>
+								<string>5562F02B-20EE-4E51-90D7-83C683917DEA</string>
 								<key>OutputName</key>
 								<string>Statusliste Schüler Status URL</string>
 								<key>Type</key>
@@ -1838,9 +2748,101 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFHTTPMethod</key>
 				<string>GET</string>
 				<key>UUID</key>
-				<string>958B2C14-5705-4D65-B2E7-DFD6557E31B1</string>
+				<string>F4AB942C-BEE6-4A76-B364-EC3CCA8F6B36</string>
 				<key>CustomOutputName</key>
 				<string>Statusliste Schüler Status Antwort</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>F732A997-976C-46CA-B746-2CA4B5989900</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Statusantwort</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>antwort=￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{8, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>F4AB942C-BEE6-4A76-B364-EC3CCA8F6B36</string>
+								<key>OutputName</key>
+								<string>Statusliste Schüler Status Antwort</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>F732A997-976C-46CA-B746-2CA4B5989900</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -1853,7 +2855,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>958B2C14-5705-4D65-B2E7-DFD6557E31B1</string>
+						<string>F4AB942C-BEE6-4A76-B364-EC3CCA8F6B36</string>
 						<key>OutputName</key>
 						<string>Statusliste Schüler Status Antwort</string>
 						<key>Type</key>
@@ -1875,9 +2877,149 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFGetDictionaryValueType</key>
 				<string>Value</string>
 				<key>UUID</key>
-				<string>B0A0EE4E-6104-4FC5-9B35-839E971D8EB0</string>
+				<string>13E1FDEF-BDEE-4ECD-A646-147214CF9146</string>
 				<key>CustomOutputName</key>
 				<string>Statusliste Schüler Statusliste</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.count</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>13E1FDEF-BDEE-4ECD-A646-147214CF9146</string>
+						<key>OutputName</key>
+						<string>Statusliste Schüler Statusliste</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>Input</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>13E1FDEF-BDEE-4ECD-A646-147214CF9146</string>
+						<key>OutputName</key>
+						<string>Statusliste Schüler Statusliste</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>UUID</key>
+				<string>2E3E58E5-CB60-44F9-AC44-A62B0ED2622A</string>
+				<key>CustomOutputName</key>
+				<string>Statusliste Schüler Statusanzahl</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>19A3DB95-E01A-42CD-AD97-859B30D357F0</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Statusliste</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>userid=￼ anzahl=￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{7, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>B3A2844A-86A4-465B-A629-698CD042E5C8</string>
+								<key>OutputName</key>
+								<string>Statuslisten Schüler ID</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+							<key>{16, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>2E3E58E5-CB60-44F9-AC44-A62B0ED2622A</string>
+								<key>OutputName</key>
+								<string>Statusliste Schüler Statusanzahl</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>19A3DB95-E01A-42CD-AD97-859B30D357F0</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -1896,7 +3038,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>F6B119C1-536D-4251-B4EB-5D6144132DCF</string>
+				<string>C55CE559-A024-4613-B24C-4D789E216154</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFInput</key>
@@ -1904,7 +3046,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>B0A0EE4E-6104-4FC5-9B35-839E971D8EB0</string>
+						<string>13E1FDEF-BDEE-4ECD-A646-147214CF9146</string>
 						<key>OutputName</key>
 						<string>Statusliste Schüler Statusliste</string>
 						<key>Type</key>
@@ -1945,7 +3087,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFGetDictionaryValueType</key>
 				<string>Value</string>
 				<key>UUID</key>
-				<string>20EDCEF3-5443-4FEC-A467-C802C82CDC1C</string>
+				<string>572DDC1B-89A5-441D-BB59-921B94CA4798</string>
 				<key>CustomOutputName</key>
 				<string>Statusliste Schüler Eintrag CMID</string>
 			</dict>
@@ -1980,7 +3122,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFGetDictionaryValueType</key>
 				<string>Value</string>
 				<key>UUID</key>
-				<string>CB29D361-002D-4880-B09B-36DA66E74EB0</string>
+				<string>9D9CC87B-7BE2-4AC7-BA66-0AAC8D70CBCB</string>
 				<key>CustomOutputName</key>
 				<string>Statusliste Schüler Eintrag Status</string>
 			</dict>
@@ -2001,7 +3143,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>20EDCEF3-5443-4FEC-A467-C802C82CDC1C</string>
+								<string>572DDC1B-89A5-441D-BB59-921B94CA4798</string>
 								<key>OutputName</key>
 								<string>Statusliste Schüler Eintrag CMID</string>
 								<key>Type</key>
@@ -2010,7 +3152,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{2, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>CB29D361-002D-4880-B09B-36DA66E74EB0</string>
+								<string>9D9CC87B-7BE2-4AC7-BA66-0AAC8D70CBCB</string>
 								<key>OutputName</key>
 								<string>Statusliste Schüler Eintrag Status</string>
 								<key>Type</key>
@@ -2022,9 +3164,101 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>004CB562-19B6-43DB-973A-0FB9F05FCE5B</string>
+				<string>CAA00E45-2F74-4795-8F8D-67F70FFDB125</string>
 				<key>CustomOutputName</key>
 				<string>Statusliste Schüler Statuszeile</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>BEC0FF9A-968A-40B1-AA64-745EA76CB47E</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Statuszeile</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>CAA00E45-2F74-4795-8F8D-67F70FFDB125</string>
+								<key>OutputName</key>
+								<string>Statusliste Schüler Statuszeile</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>BEC0FF9A-968A-40B1-AA64-745EA76CB47E</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -2039,7 +3273,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>004CB562-19B6-43DB-973A-0FB9F05FCE5B</string>
+						<string>CAA00E45-2F74-4795-8F8D-67F70FFDB125</string>
 						<key>OutputName</key>
 						<string>Statusliste Schüler Statuszeile</string>
 						<key>Type</key>
@@ -2056,11 +3290,11 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>F6B119C1-536D-4251-B4EB-5D6144132DCF</string>
+				<string>C55CE559-A024-4613-B24C-4D789E216154</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 				<key>UUID</key>
-				<string>A537DA7D-1766-45F1-A492-248F10B4340F</string>
+				<string>E8A60F90-5142-4361-9E4D-781424D6B4DB</string>
 			</dict>
 		</dict>
 		<dict>
@@ -2079,7 +3313,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>75436B5B-9BE0-4226-A9BA-A08264F05907</string>
+								<string>E6053452-0F75-4688-8F99-BC0A9DE4FA6F</string>
 								<key>OutputName</key>
 								<string>Vorgang CMID Auswahl</string>
 								<key>Type</key>
@@ -2091,9 +3325,108 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>BD553906-D45E-47C1-A09C-64757DB4734E</string>
+				<string>9E98B517-5DFB-4BA4-BABE-3A4B419205F1</string>
 				<key>CustomOutputName</key>
 				<string>Statusliste Schüler Suchzeile</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>F82479CB-BF23-4C78-A7EA-43D9E456A284</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Statussuche</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>such=￼ in ￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{5, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>9E98B517-5DFB-4BA4-BABE-3A4B419205F1</string>
+								<key>OutputName</key>
+								<string>Statusliste Schüler Suchzeile</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+							<key>{10, 1}</key>
+							<dict>
+								<key>VariableName</key>
+								<string>Statusliste Schüler Statuszeilen</string>
+								<key>Type</key>
+								<string>Variable</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>F82479CB-BF23-4C78-A7EA-43D9E456A284</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -2112,7 +3445,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>BD553906-D45E-47C1-A09C-64757DB4734E</string>
+								<string>9E98B517-5DFB-4BA4-BABE-3A4B419205F1</string>
 								<key>OutputName</key>
 								<string>Statusliste Schüler Suchzeile</string>
 								<key>Type</key>
@@ -2144,7 +3477,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>BC249C90-DAD2-4A42-802C-1C33327AFAC7</string>
+				<string>AD992206-C7CB-40DF-831D-9754D89AD336</string>
 				<key>CustomOutputName</key>
 				<string>Statusliste Schüler Erledigt Treffer</string>
 			</dict>
@@ -2159,7 +3492,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>BC249C90-DAD2-4A42-802C-1C33327AFAC7</string>
+						<string>AD992206-C7CB-40DF-831D-9754D89AD336</string>
 						<key>OutputName</key>
 						<string>Statusliste Schüler Erledigt Treffer</string>
 						<key>Type</key>
@@ -2173,7 +3506,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>BC249C90-DAD2-4A42-802C-1C33327AFAC7</string>
+						<string>AD992206-C7CB-40DF-831D-9754D89AD336</string>
 						<key>OutputName</key>
 						<string>Statusliste Schüler Erledigt Treffer</string>
 						<key>Type</key>
@@ -2183,9 +3516,110 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>UUID</key>
-				<string>C3C23FAF-234C-4ABB-91A4-449AA2E6E8F9</string>
+				<string>ECB434A0-FB05-4824-A9DB-ADF45C7C1F38</string>
 				<key>CustomOutputName</key>
 				<string>Statusliste Schüler Erledigt Anzahl</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>313F9CDC-B925-4E9C-AFA6-BA6991AFE508</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Statustreffer</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>such=￼ treffer=￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{5, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>9E98B517-5DFB-4BA4-BABE-3A4B419205F1</string>
+								<key>OutputName</key>
+								<string>Statusliste Schüler Suchzeile</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+							<key>{15, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>ECB434A0-FB05-4824-A9DB-ADF45C7C1F38</string>
+								<key>OutputName</key>
+								<string>Statusliste Schüler Erledigt Anzahl</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>313F9CDC-B925-4E9C-AFA6-BA6991AFE508</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -2204,7 +3638,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>2A47A810-81FC-4492-9BA9-AE53CC1AA151</string>
+				<string>8D15C7E0-8C46-481E-AA36-26F158204866</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFCondition</key>
@@ -2220,7 +3654,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 						<key>Value</key>
 						<dict>
 							<key>OutputUUID</key>
-							<string>C3C23FAF-234C-4ABB-91A4-449AA2E6E8F9</string>
+							<string>ECB434A0-FB05-4824-A9DB-ADF45C7C1F38</string>
 							<key>OutputName</key>
 							<string>Statusliste Schüler Erledigt Anzahl</string>
 							<key>Type</key>
@@ -2230,6 +3664,98 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 						<string>WFTextTokenAttachment</string>
 					</dict>
 				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>6845A20E-7369-4162-ACF9-8690E9478D14</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Einsortierung</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼ -&gt; erledigt</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>156C0EF1-264F-49DB-8C29-6CA6DE5639D5</string>
+								<key>OutputName</key>
+								<string>Statuslisten Schüler Name</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>6845A20E-7369-4162-ACF9-8690E9478D14</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -2248,7 +3774,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{3, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>1088F651-7C8F-4D19-A127-197FC8BAE270</string>
+								<string>156C0EF1-264F-49DB-8C29-6CA6DE5639D5</string>
 								<key>OutputName</key>
 								<string>Statuslisten Schüler Name</string>
 								<key>Type</key>
@@ -2257,7 +3783,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{6, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>6F0DF346-E4DB-47E9-8BF7-19586AA944C4</string>
+								<string>B3A2844A-86A4-465B-A629-698CD042E5C8</string>
 								<key>OutputName</key>
 								<string>Statuslisten Schüler ID</string>
 								<key>Type</key>
@@ -2269,7 +3795,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>F4FFEB85-33CB-4DAE-A5D7-0620E02F57F5</string>
+				<string>37AB2B32-2796-488F-A574-7B0CE1C7D8F7</string>
 				<key>CustomOutputName</key>
 				<string>Erledigter Schüler Text</string>
 			</dict>
@@ -2286,7 +3812,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>F4FFEB85-33CB-4DAE-A5D7-0620E02F57F5</string>
+						<string>37AB2B32-2796-488F-A574-7B0CE1C7D8F7</string>
 						<key>OutputName</key>
 						<string>Erledigter Schüler Text</string>
 						<key>Type</key>
@@ -2303,9 +3829,101 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>2A47A810-81FC-4492-9BA9-AE53CC1AA151</string>
+				<string>8D15C7E0-8C46-481E-AA36-26F158204866</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Debugmodus steuert diese Benachrichtigung.
+- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>C500C15C-A8BD-4D4E-AA4B-A27BD5BA4E7B</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>1</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>VariableName</key>
+							<string>Debugmodus</string>
+							<key>Type</key>
+							<string>Variable</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.notification</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFNotificationActionTitle</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>Debug Einsortierung</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFNotificationActionBody</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼ -&gt; offen</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>156C0EF1-264F-49DB-8C29-6CA6DE5639D5</string>
+								<key>OutputName</key>
+								<string>Statuslisten Schüler Name</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>C500C15C-A8BD-4D4E-AA4B-A27BD5BA4E7B</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -2324,7 +3942,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{3, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>1088F651-7C8F-4D19-A127-197FC8BAE270</string>
+								<string>156C0EF1-264F-49DB-8C29-6CA6DE5639D5</string>
 								<key>OutputName</key>
 								<string>Statuslisten Schüler Name</string>
 								<key>Type</key>
@@ -2333,7 +3951,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{6, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>6F0DF346-E4DB-47E9-8BF7-19586AA944C4</string>
+								<string>B3A2844A-86A4-465B-A629-698CD042E5C8</string>
 								<key>OutputName</key>
 								<string>Statuslisten Schüler ID</string>
 								<key>Type</key>
@@ -2345,7 +3963,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>7E33AC57-D4B0-4BC2-94AD-A14F5799A7A2</string>
+				<string>DF49ED51-0B2B-4DFE-8601-EE49DD6A0592</string>
 				<key>CustomOutputName</key>
 				<string>Offener Schüler Text</string>
 			</dict>
@@ -2362,7 +3980,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>7E33AC57-D4B0-4BC2-94AD-A14F5799A7A2</string>
+						<string>DF49ED51-0B2B-4DFE-8601-EE49DD6A0592</string>
 						<key>OutputName</key>
 						<string>Offener Schüler Text</string>
 						<key>Type</key>
@@ -2379,7 +3997,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>2A47A810-81FC-4492-9BA9-AE53CC1AA151</string>
+				<string>8D15C7E0-8C46-481E-AA36-26F158204866</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -2390,7 +4008,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>AC0C6220-2965-472C-A1C8-50FB7A8978C4</string>
+				<string>2F854498-41A7-4F57-894A-2B43EAFF8088</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -2401,11 +4019,11 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>6F0920D0-E079-4D88-A930-7CF5719708A4</string>
+				<string>3A77B321-5B4B-4582-878E-A1BC2275B827</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 				<key>UUID</key>
-				<string>D47D13A7-650F-4332-912D-FC5C791084B9</string>
+				<string>716062ED-231A-4CAE-A261-B2A83FE10408</string>
 			</dict>
 		</dict>
 		<dict>
@@ -2442,7 +4060,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFChooseFromListActionSelectMultiple</key>
 				<true/>
 				<key>UUID</key>
-				<string>040B9E69-BCAD-48C7-A804-6F6AC6099BCD</string>
+				<string>64077071-48C2-4097-8CD9-773268DA3A3A</string>
 				<key>CustomOutputName</key>
 				<string>Neue Schüler-Abschlüsse</string>
 			</dict>
@@ -2473,7 +4091,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>997B69C4-CE87-4D9E-A6B9-66A7274E1562</string>
+				<string>905C6B6E-02DA-4EF3-A32B-B198B84F2502</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFInput</key>
@@ -2481,7 +4099,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>040B9E69-BCAD-48C7-A804-6F6AC6099BCD</string>
+						<string>64077071-48C2-4097-8CD9-773268DA3A3A</string>
 						<key>OutputName</key>
 						<string>Neue Schüler-Abschlüsse</string>
 						<key>Type</key>
@@ -2520,7 +4138,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>6BD3FFD2-93D1-4EAE-8D4E-96F15E8752D3</string>
+				<string>DD9F7B53-F842-4E1B-8AD7-655809CF8D0D</string>
 				<key>CustomOutputName</key>
 				<string>Schüler-ID Treffer</string>
 			</dict>
@@ -2537,7 +4155,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>6BD3FFD2-93D1-4EAE-8D4E-96F15E8752D3</string>
+						<string>DD9F7B53-F842-4E1B-8AD7-655809CF8D0D</string>
 						<key>OutputName</key>
 						<string>Schüler-ID Treffer</string>
 						<key>Type</key>
@@ -2547,7 +4165,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>UUID</key>
-				<string>CB3158B4-8511-4FD4-91F0-0560E5C96350</string>
+				<string>85880235-92C6-4558-83E9-D8B9C4DC839E</string>
 				<key>CustomOutputName</key>
 				<string>Schüler-ID Auswahl</string>
 			</dict>
@@ -2589,7 +4207,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{114, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>CB3158B4-8511-4FD4-91F0-0560E5C96350</string>
+								<string>85880235-92C6-4558-83E9-D8B9C4DC839E</string>
 								<key>OutputName</key>
 								<string>Schüler-ID Auswahl</string>
 								<key>Type</key>
@@ -2601,7 +4219,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>0FE783F7-052A-4CEA-AA1C-EDF97C8FA05E</string>
+				<string>0AFC4477-9E80-47DE-9396-AC518D1B9500</string>
 				<key>CustomOutputName</key>
 				<string>Schüler hinzufügen Status URL</string>
 			</dict>
@@ -2622,7 +4240,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>0FE783F7-052A-4CEA-AA1C-EDF97C8FA05E</string>
+								<string>0AFC4477-9E80-47DE-9396-AC518D1B9500</string>
 								<key>OutputName</key>
 								<string>Schüler hinzufügen Status URL</string>
 								<key>Type</key>
@@ -2636,7 +4254,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFHTTPMethod</key>
 				<string>GET</string>
 				<key>UUID</key>
-				<string>A23F768A-F6BE-480F-AD02-EFCD8E6AB579</string>
+				<string>7626AF49-9C8D-45C9-8876-B3979C9AF1E2</string>
 				<key>CustomOutputName</key>
 				<string>Schüler hinzufügen Status Antwort</string>
 			</dict>
@@ -2671,7 +4289,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{106, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>CB3158B4-8511-4FD4-91F0-0560E5C96350</string>
+								<string>85880235-92C6-4558-83E9-D8B9C4DC839E</string>
 								<key>OutputName</key>
 								<string>Schüler-ID Auswahl</string>
 								<key>Type</key>
@@ -2680,7 +4298,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{113, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>75436B5B-9BE0-4226-A9BA-A08264F05907</string>
+								<string>E6053452-0F75-4688-8F99-BC0A9DE4FA6F</string>
 								<key>OutputName</key>
 								<string>Vorgang CMID Auswahl</string>
 								<key>Type</key>
@@ -2692,7 +4310,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>FC41BD66-0A62-48E3-99F2-BD6B0DB80864</string>
+				<string>7B3F96C5-DD7C-4E39-A213-220351862CAD</string>
 				<key>CustomOutputName</key>
 				<string>Schüler hinzufügen Override URL</string>
 			</dict>
@@ -2713,7 +4331,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>FC41BD66-0A62-48E3-99F2-BD6B0DB80864</string>
+								<string>7B3F96C5-DD7C-4E39-A213-220351862CAD</string>
 								<key>OutputName</key>
 								<string>Schüler hinzufügen Override URL</string>
 								<key>Type</key>
@@ -2727,7 +4345,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFHTTPMethod</key>
 				<string>GET</string>
 				<key>UUID</key>
-				<string>74FCCBC3-C57E-4B60-B474-E145A3BCF6CE</string>
+				<string>75FEF48F-2F56-4B88-8CB0-E8FC2EAC9655</string>
 				<key>CustomOutputName</key>
 				<string>Schüler hinzufügen Override Antwort</string>
 			</dict>
@@ -2772,7 +4390,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFReplaceTextRegularExpression</key>
 				<true/>
 				<key>UUID</key>
-				<string>B8E92B66-A3AA-4D02-B4B1-E40744FF0687</string>
+				<string>E1805756-4F67-4DD9-A8EF-13A8A780FCE2</string>
 				<key>CustomOutputName</key>
 				<string>Neu erledigter Schüler Text</string>
 			</dict>
@@ -2789,7 +4407,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>B8E92B66-A3AA-4D02-B4B1-E40744FF0687</string>
+						<string>E1805756-4F67-4DD9-A8EF-13A8A780FCE2</string>
 						<key>OutputName</key>
 						<string>Neu erledigter Schüler Text</string>
 						<key>Type</key>
@@ -2806,11 +4424,11 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>997B69C4-CE87-4D9E-A6B9-66A7274E1562</string>
+				<string>905C6B6E-02DA-4EF3-A32B-B198B84F2502</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 				<key>UUID</key>
-				<string>A9EE790E-C981-45E3-8690-2DE92677AB9F</string>
+				<string>18F3E26B-640D-4478-97CA-B8797058DAA1</string>
 			</dict>
 		</dict>
 		<dict>
@@ -2835,7 +4453,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFChooseFromListActionSelectMultiple</key>
 				<true/>
 				<key>UUID</key>
-				<string>8C67F44D-5374-4FBB-88D7-57DA07ECF8C0</string>
+				<string>AE618B12-39F7-405F-B8F1-BB1240646603</string>
 				<key>CustomOutputName</key>
 				<string>Zu entfernende Schüler-Abschlüsse</string>
 			</dict>
@@ -2850,7 +4468,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>8C67F44D-5374-4FBB-88D7-57DA07ECF8C0</string>
+						<string>AE618B12-39F7-405F-B8F1-BB1240646603</string>
 						<key>OutputName</key>
 						<string>Zu entfernende Schüler-Abschlüsse</string>
 						<key>Type</key>
@@ -2864,7 +4482,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>8C67F44D-5374-4FBB-88D7-57DA07ECF8C0</string>
+						<string>AE618B12-39F7-405F-B8F1-BB1240646603</string>
 						<key>OutputName</key>
 						<string>Zu entfernende Schüler-Abschlüsse</string>
 						<key>Type</key>
@@ -2874,7 +4492,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>UUID</key>
-				<string>4203E994-A131-4B7D-8E91-588B8F5AD465</string>
+				<string>4F4EC7AA-6487-4CEC-B5C7-BAAB19370E81</string>
 				<key>CustomOutputName</key>
 				<string>Anzahl zu entfernende Schüler</string>
 			</dict>
@@ -2895,7 +4513,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>828F7474-B909-41CB-93AC-51B9C46DF4DB</string>
+				<string>C3500C0D-1A96-4A50-9A0F-BE55ABB96D06</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFCondition</key>
@@ -2911,7 +4529,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 						<key>Value</key>
 						<dict>
 							<key>OutputUUID</key>
-							<string>4203E994-A131-4B7D-8E91-588B8F5AD465</string>
+							<string>4F4EC7AA-6487-4CEC-B5C7-BAAB19370E81</string>
 							<key>OutputName</key>
 							<string>Anzahl zu entfernende Schüler</string>
 							<key>Type</key>
@@ -2939,7 +4557,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>D06BE2C6-2E65-4899-A78D-CE6814B3625F</string>
+				<string>D76C933D-821D-4191-BFF6-6A3997FA67D8</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFMenuItems</key>
@@ -2957,7 +4575,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>D06BE2C6-2E65-4899-A78D-CE6814B3625F</string>
+				<string>D76C933D-821D-4191-BFF6-6A3997FA67D8</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 				<key>WFMenuItemTitle</key>
@@ -2990,7 +4608,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>98E8D32A-8A30-45B3-A1DC-504970972813</string>
+				<string>3B769590-82A0-475E-A5C1-FE5FE56A74C3</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFInput</key>
@@ -2998,7 +4616,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>8C67F44D-5374-4FBB-88D7-57DA07ECF8C0</string>
+						<string>AE618B12-39F7-405F-B8F1-BB1240646603</string>
 						<key>OutputName</key>
 						<string>Zu entfernende Schüler-Abschlüsse</string>
 						<key>Type</key>
@@ -3037,7 +4655,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>5AD5852E-3131-4431-8ADF-EC16BD4C770B</string>
+				<string>2F19330C-F741-4396-8613-4E801C492416</string>
 				<key>CustomOutputName</key>
 				<string>Schüler-ID Entfernen Treffer</string>
 			</dict>
@@ -3054,7 +4672,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>5AD5852E-3131-4431-8ADF-EC16BD4C770B</string>
+						<string>2F19330C-F741-4396-8613-4E801C492416</string>
 						<key>OutputName</key>
 						<string>Schüler-ID Entfernen Treffer</string>
 						<key>Type</key>
@@ -3064,7 +4682,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>UUID</key>
-				<string>A23CA1DC-DF9F-4884-884F-CF6E7E99C93F</string>
+				<string>FCF175A6-C0AD-4BF3-A9CB-F7085FC4E328</string>
 				<key>CustomOutputName</key>
 				<string>Schüler-ID Entfernen</string>
 			</dict>
@@ -3106,7 +4724,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{114, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>A23CA1DC-DF9F-4884-884F-CF6E7E99C93F</string>
+								<string>FCF175A6-C0AD-4BF3-A9CB-F7085FC4E328</string>
 								<key>OutputName</key>
 								<string>Schüler-ID Entfernen</string>
 								<key>Type</key>
@@ -3118,7 +4736,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>47A0D604-754F-4391-8F33-0D687529DD72</string>
+				<string>B7FEE030-8EFA-49BB-A740-015CCB82D08D</string>
 				<key>CustomOutputName</key>
 				<string>Schüler entfernen Status URL</string>
 			</dict>
@@ -3139,7 +4757,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>47A0D604-754F-4391-8F33-0D687529DD72</string>
+								<string>B7FEE030-8EFA-49BB-A740-015CCB82D08D</string>
 								<key>OutputName</key>
 								<string>Schüler entfernen Status URL</string>
 								<key>Type</key>
@@ -3153,7 +4771,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFHTTPMethod</key>
 				<string>GET</string>
 				<key>UUID</key>
-				<string>3133CF2E-007C-4E3B-B7E9-95F053204846</string>
+				<string>F5464CB6-148A-420F-855D-0FD50EDBA929</string>
 				<key>CustomOutputName</key>
 				<string>Schüler entfernen Status Antwort</string>
 			</dict>
@@ -3188,7 +4806,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{106, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>A23CA1DC-DF9F-4884-884F-CF6E7E99C93F</string>
+								<string>FCF175A6-C0AD-4BF3-A9CB-F7085FC4E328</string>
 								<key>OutputName</key>
 								<string>Schüler-ID Entfernen</string>
 								<key>Type</key>
@@ -3197,7 +4815,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{113, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>75436B5B-9BE0-4226-A9BA-A08264F05907</string>
+								<string>E6053452-0F75-4688-8F99-BC0A9DE4FA6F</string>
 								<key>OutputName</key>
 								<string>Vorgang CMID Auswahl</string>
 								<key>Type</key>
@@ -3209,7 +4827,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>AB685C15-A929-4CCD-A6AF-8831D6414D35</string>
+				<string>CE941C89-0A73-4360-A2E3-ED669900C0F1</string>
 				<key>CustomOutputName</key>
 				<string>Schüler entfernen Override URL</string>
 			</dict>
@@ -3230,7 +4848,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>AB685C15-A929-4CCD-A6AF-8831D6414D35</string>
+								<string>CE941C89-0A73-4360-A2E3-ED669900C0F1</string>
 								<key>OutputName</key>
 								<string>Schüler entfernen Override URL</string>
 								<key>Type</key>
@@ -3244,7 +4862,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFHTTPMethod</key>
 				<string>GET</string>
 				<key>UUID</key>
-				<string>D91808A6-4D70-4A3B-AA9E-7D30A8A7BA0C</string>
+				<string>B87396DF-303C-4667-B32C-A5C1D91FD1F8</string>
 				<key>CustomOutputName</key>
 				<string>Schüler entfernen Override Antwort</string>
 			</dict>
@@ -3255,11 +4873,11 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>98E8D32A-8A30-45B3-A1DC-504970972813</string>
+				<string>3B769590-82A0-475E-A5C1-FE5FE56A74C3</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 				<key>UUID</key>
-				<string>412C8E64-14FC-45C1-98FC-B0588D49716A</string>
+				<string>3806AACF-D6C4-440F-BD75-86C0ACC39EB8</string>
 			</dict>
 		</dict>
 		<dict>
@@ -3268,7 +4886,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>D06BE2C6-2E65-4899-A78D-CE6814B3625F</string>
+				<string>D76C933D-821D-4191-BFF6-6A3997FA67D8</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 				<key>WFMenuItemTitle</key>
@@ -3281,7 +4899,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>D06BE2C6-2E65-4899-A78D-CE6814B3625F</string>
+				<string>D76C933D-821D-4191-BFF6-6A3997FA67D8</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -3292,7 +4910,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>828F7474-B909-41CB-93AC-51B9C46DF4DB</string>
+				<string>C3500C0D-1A96-4A50-9A0F-BE55ABB96D06</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -3303,7 +4921,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>86B907CF-C6EA-4EF1-A739-21E9CFDD7C70</string>
+				<string>7AE2C665-445B-4D31-B61E-B931A12459E1</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 				<key>WFMenuItemTitle</key>
@@ -3330,7 +4948,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>UUID</key>
-				<string>2F9DFEC6-EB89-4676-9EC2-D270C3DEAAC0</string>
+				<string>78AB6911-DF5B-4CAD-B9D8-B00044296E77</string>
 				<key>CustomOutputName</key>
 				<string>Schüler Auswahl</string>
 			</dict>
@@ -3353,7 +4971,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>2F9DFEC6-EB89-4676-9EC2-D270C3DEAAC0</string>
+								<string>78AB6911-DF5B-4CAD-B9D8-B00044296E77</string>
 								<key>OutputName</key>
 								<string>Schüler Auswahl</string>
 								<key>Type</key>
@@ -3365,7 +4983,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>946B74BB-AECD-46B5-B263-0AC31E022FD6</string>
+				<string>7C20191E-5A65-4136-B3F2-2598C6425FD8</string>
 				<key>CustomOutputName</key>
 				<string>Schüler-Auswahl-ID Treffer</string>
 			</dict>
@@ -3382,7 +5000,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>946B74BB-AECD-46B5-B263-0AC31E022FD6</string>
+						<string>7C20191E-5A65-4136-B3F2-2598C6425FD8</string>
 						<key>OutputName</key>
 						<string>Schüler-Auswahl-ID Treffer</string>
 						<key>Type</key>
@@ -3392,7 +5010,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>UUID</key>
-				<string>75030F40-7B87-4D38-AF4A-F838B0F25587</string>
+				<string>DA856FD5-357B-4063-9577-FD59E7313D35</string>
 				<key>CustomOutputName</key>
 				<string>Schüler Auswahl ID</string>
 			</dict>
@@ -3419,7 +5037,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFChooseFromListActionSelectMultiple</key>
 				<true/>
 				<key>UUID</key>
-				<string>D37957FD-1FBC-4AEA-986C-58B139F06F76</string>
+				<string>3EB1B04E-209F-4160-989E-EE363F3F55FC</string>
 				<key>CustomOutputName</key>
 				<string>Neue Vorgangs-Abschlüsse</string>
 			</dict>
@@ -3450,7 +5068,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>C8BCDD9F-4AC6-48F5-A45C-B2B00F35C4AE</string>
+				<string>C35ACC64-D771-413A-8399-AAD7C0F365AE</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFInput</key>
@@ -3458,7 +5076,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>D37957FD-1FBC-4AEA-986C-58B139F06F76</string>
+						<string>3EB1B04E-209F-4160-989E-EE363F3F55FC</string>
 						<key>OutputName</key>
 						<string>Neue Vorgangs-Abschlüsse</string>
 						<key>Type</key>
@@ -3497,7 +5115,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>681A04C2-C0E3-4193-B08D-EFDE48F97B1F</string>
+				<string>68305D3F-6656-473A-AB44-ED11B979F67F</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang-ID Hinzufügen Treffer</string>
 			</dict>
@@ -3514,7 +5132,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>681A04C2-C0E3-4193-B08D-EFDE48F97B1F</string>
+						<string>68305D3F-6656-473A-AB44-ED11B979F67F</string>
 						<key>OutputName</key>
 						<string>Vorgang-ID Hinzufügen Treffer</string>
 						<key>Type</key>
@@ -3524,7 +5142,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>UUID</key>
-				<string>93DE4537-E88E-4A86-8591-850F1DCEE7BD</string>
+				<string>04A7D097-6BBC-4D90-87CB-5A1AB15FD4B0</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang-ID Hinzufügen</string>
 			</dict>
@@ -3566,7 +5184,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{114, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>75030F40-7B87-4D38-AF4A-F838B0F25587</string>
+								<string>DA856FD5-357B-4063-9577-FD59E7313D35</string>
 								<key>OutputName</key>
 								<string>Schüler Auswahl ID</string>
 								<key>Type</key>
@@ -3578,7 +5196,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>E7A27F99-72E8-4A95-B877-83A382B267D1</string>
+				<string>05523772-8632-46EB-8DC1-A4DDF5C58377</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang hinzufügen Status URL</string>
 			</dict>
@@ -3599,7 +5217,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>E7A27F99-72E8-4A95-B877-83A382B267D1</string>
+								<string>05523772-8632-46EB-8DC1-A4DDF5C58377</string>
 								<key>OutputName</key>
 								<string>Vorgang hinzufügen Status URL</string>
 								<key>Type</key>
@@ -3613,7 +5231,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFHTTPMethod</key>
 				<string>GET</string>
 				<key>UUID</key>
-				<string>DA762456-021E-461C-A2AE-EE1B5711BF7B</string>
+				<string>57CF4D9B-A290-46FE-9FA9-5EA00D6123FE</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang hinzufügen Status Antwort</string>
 			</dict>
@@ -3648,7 +5266,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{106, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>75030F40-7B87-4D38-AF4A-F838B0F25587</string>
+								<string>DA856FD5-357B-4063-9577-FD59E7313D35</string>
 								<key>OutputName</key>
 								<string>Schüler Auswahl ID</string>
 								<key>Type</key>
@@ -3657,7 +5275,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{113, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>93DE4537-E88E-4A86-8591-850F1DCEE7BD</string>
+								<string>04A7D097-6BBC-4D90-87CB-5A1AB15FD4B0</string>
 								<key>OutputName</key>
 								<string>Vorgang-ID Hinzufügen</string>
 								<key>Type</key>
@@ -3669,7 +5287,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>175E21B1-EE34-457F-AD82-CDE02FDF4D87</string>
+				<string>D420BD23-9947-4356-A527-8E73CBC66A59</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang hinzufügen Override URL</string>
 			</dict>
@@ -3690,7 +5308,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>175E21B1-EE34-457F-AD82-CDE02FDF4D87</string>
+								<string>D420BD23-9947-4356-A527-8E73CBC66A59</string>
 								<key>OutputName</key>
 								<string>Vorgang hinzufügen Override URL</string>
 								<key>Type</key>
@@ -3704,7 +5322,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFHTTPMethod</key>
 				<string>GET</string>
 				<key>UUID</key>
-				<string>192C0CBD-FEA5-4FFE-AB23-2360AB2661A2</string>
+				<string>BB562AED-5AEF-49ED-B2C8-1A803BB31C58</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang hinzufügen Override Antwort</string>
 			</dict>
@@ -3749,7 +5367,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFReplaceTextRegularExpression</key>
 				<true/>
 				<key>UUID</key>
-				<string>8F4E2B85-7A92-46BD-9C83-E46CDE2C8619</string>
+				<string>7E585F99-4431-4CD4-98A5-73579A66FD3D</string>
 				<key>CustomOutputName</key>
 				<string>Neu erledigter Vorgang Text</string>
 			</dict>
@@ -3766,7 +5384,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>8F4E2B85-7A92-46BD-9C83-E46CDE2C8619</string>
+						<string>7E585F99-4431-4CD4-98A5-73579A66FD3D</string>
 						<key>OutputName</key>
 						<string>Neu erledigter Vorgang Text</string>
 						<key>Type</key>
@@ -3783,11 +5401,11 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>C8BCDD9F-4AC6-48F5-A45C-B2B00F35C4AE</string>
+				<string>C35ACC64-D771-413A-8399-AAD7C0F365AE</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 				<key>UUID</key>
-				<string>1E202D5F-0267-4F26-A7BC-99261372F7DC</string>
+				<string>4CB22210-8CBF-4E16-9026-2DE61FA11413</string>
 			</dict>
 		</dict>
 		<dict>
@@ -3812,7 +5430,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFChooseFromListActionSelectMultiple</key>
 				<true/>
 				<key>UUID</key>
-				<string>DA708CF0-1370-46A8-A616-4AC7C92203B8</string>
+				<string>23C7E02A-18D0-499B-9005-645CB622DD8F</string>
 				<key>CustomOutputName</key>
 				<string>Zu entfernende Vorgangs-Abschlüsse</string>
 			</dict>
@@ -3827,7 +5445,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>DA708CF0-1370-46A8-A616-4AC7C92203B8</string>
+						<string>23C7E02A-18D0-499B-9005-645CB622DD8F</string>
 						<key>OutputName</key>
 						<string>Zu entfernende Vorgangs-Abschlüsse</string>
 						<key>Type</key>
@@ -3841,7 +5459,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>DA708CF0-1370-46A8-A616-4AC7C92203B8</string>
+						<string>23C7E02A-18D0-499B-9005-645CB622DD8F</string>
 						<key>OutputName</key>
 						<string>Zu entfernende Vorgangs-Abschlüsse</string>
 						<key>Type</key>
@@ -3851,7 +5469,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>UUID</key>
-				<string>685F8E1D-92D5-4717-8FDF-9ADE13666C9B</string>
+				<string>ADCD318A-36CD-4945-9FDA-E9D7E948176B</string>
 				<key>CustomOutputName</key>
 				<string>Anzahl zu entfernende Vorgänge</string>
 			</dict>
@@ -3872,7 +5490,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>647D7306-EFD4-4E52-B069-B7BDE8A8CEEF</string>
+				<string>54EA5695-3196-4572-A359-F28B499F160C</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFCondition</key>
@@ -3888,7 +5506,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 						<key>Value</key>
 						<dict>
 							<key>OutputUUID</key>
-							<string>685F8E1D-92D5-4717-8FDF-9ADE13666C9B</string>
+							<string>ADCD318A-36CD-4945-9FDA-E9D7E948176B</string>
 							<key>OutputName</key>
 							<string>Anzahl zu entfernende Vorgänge</string>
 							<key>Type</key>
@@ -3916,7 +5534,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>6D725E49-B35E-4D21-BE87-8FE61E6D10E5</string>
+				<string>1CF19EF7-71A9-44E2-A20A-0F0802039E23</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFMenuItems</key>
@@ -3934,7 +5552,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>6D725E49-B35E-4D21-BE87-8FE61E6D10E5</string>
+				<string>1CF19EF7-71A9-44E2-A20A-0F0802039E23</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 				<key>WFMenuItemTitle</key>
@@ -3967,7 +5585,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>0389379A-8D55-4FF0-A409-0A5186D7C173</string>
+				<string>B57D52C4-D2FD-43AB-A7A5-7307CE6A5ECC</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFInput</key>
@@ -3975,7 +5593,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>DA708CF0-1370-46A8-A616-4AC7C92203B8</string>
+						<string>23C7E02A-18D0-499B-9005-645CB622DD8F</string>
 						<key>OutputName</key>
 						<string>Zu entfernende Vorgangs-Abschlüsse</string>
 						<key>Type</key>
@@ -4014,7 +5632,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>3F379A65-FDBB-4994-AC04-9B4AF8EB131C</string>
+				<string>CBA68289-A87E-43F0-890E-9625EADF48C8</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang-ID Entfernen Treffer</string>
 			</dict>
@@ -4031,7 +5649,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<key>Value</key>
 					<dict>
 						<key>OutputUUID</key>
-						<string>3F379A65-FDBB-4994-AC04-9B4AF8EB131C</string>
+						<string>CBA68289-A87E-43F0-890E-9625EADF48C8</string>
 						<key>OutputName</key>
 						<string>Vorgang-ID Entfernen Treffer</string>
 						<key>Type</key>
@@ -4041,7 +5659,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>UUID</key>
-				<string>161E3D27-9169-43C2-A3F3-65EB8ACF33A2</string>
+				<string>12C4ACF1-01D1-4CA8-BBE3-07057423D698</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang-ID Entfernen</string>
 			</dict>
@@ -4083,7 +5701,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{114, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>75030F40-7B87-4D38-AF4A-F838B0F25587</string>
+								<string>DA856FD5-357B-4063-9577-FD59E7313D35</string>
 								<key>OutputName</key>
 								<string>Schüler Auswahl ID</string>
 								<key>Type</key>
@@ -4095,7 +5713,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>D91D81F6-5C3C-4384-9047-7985856E2E20</string>
+				<string>6491D2A2-F05A-41A0-A2A2-CC01007D408F</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang entfernen Status URL</string>
 			</dict>
@@ -4116,7 +5734,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>D91D81F6-5C3C-4384-9047-7985856E2E20</string>
+								<string>6491D2A2-F05A-41A0-A2A2-CC01007D408F</string>
 								<key>OutputName</key>
 								<string>Vorgang entfernen Status URL</string>
 								<key>Type</key>
@@ -4130,7 +5748,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFHTTPMethod</key>
 				<string>GET</string>
 				<key>UUID</key>
-				<string>F52922CA-3581-4189-8E03-CF957BD5659A</string>
+				<string>429A0542-CC9A-45F7-9D37-15E5C0038361</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang entfernen Status Antwort</string>
 			</dict>
@@ -4165,7 +5783,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{106, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>75030F40-7B87-4D38-AF4A-F838B0F25587</string>
+								<string>DA856FD5-357B-4063-9577-FD59E7313D35</string>
 								<key>OutputName</key>
 								<string>Schüler Auswahl ID</string>
 								<key>Type</key>
@@ -4174,7 +5792,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{113, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>161E3D27-9169-43C2-A3F3-65EB8ACF33A2</string>
+								<string>12C4ACF1-01D1-4CA8-BBE3-07057423D698</string>
 								<key>OutputName</key>
 								<string>Vorgang-ID Entfernen</string>
 								<key>Type</key>
@@ -4186,7 +5804,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 					<string>WFTextTokenString</string>
 				</dict>
 				<key>UUID</key>
-				<string>CE79207D-F4CB-4132-9CDD-BCF223829884</string>
+				<string>D4A2F58C-8604-4418-B467-2D5D2BF3C02D</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang entfernen Override URL</string>
 			</dict>
@@ -4207,7 +5825,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 							<key>{0, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
-								<string>CE79207D-F4CB-4132-9CDD-BCF223829884</string>
+								<string>D4A2F58C-8604-4418-B467-2D5D2BF3C02D</string>
 								<key>OutputName</key>
 								<string>Vorgang entfernen Override URL</string>
 								<key>Type</key>
@@ -4221,7 +5839,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 				<key>WFHTTPMethod</key>
 				<string>GET</string>
 				<key>UUID</key>
-				<string>54FBDA80-E68D-4E78-BCCB-A7C91023234B</string>
+				<string>03165EB3-F37C-4B0F-A52A-63F4000D889B</string>
 				<key>CustomOutputName</key>
 				<string>Vorgang entfernen Override Antwort</string>
 			</dict>
@@ -4232,11 +5850,11 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>0389379A-8D55-4FF0-A409-0A5186D7C173</string>
+				<string>B57D52C4-D2FD-43AB-A7A5-7307CE6A5ECC</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 				<key>UUID</key>
-				<string>63298E65-9416-4AE0-B27A-BF31CBAD1072</string>
+				<string>FB0AB2D6-F56C-4A07-B88E-5C710A93F2F5</string>
 			</dict>
 		</dict>
 		<dict>
@@ -4245,7 +5863,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>6D725E49-B35E-4D21-BE87-8FE61E6D10E5</string>
+				<string>1CF19EF7-71A9-44E2-A20A-0F0802039E23</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 				<key>WFMenuItemTitle</key>
@@ -4258,7 +5876,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>6D725E49-B35E-4D21-BE87-8FE61E6D10E5</string>
+				<string>1CF19EF7-71A9-44E2-A20A-0F0802039E23</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -4269,7 +5887,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>647D7306-EFD4-4E52-B069-B7BDE8A8CEEF</string>
+				<string>54EA5695-3196-4572-A359-F28B499F160C</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -4280,7 +5898,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>86B907CF-C6EA-4EF1-A739-21E9CFDD7C70</string>
+				<string>7AE2C665-445B-4D31-B61E-B931A12459E1</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 				<key>WFMenuItemTitle</key>
@@ -4304,7 +5922,7 @@ Vor dem Unterricht einmal in Kurzbefehle prüfen.</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>86B907CF-C6EA-4EF1-A739-21E9CFDD7C70</string>
+				<string>7AE2C665-445B-4D31-B61E-B931A12459E1</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>

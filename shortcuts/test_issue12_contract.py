@@ -57,6 +57,7 @@ def main() -> int:
 
     identifiers = [identifier for identifier, _ in actions]
     assert "is.workflow.actions.choosefrommenu" in identifiers, "Startmenü fehlt"
+    assert "is.workflow.actions.notification" in identifiers, "Debug-Benachrichtigungen fehlen"
 
     prompts = [
         parameters.get("WFChooseFromListActionPrompt", "")
@@ -102,6 +103,9 @@ def main() -> int:
     assert "── Erledigt ──" in visible_strings, "Status-Trenner fehlt"
     assert "Trenner wird ignoriert" in visible_strings, "Trenner muss beim Schreiben ignoriert werden"
     assert "Neuer Vorgang" in visible_strings, "Startmenü ist unvollständig"
+    assert "Debugmodus" in visible_strings, "Debugmodus fehlt"
+    assert "Debug Statusantwort" in visible_strings, "Statusantwort muss debugbar sein"
+    assert "Debug Statustreffer" in visible_strings, "Statustreffer muss debugbar sein"
     return 0
 
 

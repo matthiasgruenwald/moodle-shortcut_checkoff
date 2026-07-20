@@ -59,6 +59,11 @@ def loop(source, body):
 def setvar(source, name): add("setvariable", {"WFVariableName":name,"WFInput":attachment(source)})
 def count(source, name):
     uid = u(); add("count", {"WFInput": attachment(source), "Input": attachment(source)}, uid, name); return uid
+def debug_notify(title, *body_parts):
+    note("- Debugmodus steuert diese Benachrichtigung.\n- Bei Wert 1 wird der aktuelle Abrufzustand gezeigt.")
+    g=u(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"1","WFInput":if_input(var("Debugmodus"))})
+    add("notification", {"WFNotificationActionTitle":token(title), "WFNotificationActionBody":token(*body_parts)})
+    add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":2})
 def if_count_positive(count_uid, body):
     g=u(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFCondition":2,"WFNumberValue":"0","WFInput":if_input(count_uid)}); body(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":2})
 def if_count_positive_else(count_uid, true_body, false_body):
@@ -72,21 +77,29 @@ def completion(user_ref, cmid_ref, state, label):
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_completion_override_activity_completion_status&moodlewsrestformat=json&userid=",user_ref,"&cmid=",cmid_ref,"&newstate=",state)
     download(override, f"{label} Override Antwort")
 def completion_status_done(user_ref, cmid_ref, label):
+    debug_notify("Debug Statusabruf", "course=", var("Kurs-ID"), " userid=", user_ref, " cmid=", cmid_ref)
     empty = text("keine", f"{label} Statuszeilen leer")
     setvar(out(empty, f"{label} Statuszeilen leer"), f"{label} Statuszeilen")
     status = _url("core_completion_get_activities_completion_status", "", f"{label} Status URL")
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_completion_get_activities_completion_status&moodlewsrestformat=json&courseid=",var("Kurs-ID"),"&userid=",user_ref)
     response = download(status, f"{label} Status Antwort")
+    debug_notify("Debug Statusantwort", "antwort=", out(response, f"{label} Status Antwort"))
     statuses = get(out(response, f"{label} Status Antwort"), "statuses", f"{label} Statusliste")
+    status_count = count(out(statuses, f"{label} Statusliste"), f"{label} Statusanzahl")
+    debug_notify("Debug Statusliste", "userid=", user_ref, " anzahl=", out(status_count, f"{label} Statusanzahl"))
     def append_status_line():
         item_cmid=get(var("Repeat Item"),"cmid",f"{label} Eintrag CMID")
         item_state=get(var("Repeat Item"),"state",f"{label} Eintrag Status")
         line=text(FFFC+":"+FFFC, f"{label} Statuszeile"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(item_cmid, f"{label} Eintrag CMID"), ":", out(item_state, f"{label} Eintrag Status"))
+        debug_notify("Debug Statuszeile", out(line, f"{label} Statuszeile"))
         add("appendvariable", {"WFVariableName":f"{label} Statuszeilen","WFInput":attachment(out(line, f"{label} Statuszeile"))})
     loop(out(statuses, f"{label} Statusliste"), append_status_line)
     pattern = text(FFFC+":1", f"{label} Suchzeile"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(cmid_ref, ":1")
+    debug_notify("Debug Statussuche", "such=", out(pattern, f"{label} Suchzeile"), " in ", var(f"{label} Statuszeilen"))
     match = u(); add("text.match", {"WFMatchTextPattern": token(out(pattern, f"{label} Suchzeile")), "text": token(var(f"{label} Statuszeilen"))}, match, f"{label} Erledigt Treffer")
-    return count(out(match, f"{label} Erledigt Treffer"), f"{label} Erledigt Anzahl")
+    done_count = count(out(match, f"{label} Erledigt Treffer"), f"{label} Erledigt Anzahl")
+    debug_notify("Debug Statustreffer", "such=", out(pattern, f"{label} Suchzeile"), " treffer=", out(done_count, f"{label} Erledigt Anzahl"))
+    return done_count
 def main():
     global actions
     actions = []
@@ -97,17 +110,23 @@ def main():
     base=text("MOODLE-BASIS", "Moodle-Basis"); setvar(out(base,"Moodle-Basis"),"Moodle-Basis")
     secret=text("MOODLE-TOKEN-HIER-EINTRAGEN", "Moodle-Token"); setvar(out(secret,"Moodle-Token"),"Moodle-Token")
     course=text("123", "Kurs-ID"); setvar(out(course,"Kurs-ID"),"Kurs-ID")
+    debug=text("1", "Debugmodus"); setvar(out(debug,"Debugmodus"),"Debugmodus")
     endpoint=text("https://"+FFFC+"/webservice/rest/server.php", "REST-Endpunkt"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token("https://",var("Moodle-Basis"),"/webservice/rest/server.php"); setvar(out(endpoint,"REST-Endpunkt"),"REST-Endpunkt")
 
     note("- core_course_get_contents wird für die Sichtbarkeit der Kursmodule verwendet.\n- Die versteckte Vorlage wird nicht in Auswahltexte übernommen.")
     contents_url=_url("core_course_get_contents", "", "Kursinhalt URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_course_get_contents&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
     contents=download(contents_url,"Kursinhalt Antwort"); add("detect.dictionary", {"WFInput":attachment(out(contents,"Kursinhalt Antwort"))}, u(), "Kursinhalt Dictionary")
+    section_count = count(out(contents,"Kursinhalt Antwort"), "Kursabschnitt Anzahl")
+    debug_notify("Debug Kursinhalt", "abschnitte=", out(section_count, "Kursabschnitt Anzahl"))
     users_url=_url("core_enrol_get_enrolled_users", "", "Schüler URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_enrol_get_enrolled_users&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
     students=download(users_url,"Schüler")
+    user_count = count(out(students,"Schüler"), "Nutzer Anzahl")
+    debug_notify("Debug Nutzerabruf", "nutzer=", out(user_count, "Nutzer Anzahl"))
 
     def make_activity():
         modname=get(var("Repeat Item"),"modname","Vorgang Typ")
         mod_text=text(FFFC,"Vorgang Typ Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(modname,"Vorgang Typ"))
+        debug_notify("Debug Modul", "typ=", out(modname,"Vorgang Typ"))
         note("- Es werden nur Aufgabenmodule übernommen.\n- Andere Kursmodule wie Fortschrittsanzeigen bleiben aus der Vorgangsliste.")
         mod_group=u(); add("conditional", {"GroupingIdentifier":mod_group,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"assign","WFInput":if_input(out(mod_text,"Vorgang Typ Text"))})
         name=get(var("Repeat Item"),"name","Vorgang Name")
@@ -115,6 +134,7 @@ def main():
         note("- Die unsichtbare Moodle-Vorlage mit dem Namen Vorlage wird nicht angeboten.")
         group=u(); add("conditional", {"GroupingIdentifier":group,"WFControlFlowMode":0,"WFCondition":5,"WFConditionalActionString":"Vorlage","WFInput":if_input(out(name_text,"Vorgang Name Text"))})
         cmid=get(var("Repeat Item"),"id","Vorgang CMID")
+        debug_notify("Debug Vorgang", out(name,"Vorgang Name"), " [", out(cmid,"Vorgang CMID"), "]")
         label=text(FFFC+" ["+FFFC+"]","Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(name,"Vorgang Name")," [",out(cmid,"Vorgang CMID"),"]"); add("appendvariable", {"WFVariableName":"Vorgang Auswahltexte","WFInput":attachment(out(label,"Vorgang Text"))})
         open_label=text("🟥 "+FFFC+" ["+FFFC+"]","Offener Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Vorgang Name")," [",out(cmid,"Vorgang CMID"),"]"); add("appendvariable", {"WFVariableName":"Offene Vorgang Auswahltexte","WFInput":attachment(out(open_label,"Offener Vorgang Text"))})
         done_label=text("🟩 "+FFFC+" ["+FFFC+"]","Erledigter Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Vorgang Name")," [",out(cmid,"Vorgang CMID"),"]"); add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Vorgang Text"))})
@@ -129,6 +149,7 @@ def main():
     def make_student():
         role=get(var("Repeat Item"),"roles.1.shortname","Teilnehmerrolle")
         role_text=text(FFFC,"Teilnehmerrolle Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(role,"Teilnehmerrolle"))
+        debug_notify("Debug Rolle", "rolle=", out(role,"Teilnehmerrolle"))
         note("- Bedingung prüft, ob Repeat Item die Kursrolle student hat.\n- Nur Schüler werden in die Auswahllisten übernommen.")
         student_group=u(); add("conditional", {"GroupingIdentifier":student_group,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"student","WFInput":if_input(out(role_text,"Teilnehmerrolle Text"))})
         name=get(var("Repeat Item"),"fullname","Schüler Name"); user=get(var("Repeat Item"),"id","Schüler ID"); label=text(FFFC+" ["+FFFC+"]","Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(name,"Schüler Name")," [",out(user,"Schüler ID"),"]"); add("appendvariable", {"WFVariableName":"Schüler Auswahltexte","WFInput":attachment(out(label,"Schüler Text"))})
@@ -141,6 +162,7 @@ def main():
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Vorgänge"})
     activity_choice=choose("Vorgang auswählen",var("Vorgang Auswahltexte"),False,"Vorgang Auswahl")
     activity_id=out(match_id(out(activity_choice,"Vorgang Auswahl"),"Vorgang-ID Treffer","Vorgang CMID Auswahl"),"Vorgang CMID Auswahl")
+    debug_notify("Debug Auswahl", "vorgang=", out(activity_choice,"Vorgang Auswahl"), " cmid=", activity_id)
     note("- Für jeden Schüler wird der Abschlussstatus des gewählten Vorgangs gelesen.\n- Nur offene Schüler landen in der roten Liste.")
     def build_student_status_lists():
         role=get(var("Repeat Item"),"roles.1.shortname","Statuslisten Teilnehmerrolle")
@@ -148,10 +170,13 @@ def main():
         note("- Bedingung prüft, ob Repeat Item die Kursrolle student hat.\n- Nur Schüler werden nach Abschlussstatus einsortiert.")
         student_group=u(); add("conditional", {"GroupingIdentifier":student_group,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"student","WFInput":if_input(out(role_text,"Statuslisten Teilnehmerrolle Text"))})
         name=get(var("Repeat Item"),"fullname","Statuslisten Schüler Name"); user=get(var("Repeat Item"),"id","Statuslisten Schüler ID")
+        debug_notify("Debug Schülerstatus", out(name,"Statuslisten Schüler Name"), " userid=", out(user,"Statuslisten Schüler ID"), " cmid=", activity_id)
         done_count=completion_status_done(out(user,"Statuslisten Schüler ID"), activity_id, "Statusliste Schüler")
         def add_done_student():
+            debug_notify("Debug Einsortierung", out(name,"Statuslisten Schüler Name"), " -> erledigt")
             done_label=text("🟩 "+FFFC+" ["+FFFC+"]","Erledigter Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Statuslisten Schüler Name")," [",out(user,"Statuslisten Schüler ID"),"]"); add("appendvariable", {"WFVariableName":"Erledigte Schüler Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Schüler Text"))})
         def add_open_student():
+            debug_notify("Debug Einsortierung", out(name,"Statuslisten Schüler Name"), " -> offen")
             open_label=text("🟥 "+FFFC+" ["+FFFC+"]","Offener Schüler Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Statuslisten Schüler Name")," [",out(user,"Statuslisten Schüler ID"),"]"); add("appendvariable", {"WFVariableName":"Offene Schüler Auswahltexte","WFInput":attachment(out(open_label,"Offener Schüler Text"))})
         if_count_positive_else(out(done_count,"Statusliste Schüler Erledigt Anzahl"), add_done_student, add_open_student)
         add("conditional", {"GroupingIdentifier":student_group,"WFControlFlowMode":2})
