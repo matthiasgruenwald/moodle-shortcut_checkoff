@@ -78,6 +78,7 @@ def main() -> int:
 
     texts = list(text_action_strings(actions))
     assert any("core_course_get_contents" in text for text in texts), "Sichtbarkeit wird nicht gelesen"
+    assert not any("mod_assign_get_assignments" in text for text in texts), "Vorgänge müssen aus Kursinhalten kommen"
     assert sum("core_completion_get_activities_completion_status" in text for text in texts) >= 4, "Statusabgleich fehlt"
     overrides = [
         text for text in texts
@@ -91,6 +92,9 @@ def main() -> int:
     assert "Schüler Dictionary" not in visible_strings, "Teilnehmerantwort ist eine Liste, kein users-Dictionary"
     assert "users" not in list(dictionary_keys(actions)), "Teilnehmerantwort darf nicht über users gelesen werden"
     assert "roles.1.shortname" in list(dictionary_keys(actions)), "Schüler müssen über die Moodle-Rolle student gefiltert werden"
+    assert "courses.1.assignments" not in list(dictionary_keys(actions)), "Vorgänge dürfen nicht über den instabilen Aufgabenpfad gelesen werden"
+    assert "modules" in list(dictionary_keys(actions)), "Kursmodule müssen aus Kursabschnitten gelesen werden"
+    assert "modname" in list(dictionary_keys(actions)), "Nur Aufgabenmodule dürfen Vorgänge werden"
     assert "⟦" not in visible_strings and "⟧" not in visible_strings, "Moodle-IDs dürfen nicht sichtbar in Auswahllisten stehen"
     assert "Anzahl zu entfernende Schüler" in visible_strings, "Entfernen-Abfrage muss leere Auswahl überspringen"
     assert "Entfernen" in visible_strings and "Nicht entfernen" in visible_strings, "Rücknahmebestätigung fehlt"
