@@ -54,6 +54,7 @@ def main() -> int:
     with SOURCE.open("rb") as source:
         workflow = plistlib.load(source)
     assert workflow.get("WFWorkflowName") == "Abhaklisten", "Kurzbefehlsname muss kurz bleiben"
+    assert workflow.get("WFWorkflowIcon", {}).get("WFWorkflowIconGlyphNumber") == 61587, "Icon muss die Checklisten-Glyphe nutzen"
     actions = list(values(workflow["WFWorkflowActions"]))
 
     identifiers = [identifier for identifier, _ in actions]
@@ -120,7 +121,8 @@ def main() -> int:
     assert "Deaktivierte Vorgänge Zusammenfassung" in visible_strings, "Schülerpfad muss deaktivierte Vorgänge zusammenfassen"
     assert "Änderungen Anzahl Zusammenfassung" in visible_strings, "Zusammenfassung darf nur nach geschriebenen Änderungen erscheinen"
     assert "Moodle-Basis ohne https://" in visible_strings, "Konfigurationskommentar zur Moodle-Basis fehlt"
-    assert "Debugmodus: 1 zeigt Benachrichtigungen" in visible_strings, "Konfigurationskommentar zum Debugmodus fehlt"
+    assert "Debugmodus: 0 ist aus, 1 zeigt Benachrichtigungen" in visible_strings, "Konfigurationskommentar zum Debugmodus fehlt"
+    assert "Für Fehlersuche kurz auf 1 setzen" in visible_strings, "Debugmodus soll standardmäßig aus sein"
     assert "Konfiguration prüfen" in visible_strings, "Platzhalterwerte müssen früh gemeldet werden"
     assert "Moodle-Abruf prüfen" in visible_strings, "Moodle-Fehlerantworten müssen früh gemeldet werden"
     assert "Moodle-Basis, Moodle-Token und Kurs-ID" in visible_strings, "Fehlerhinweis muss auf die drei Moodle-Werte zeigen"

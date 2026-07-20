@@ -203,8 +203,8 @@ def main():
     secret=text("MOODLE-TOKEN-HIER-EINTRAGEN", "Moodle-Token"); setvar(out(secret,"Moodle-Token"),"Moodle-Token")
     note("- Hier die numerische Moodle-Kurs-ID eintragen.\n- Sie steht in der Kurs-URL hinter id=.")
     course=text("123", "Kurs-ID"); setvar(out(course,"Kurs-ID"),"Kurs-ID")
-    note("- Debugmodus: 1 zeigt Benachrichtigungen zum Ablauf.\n- Für den Unterricht nach erfolgreichem Test auf 0 setzen.")
-    debug=text("1", "Debugmodus"); setvar(out(debug,"Debugmodus"),"Debugmodus")
+    note("- Debugmodus: 0 ist aus, 1 zeigt Benachrichtigungen zum Ablauf.\n- Für Fehlersuche kurz auf 1 setzen.")
+    debug=text("0", "Debugmodus"); setvar(out(debug,"Debugmodus"),"Debugmodus")
     note("- REST-Endpunkt wird automatisch aus der Moodle-Basis gebaut.\n- Hier normalerweise nichts ändern.")
     endpoint=text("https://"+FFFC+"/webservice/rest/server.php", "REST-Endpunkt"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token("https://",var("Moodle-Basis"),"/webservice/rest/server.php"); setvar(out(endpoint,"REST-Endpunkt"),"REST-Endpunkt")
     stop_if_placeholder(var("Moodle-Basis"), "MOODLE-BASIS", "Moodle-Basis")
@@ -412,7 +412,7 @@ def main():
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":2})
     note("Für jede Auswahl liest core_completion_get_activities_completion_status den Status. Neue Abschlüsse werden mit core_completion_override_activity_completion_status und newstate=1 geschrieben. Vor newstate=0 erscheint Entfernen oder Nicht entfernen.")
 
-    root={"WFWorkflowActions":actions,"WFWorkflowClientVersion":"2700.0.4","WFWorkflowHasOutputFallback":False,"WFWorkflowIcon":{"WFWorkflowIconGlyphNumber":61486,"WFWorkflowIconStartColor":431817727},"WFWorkflowImportQuestions":[],"WFWorkflowInputContentItemClasses":[],"WFWorkflowMinimumClientVersion":900,"WFWorkflowMinimumClientVersionString":"900","WFWorkflowName":"Abhaklisten","WFWorkflowOutputContentItemClasses":[],"WFWorkflowTypes":[]}
+    root={"WFWorkflowActions":actions,"WFWorkflowClientVersion":"2700.0.4","WFWorkflowHasOutputFallback":False,"WFWorkflowIcon":{"WFWorkflowIconGlyphNumber":61587,"WFWorkflowIconStartColor":431817727},"WFWorkflowImportQuestions":[],"WFWorkflowInputContentItemClasses":[],"WFWorkflowMinimumClientVersion":900,"WFWorkflowMinimumClientVersionString":"900","WFWorkflowName":"Abhaklisten","WFWorkflowOutputContentItemClasses":[],"WFWorkflowTypes":[]}
     with Path(__file__).with_name("Abhaklisten Kurskurzbefehl.xml").open("wb") as file: plistlib.dump(root,file,fmt=plistlib.FMT_XML,sort_keys=False)
     print(f"wrote {len(actions)} actions")
 
