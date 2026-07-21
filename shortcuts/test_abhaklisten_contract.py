@@ -134,6 +134,13 @@ def main() -> int:
         and "core_update_inplace_editable" in "\n".join(strings(parameters))
     ]
     assert any("Neuer Vorgang Titel URL-kodiert" in "\n".join(strings(parameters)) for parameters in rename_actions), "Umbenennen muss die URL-kodierte Titelvariable verwenden"
+    title_input_index = next_action_index(actions, 0, lambda identifier, parameters: identifier == "is.workflow.actions.ask" and parameters.get("CustomOutputName") == "Neuer Vorgang Titel")
+    title_normalization_index = next_action_index(actions, title_input_index, lambda identifier, parameters: identifier == "is.workflow.actions.text.replace" and parameters.get("CustomOutputName") == "Neuer Vorgang Titel für Moodle")
+    title_normalization = actions[title_normalization_index][1]
+    assert title_normalization.get("WFReplaceTextFind", {}).get("Value", {}).get("string") == r"[\r\n]+", "Zeilenumbrüche im neuen Vorgang müssen vor Moodle ersetzt werden"
+    assert title_normalization.get("WFReplaceTextReplace") == " ", "Zeilenumbrüche im neuen Vorgang müssen in ein Leerzeichen übergehen"
+    encoded_title_index = next_action_index(actions, title_normalization_index, lambda identifier, parameters: identifier == "is.workflow.actions.urlencode" and parameters.get("CustomOutputName") == "Neuer Vorgang Titel URL-kodiert")
+    assert "Neuer Vorgang Titel für Moodle" in "\n".join(strings(actions[encoded_title_index][1])), "Nur der für Moodle normalisierte Titel darf URL-kodiert werden"
     assert "Schüler Dictionary" not in visible_strings, "Teilnehmerantwort ist eine Liste, kein users-Dictionary"
     assert "users" not in list(dictionary_keys(actions)), "Teilnehmerantwort darf nicht über users gelesen werden"
     assert "roles.1.shortname" not in list(dictionary_keys(actions)), "Rollen dürfen nicht über einen fragilen Pflichtpfad gelesen werden"
