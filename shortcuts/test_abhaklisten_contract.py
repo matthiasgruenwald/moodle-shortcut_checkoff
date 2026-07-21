@@ -50,6 +50,17 @@ def dictionary_keys(actions):
             yield from strings(parameters.get("WFDictionaryKey", {}))
 
 
+def action_text(parameters):
+    return "\n".join(strings(parameters))
+
+
+def next_action_index(actions, start, predicate):
+    for index, (identifier, parameters) in enumerate(actions[start:], start):
+        if predicate(identifier, parameters):
+            return index
+    raise AssertionError("Erwartete Aktion fehlt")
+
+
 def main() -> int:
     with SOURCE.open("rb") as source:
         workflow = plistlib.load(source)
@@ -152,6 +163,24 @@ def main() -> int:
     assert "Konfiguration prüfen" in visible_strings, "Platzhalterwerte müssen früh gemeldet werden"
     assert "Moodle-Abruf prüfen" in visible_strings, "Moodle-Fehlerantworten müssen früh gemeldet werden"
     assert "persönlichen Token in .env.abhaklisten.txt" in visible_strings, "Fehlerhinweis muss auf die Token-Datei zeigen"
+    assert "Der gespeicherte persönliche Moodle-Token ist nicht mehr gültig" in visible_strings, "Ungültige gespeicherte Tokens müssen in die Erneuerung führen"
+    assert "Der persönliche Moodle-Token ist weiterhin nicht gültig" in visible_strings, "Auch nach Erneuerung darf invalidtoken keine Rohantwort zeigen"
+    assert "wird jetzt ersetzt" in visible_strings, "Token-Erneuerung muss vor der erneuten Einrichtung erklärt werden"
+    assert visible_strings.count("Persönlichen Moodle-Token einfügen") >= 2, "Token-Erneuerung muss den bestehenden Eingabeablauf wiederverwenden"
+    assert r'"errorcode"\s*:\s*"invalidtoken"' in visible_strings, "invalidtoken muss als Moodle-errorcode erkannt werden"
+    assert not any(identifier == "is.workflow.actions.text.match" and parameters.get("WFMatchTextPattern") == "invalidtoken" for identifier, parameters in actions), "invalidtoken darf nicht als freier Text im Kursinhalt gesucht werden"
+    assert r'"exception"|"errorcode"|invalidparameter|dml_missing_record_exception' in visible_strings, "Allgemeine Moodle-Fehlerprüfung darf invalidtoken nicht mehr roh behandeln"
+    assert r'"exception"|"errorcode"|invalidtoken|invalidparameter|dml_missing_record_exception' not in visible_strings, "invalidtoken darf nicht im allgemeinen Rohantwort-Fehlerpfad landen"
+    for label in ("Kursinhalt", "Schüler"):
+        initial_download = next_action_index(actions, 0, lambda identifier, parameters: identifier == "is.workflow.actions.downloadurl" and parameters.get("CustomOutputName") == f"{label} Antwort")
+        token_check = next_action_index(actions, initial_download, lambda identifier, parameters: identifier == "is.workflow.actions.text.match" and parameters.get("CustomOutputName") == f"{label} Tokenfehler Treffer")
+        renew_alert = next_action_index(actions, token_check, lambda identifier, parameters: identifier == "is.workflow.actions.alert" and "wird jetzt ersetzt" in action_text(parameters))
+        token_prompt = next_action_index(actions, renew_alert, lambda identifier, parameters: identifier == "is.workflow.actions.ask" and parameters.get("WFAskActionPrompt") == "Persönlichen Moodle-Token einfügen")
+        token_save = next_action_index(actions, token_prompt, lambda identifier, parameters: identifier == "is.workflow.actions.documentpicker.save" and parameters.get("WFAskWhereToSave") is False and parameters.get("WFSaveFileOverwrite") is True)
+        retry_download = next_action_index(actions, token_save, lambda identifier, parameters: identifier == "is.workflow.actions.downloadurl" and parameters.get("CustomOutputName") == f"{label} Antwort")
+        safe_invalid_stop = next_action_index(actions, retry_download, lambda identifier, parameters: identifier == "is.workflow.actions.text.match" and parameters.get("CustomOutputName") == f"{label} nach Erneuerung Tokenfehler Treffer")
+        general_error = next_action_index(actions, safe_invalid_stop, lambda identifier, parameters: identifier == "is.workflow.actions.text.match" and parameters.get("CustomOutputName") == f"{label} Fehler Treffer")
+        assert initial_download < token_check < renew_alert < token_prompt < token_save < retry_download < safe_invalid_stop < general_error, f"{label}: Token-Erneuerung muss vor allgemeiner Fehlerprüfung liegen"
     assert "MOODLE-TOKEN-HIER-EINTRAGEN" not in visible_strings, "Die Vorlage darf keinen Token-Platzhalter enthalten"
     assert "ALLOW_TOKEN_FILE" in visible_strings, "Dateibasierter Tokenzugriff muss ausdrücklich markiert sein"
     token_file_actions = [parameters for identifier, parameters in actions if identifier == "is.workflow.actions.documentpicker.open" and parameters.get("WFGetFilePath") == ".env.abhaklisten.txt"]

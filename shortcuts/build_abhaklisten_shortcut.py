@@ -94,10 +94,31 @@ def stop_if_placeholder(source, placeholder, label):
 def stop_if_moodle_error(response_ref, label):
     response_text=text(FFFC, f"{label} Fehlerprüfung Text")
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(response_ref)
-    error_match=u(); add("text.match", {"WFMatchTextPattern": r'"exception"|"errorcode"|invalidtoken|invalidparameter|dml_missing_record_exception', "text": token(out(response_text, f"{label} Fehlerprüfung Text"))}, error_match, f"{label} Fehler Treffer")
+    error_match=u(); add("text.match", {"WFMatchTextPattern": r'"exception"|"errorcode"|invalidparameter|dml_missing_record_exception', "text": token(out(response_text, f"{label} Fehlerprüfung Text"))}, error_match, f"{label} Fehler Treffer")
     error_count=count(out(error_match, f"{label} Fehler Treffer"), f"{label} Fehler Anzahl")
     note("- Moodle-Fehlerantworten werden vor dem Listenaufbau erkannt.\n- Sonst würden Fehlerobjekte als ein Kursabschnitt oder ein Nutzer gezählt.")
     if_count_positive(out(error_count, f"{label} Fehler Anzahl"), lambda: stop_with_alert("Moodle-Abruf prüfen", label, " konnte nicht geladen werden.\n\nBitte Moodle-Basis und Kurs-ID im Kurzbefehl sowie den persönlichen Token in .env.abhaklisten.txt prüfen.\n\nAntwort:\n", out(response_text, f"{label} Fehlerprüfung Text")))
+def invalid_token_count(response_ref, label):
+    response_text=text(FFFC, f"{label} Tokenprüfung Text")
+    actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(response_ref)
+    invalid_match=u(); add("text.match", {"WFMatchTextPattern": r'"errorcode"\s*:\s*"invalidtoken"', "text": token(out(response_text, f"{label} Tokenprüfung Text"))}, invalid_match, f"{label} Tokenfehler Treffer")
+    return count(out(invalid_match, f"{label} Tokenfehler Treffer"), f"{label} Tokenfehler Anzahl")
+def stop_if_invalid_token(response_ref, label):
+    invalid_count = invalid_token_count(response_ref, f"{label} nach Erneuerung")
+    note("- Ein weiterhin ungültiger Token stoppt ohne Moodle-Rohantwort.\n- Token, Adresse und IDs werden nicht angezeigt.")
+    if_count_positive(out(invalid_count, f"{label} nach Erneuerung Tokenfehler Anzahl"), lambda: stop_with_alert("Moodle-Token erneuern", "Der persönliche Moodle-Token ist weiterhin nicht gültig.\n\nBitte den persönlichen Schlüssel in Moodle zurücksetzen und den Kurzbefehl erneut starten."))
+def renew_token_if_invalid(response_ref, label, reload_body, setup_body):
+    setvar(response_ref, f"{label} Antwort")
+    invalid_count = invalid_token_count(var(f"{label} Antwort"), label)
+    note("- Bei invalidtoken ist der gespeicherte persönliche Schlüssel unbrauchbar.\n- Dann wird der normale Token-Einrichtungsablauf erneut gestartet.")
+    def renew_token():
+        add("alert", {"WFAlertActionTitle": token("Moodle-Token erneuern"), "WFAlertActionMessage": token("Der gespeicherte persönliche Moodle-Token ist nicht mehr gültig und wird jetzt ersetzt.")})
+        setup_body()
+        refreshed = reload_body()
+        setvar(out(refreshed, f"{label} Antwort"), f"{label} Antwort")
+    if_count_positive(out(invalid_count, f"{label} Tokenfehler Anzahl"), renew_token)
+    stop_if_invalid_token(var(f"{label} Antwort"), label)
+    return var(f"{label} Antwort")
 def match_id(source, item_name, id_name):
     m = u(); add("text.match", {"WFMatchTextPattern": r".*\[(\d+)\]$", "text": token(source)}, m, item_name)
     current = u(); add("text.match.getgroup", {"WFGetGroupType": "Group At Index", "matches": attachment(out(m, item_name))}, current, id_name)
@@ -260,17 +281,23 @@ def main():
         if_count_positive_else(out(entered_match_count, "Eingegebener Moodle-Token Anzahl"), accept_entered_token, lambda: stop_with_alert("Moodle-Token prüfen", "Der eingefügte Text enthält keinen plausiblen Moodle-Token.\n\nBitte den persönlichen Schlüssel vollständig kopieren und den Kurzbefehl erneut starten."))
     if_count_positive_else(out(token_match_count, "Gespeicherter Moodle-Token Anzahl"), use_saved_token, set_up_token)
 
+    def read_contents(label="Kursinhalt"):
+        contents_url=_url("core_course_get_contents", "", f"{label} URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_course_get_contents&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
+        return download(contents_url, f"{label} Antwort")
+    def read_students(label="Schüler"):
+        users_url=_url("core_enrol_get_enrolled_users", "", f"{label} URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_enrol_get_enrolled_users&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
+        return download(users_url, f"{label} Antwort")
     note("- core_course_get_contents wird für die Sichtbarkeit der Kursmodule verwendet.\n- Die versteckte Vorlage wird nicht in Auswahltexte übernommen.")
-    contents_url=_url("core_course_get_contents", "", "Kursinhalt URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_course_get_contents&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
-    contents=download(contents_url,"Kursinhalt Antwort")
-    stop_if_moodle_error(out(contents,"Kursinhalt Antwort"), "Kursinhalt")
-    add("detect.dictionary", {"WFInput":attachment(out(contents,"Kursinhalt Antwort"))}, u(), "Kursinhalt Dictionary")
-    section_count = count(out(contents,"Kursinhalt Antwort"), "Kursabschnitt Anzahl")
+    contents=read_contents()
+    contents_ref=renew_token_if_invalid(out(contents,"Kursinhalt Antwort"), "Kursinhalt", read_contents, set_up_token)
+    stop_if_moodle_error(contents_ref, "Kursinhalt")
+    add("detect.dictionary", {"WFInput":attachment(contents_ref)}, u(), "Kursinhalt Dictionary")
+    section_count = count(contents_ref, "Kursabschnitt Anzahl")
     debug_notify("01 Kursinhalt geladen", "abschnitte=", out(section_count, "Kursabschnitt Anzahl"))
-    users_url=_url("core_enrol_get_enrolled_users", "", "Schüler URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_enrol_get_enrolled_users&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
-    students=download(users_url,"Schüler")
-    stop_if_moodle_error(out(students,"Schüler"), "Schüler")
-    user_count = count(out(students,"Schüler"), "Nutzer Anzahl")
+    students=read_students()
+    students_ref=renew_token_if_invalid(out(students,"Schüler Antwort"), "Schüler", read_students, set_up_token)
+    stop_if_moodle_error(students_ref, "Schüler")
+    user_count = count(students_ref, "Nutzer Anzahl")
     debug_notify("02 Nutzer geladen", "nutzer=", out(user_count, "Nutzer Anzahl"))
 
     def make_activity():
@@ -301,7 +328,7 @@ def main():
         note("- Jeder Kursabschnitt liefert seine Module.\n- Daraus werden die sichtbaren Aufgabenvorgänge aufgebaut.")
         loop(out(modules,"Kursabschnitt Module"),make_activity)
     note("- Repeat Item ist jeweils ein Kursabschnitt.\n- Die Vorgangsliste wird aus den Aufgabenmodulen im Kursinhalt aufgebaut.")
-    loop(out(contents,"Kursinhalt Antwort"),make_section_activities)
+    loop(contents_ref,make_section_activities)
     def make_student():
         role_count=student_role_count(var("Repeat Item"), "Teilnehmer")
         debug_notify("05 Rolle geprüft", "student-treffer=", out(role_count,"Teilnehmer Rollen Anzahl"))
@@ -310,7 +337,7 @@ def main():
         note("- Bedingung prüft, ob im Nutzertext die Rolle student gefunden wurde.\n- Nur dann werden Name und Nutzer-ID gelesen.")
         if_count_positive(out(role_count,"Teilnehmer Rollen Anzahl"), append_student_choice)
     note("- Repeat Item ist jeweils ein eingeschriebener Nutzer.\n- Nur Nutzer mit Rolle student werden übernommen.")
-    loop(out(students,"Schüler"),make_student)
+    loop(students_ref,make_student)
 
     def run_student_check_for_activity(activity_id, activity_summary_name):
         note("- Für jeden Schüler wird der Abschlussstatus des gewählten Vorgangs gelesen.\n- Nur offene Schüler landen in der roten Liste.")
@@ -329,7 +356,7 @@ def main():
                 if_count_positive_else(out(done_count,"Statusliste Schüler Erledigt Anzahl"), add_done_student, add_open_student)
             note("- Bedingung prüft, ob im Nutzertext die Rolle student gefunden wurde.\n- Nur Schüler werden nach Abschlussstatus einsortiert.")
             if_count_positive(out(role_count,"Statuslisten Teilnehmer Rollen Anzahl"), sort_student_by_status)
-        loop(out(students,"Schüler"),build_student_status_lists)
+        loop(students_ref,build_student_status_lists)
         note("- Offene Schüler werden als Mehrfachauswahl hinzugefügt.\n- Erledigte Schüler werden in der zweiten Auswahl nach Bestätigung entfernt.\n- 🟥 und 🟩 ersetzen nicht verfügbare Zeilenfarben.\n- Trenner wird ignoriert.")
         add_students=choose("Offene Schüler hinzufügen",var("Offene Schüler Auswahltexte"),True,"Neue Schüler-Abschlüsse")
         def add_student_completion():
@@ -380,7 +407,7 @@ def main():
     student_choice=choose("Schüler auswählen",var("Schüler Auswahltexte"),False,"Schüler Auswahl")
     student_choice_id=out(match_id(out(student_choice,"Schüler Auswahl"),"Schüler-Auswahl-ID Treffer","Schüler Auswahl ID"),"Schüler Auswahl ID")
     student_summary_name=out(summary_name(out(student_choice,"Schüler Auswahl"),"Schüler Zusammenfassung Name"),"Schüler Zusammenfassung Name")
-    build_activity_status_lists(student_choice_id, out(contents,"Kursinhalt Antwort"), "Vorgangliste Schüler")
+    build_activity_status_lists(student_choice_id, contents_ref, "Vorgangliste Schüler")
     add_activities=choose("Offene Vorgänge hinzufügen",var("Offene Vorgang Auswahltexte Schüler"),True,"Neue Vorgangs-Abschlüsse")
     def add_activity_completion():
         cmid=out(match_id(var("Repeat Item"),"Vorgang-ID Hinzufügen Treffer","Vorgang-ID Hinzufügen"),"Vorgang-ID Hinzufügen")
