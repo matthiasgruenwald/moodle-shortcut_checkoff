@@ -6,7 +6,7 @@ import plistlib
 import sys
 
 
-SOURCE = Path(__file__).with_name("Abhaklisten Kurskurzbefehl.xml")
+SOURCE = Path(__file__).with_name("Abhaklisten.xml")
 
 
 def values(actions):
@@ -106,13 +106,13 @@ def main() -> int:
     for index, (identifier, parameters) in enumerate(actions):
         if identifier == "is.workflow.actions.gettext":
             name = parameters.get("CustomOutputName")
-            if name in {"Moodle-Basis", "Moodle-Token", "Kurs-ID", "Debugmodus"}:
+            if name in {"Moodle-Basis", "Kurs-ID", "Debugmodus"}:
                 config_text_indices[name] = index
         if identifier == "is.workflow.actions.setvariable":
             name = parameters.get("WFVariableName")
-            if name in {"Moodle-Basis", "Moodle-Token", "Kurs-ID", "Debugmodus"}:
+            if name in {"Moodle-Basis", "Kurs-ID", "Debugmodus"}:
                 config_variable_indices[name] = index
-    assert list(config_text_indices) == ["Moodle-Basis", "Moodle-Token", "Kurs-ID", "Debugmodus"], "Konfigurationstexte müssen in gleicher Reihenfolge stehen"
+    assert list(config_text_indices) == ["Moodle-Basis", "Kurs-ID", "Debugmodus"], "Konfigurationstexte müssen in gleicher Reihenfolge stehen"
     first_config = config_text_indices["Moodle-Basis"]
     last_config = config_text_indices["Debugmodus"]
     assert not any(identifier == "is.workflow.actions.setvariable" for identifier, _ in actions[first_config:last_config]), "Zwischen Konfigurationskommentar/Textfeldern darf keine Variablenzuweisung stehen"
@@ -145,12 +145,24 @@ def main() -> int:
     assert "Deaktivierte Vorgänge Zusammenfassung" in visible_strings, "Schülerpfad muss deaktivierte Vorgänge zusammenfassen"
     assert "Änderungen Anzahl Zusammenfassung" in visible_strings, "Zusammenfassung darf nur nach geschriebenen Änderungen erscheinen"
     assert "Moodle-Basis/Moodle-Domain" in visible_strings, "Konfigurationskommentar zur Moodle-Basis fehlt"
-    assert "Kommentar -> Textfeld" in visible_strings, "Konfiguration soll als Kommentar/Textfeld-Wechsel lesbar sein"
+    assert "teilbaren Vorlage sichtbar" in visible_strings, "Teilbare Konfiguration muss erklärt werden"
+    assert "Laufzeitwert" not in visible_strings, "Nutzloser Token-Laufzeitwert-Umweg darf nicht im Kurzbefehl bleiben"
     assert "Debugmodus im folgenden" in visible_strings and "0 ist aus, 1 zeigt Benachrichtigungen" in visible_strings, "Konfigurationskommentar zum Debugmodus fehlt"
     assert "Für den Unterricht auf 0 lassen" in visible_strings, "Debugmodus soll standardmäßig aus sein"
     assert "Konfiguration prüfen" in visible_strings, "Platzhalterwerte müssen früh gemeldet werden"
     assert "Moodle-Abruf prüfen" in visible_strings, "Moodle-Fehlerantworten müssen früh gemeldet werden"
-    assert "Moodle-Basis, Moodle-Token und Kurs-ID" in visible_strings, "Fehlerhinweis muss auf die drei Moodle-Werte zeigen"
+    assert "persönlichen Token in .env.abhaklisten.txt" in visible_strings, "Fehlerhinweis muss auf die Token-Datei zeigen"
+    assert "MOODLE-TOKEN-HIER-EINTRAGEN" not in visible_strings, "Die Vorlage darf keinen Token-Platzhalter enthalten"
+    assert "ALLOW_TOKEN_FILE" in visible_strings, "Dateibasierter Tokenzugriff muss ausdrücklich markiert sein"
+    token_file_actions = [parameters for identifier, parameters in actions if identifier == "is.workflow.actions.documentpicker.open" and parameters.get("WFGetFilePath") == ".env.abhaklisten.txt"]
+    assert token_file_actions and all(parameters.get("WFShowFilePicker") is False for parameters in token_file_actions), "Der Token muss ohne Dateiauswahl aus .env.abhaklisten.txt gelesen werden"
+    save_actions = [parameters for identifier, parameters in actions if identifier == "is.workflow.actions.documentpicker.save"]
+    assert any(parameters.get("WFAskWhereToSave") is False and parameters.get("WFSaveFileOverwrite") is True for parameters in save_actions), "Die Token-Datei muss ohne Rückfrage im Standardordner aktualisiert werden"
+    assert "Moodle-Token einrichten" in visible_strings, "Ersteinrichtung muss erklärt werden"
+    assert "/user/managetoken.php" in visible_strings, "Ersteinrichtung muss die Moodle-Schlüssel-Seite öffnen"
+    assert "([A-Za-z0-9]{24,})" in visible_strings, "Token-Datei darf nur mit plausiblem Tokenwert den Moodle-Abruf freigeben"
+    assert "Moodle-Token prüfen" in visible_strings, "Unplausible Token-Eingaben müssen vor dem Moodle-Abruf stoppen"
+    assert "00 Token-Eingabe geprüft" in visible_strings and "00 Token-Datei geprüft" in visible_strings, "Debugmodus muss bereits bei der Tokenprüfung melden"
     assert "Fehler Treffer" in visible_strings, "Moodle-Fehlerantwort muss vor dem Listenaufbau geprüft werden"
     assert "Titel für neuen Vorgang" in visible_strings, "Titelabfrage für neuen Vorgang fehlt"
     assert "Neuer Vorgang Titel URL-kodiert" in visible_strings, "Titel muss vor dem Moodle-Aufruf URL-kodiert werden"

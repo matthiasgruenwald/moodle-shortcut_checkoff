@@ -34,6 +34,12 @@ def text(value, name):
     uid = u(); add("gettext", {"WFTextActionText": token(value)}, uid, name); return uid
 def ask(prompt, name):
     uid = u(); add("ask", {"WFAskActionPrompt": prompt, "WFInputType": "Text"}, uid, name); return uid
+def open_file(path, name):
+    uid = u(); add("documentpicker.open", {"WFGetFilePath": path, "WFFileErrorIfNotFound": False, "WFShowFilePicker": False}, uid, name); return uid
+def set_name(source, filename, name):
+    uid = u(); add("setitemname", {"WFInput": attachment(source), "WFName": filename}, uid, name); return uid
+def save_file(source, name):
+    uid = u(); add("documentpicker.save", {"WFInput": attachment(source), "WFAskWhereToSave": False, "WFSaveFileOverwrite": True}, uid, name); return uid
 def get(source, key, name):
     uid = u(); add("getvalueforkey", {"WFInput": attachment(source), "WFDictionaryKey": token(key), "WFGetDictionaryValueType": "Value"}, uid, name); return uid
 def _url(function, extra, name):
@@ -75,16 +81,23 @@ def if_text_equals(source, expected, body):
     g=u(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":expected,"WFInput":if_input(source)})
     body()
     add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":2})
+def if_has_value_else(source, true_body, false_body):
+    note("- Die Einstellungsdatei wird auf einen gespeicherten Token geprüft.\n- Fehlt er, beginnt die persönliche Einrichtung.")
+    g=u(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFCondition":100,"WFInput":if_input(source)})
+    true_body()
+    add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":1})
+    false_body()
+    add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":2})
 def stop_if_placeholder(source, placeholder, label):
     note("- Pflichtkonfiguration wird vor dem Moodle-Abruf geprüft.\n- Bei einem Platzhalterwert stoppt der Kurzbefehl mit einem klaren Hinweis.")
-    if_text_equals(source, placeholder, lambda: stop_with_alert("Konfiguration prüfen", label, " ist noch nicht eingetragen.\n\nBitte die vier Textfelder oben im Kurzbefehl prüfen."))
+    if_text_equals(source, placeholder, lambda: stop_with_alert("Konfiguration prüfen", label, " ist noch nicht eingetragen.\n\nBitte die sichtbaren Konfigurationsfelder oben im Kurzbefehl prüfen."))
 def stop_if_moodle_error(response_ref, label):
     response_text=text(FFFC, f"{label} Fehlerprüfung Text")
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(response_ref)
     error_match=u(); add("text.match", {"WFMatchTextPattern": r'"exception"|"errorcode"|invalidtoken|invalidparameter|dml_missing_record_exception', "text": token(out(response_text, f"{label} Fehlerprüfung Text"))}, error_match, f"{label} Fehler Treffer")
     error_count=count(out(error_match, f"{label} Fehler Treffer"), f"{label} Fehler Anzahl")
     note("- Moodle-Fehlerantworten werden vor dem Listenaufbau erkannt.\n- Sonst würden Fehlerobjekte als ein Kursabschnitt oder ein Nutzer gezählt.")
-    if_count_positive(out(error_count, f"{label} Fehler Anzahl"), lambda: stop_with_alert("Moodle-Abruf prüfen", label, " konnte nicht geladen werden.\n\nBitte Moodle-Basis, Moodle-Token und Kurs-ID oben im Kurzbefehl prüfen.\n\nAntwort:\n", out(response_text, f"{label} Fehlerprüfung Text")))
+    if_count_positive(out(error_count, f"{label} Fehler Anzahl"), lambda: stop_with_alert("Moodle-Abruf prüfen", label, " konnte nicht geladen werden.\n\nBitte Moodle-Basis und Kurs-ID im Kurzbefehl sowie den persönlichen Token in .env.abhaklisten.txt prüfen.\n\nAntwort:\n", out(response_text, f"{label} Fehlerprüfung Text")))
 def match_id(source, item_name, id_name):
     m = u(); add("text.match", {"WFMatchTextPattern": r".*\[(\d+)\]$", "text": token(source)}, m, item_name)
     current = u(); add("text.match.getgroup", {"WFGetGroupType": "Group At Index", "matches": attachment(out(m, item_name))}, current, id_name)
@@ -93,6 +106,12 @@ def match_group(source, pattern, item_name, group_name):
     m = u(); add("text.match", {"WFMatchTextPattern": pattern, "text": token(source)}, m, item_name)
     current = u(); add("text.match.getgroup", {"WFGetGroupType": "Group At Index", "matches": attachment(out(m, item_name))}, current, group_name)
     return current
+def token_match(source, label):
+    m = u(); add("text.match", {"WFMatchTextPattern": r"([A-Za-z0-9]{24,})", "text": token(source)}, m, f"{label} Treffer")
+    return m
+def first_match(matches_uid, label):
+    uid = u(); add("text.match.getgroup", {"WFGetGroupType": "Group At Index", "matches": attachment(out(matches_uid, f"{label} Treffer"))}, uid, label)
+    return uid
 def loop(source, body):
     note("- Die folgende Liste wird Eintrag für Eintrag geprüft.\n- Passende Werte werden für die nächsten Schritte übernommen.")
     g=u(); add("repeat.each", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFInput":attachment(source)}); body(); add("repeat.each", {"GroupingIdentifier":g,"WFControlFlowMode":2},u())
@@ -198,25 +217,48 @@ def main():
 
     note("Mobile Abhaklisten für einen Moodle-Kurs: Vorgänge auswählen, Schülerabschlüsse setzen oder entfernen und bei Bedarf direkt aus einer Vorlage einen neuen Vorgang anlegen.\n- 🟥 ist offen, 🟩 ist erledigt.\n- Der Eintrag ── Erledigt ── ist ein Trenner und wird ignoriert.\n- Nach dem Anlegen eines neuen Vorgangs öffnet sich direkt die Schülerauswahl zum Abhaken.")
     note("Shortcuts generated by Shortcuts Playground. May contain mistakes. Always check the shortcut's actions first.\nVor dem Unterricht einmal in Kurzbefehle prüfen.")
-    note("Konfiguration: In den nächsten vier Textfeldern nur die Platzhalterwerte ersetzen. Die Struktur ist absichtlich Kommentar -> Textfeld, damit die editierbaren Werte schnell gefunden werden.")
+    note("Konfiguration: Moodle-Basis, Kurs-ID und Debugmodus bleiben in der teilbaren Vorlage sichtbar. Der persönliche Moodle-Token wird beim ersten Start in .env.abhaklisten.txt abgelegt und gehört nicht in den Kurzbefehl.")
     note("Moodle-Basis/Moodle-Domain im folgenden \"Text\"-Feld eintragen, ohne \"https://\".\nBeispiel: moodle.example.de")
     base=text("MOODLE-BASIS", "Moodle-Basis")
-    note("Persönlichen Moodle-Webservice-Token im folgenden \"Text\"-Feld eintragen. Der Token darf nicht weitergegeben werden und muss die für diesen Kurzbefehl nötigen Kurs-, Nutzer-, Abschluss- und Kursformat-Webservice-Funktionen enthalten.")
-    secret=text("MOODLE-TOKEN-HIER-EINTRAGEN", "Moodle-Token")
     note("Numerische Moodle-Kurs-ID im folgenden \"Text\"-Feld eintragen. Sie steht in der Kurs-URL hinter id=, zum Beispiel in /course/view.php?id=18.")
     course=text("123", "Kurs-ID")
     note("Debugmodus im folgenden \"Text\"-Feld eintragen: 0 ist aus, 1 zeigt Benachrichtigungen zum Ablauf. Für den Unterricht auf 0 lassen; für Fehlersuche kurz auf 1 setzen.")
     debug=text("0", "Debugmodus")
-    note("- Ab hier werden die vier Textfelder intern als Variablen übernommen.\n- In diesem Block normalerweise nichts ändern.")
+    note("- Ab hier werden die drei Textfelder intern als Variablen übernommen.\n- In diesem Block normalerweise nichts ändern.")
     setvar(out(base,"Moodle-Basis"),"Moodle-Basis")
-    setvar(out(secret,"Moodle-Token"),"Moodle-Token")
     setvar(out(course,"Kurs-ID"),"Kurs-ID")
     setvar(out(debug,"Debugmodus"),"Debugmodus")
     note("- REST-Endpunkt wird automatisch aus der Moodle-Basis gebaut.\n- Hier normalerweise nichts ändern.")
     endpoint=text("https://"+FFFC+"/webservice/rest/server.php", "REST-Endpunkt"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token("https://",var("Moodle-Basis"),"/webservice/rest/server.php"); setvar(out(endpoint,"REST-Endpunkt"),"REST-Endpunkt")
     stop_if_placeholder(var("Moodle-Basis"), "MOODLE-BASIS", "Moodle-Basis")
-    stop_if_placeholder(var("Moodle-Token"), "MOODLE-TOKEN-HIER-EINTRAGEN", "Moodle-Token")
     stop_if_placeholder(var("Kurs-ID"), "123", "Kurs-ID")
+
+    note("ALLOW_TOKEN_FILE\n- Der persönliche Moodle-Token wird einmal aus .env.abhaklisten.txt gelesen.\n- Die teilbare Vorlage enthält keinen Token.")
+    token_file = open_file(".env.abhaklisten.txt", "Moodle-Token-Datei")
+    token_text = text(FFFC, "Moodle-Token-Datei Text")
+    actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(token_file, "Moodle-Token-Datei"))
+    token_matches = token_match(out(token_text, "Moodle-Token-Datei Text"), "Gespeicherter Moodle-Token")
+    token_match_count = count(out(token_matches, "Gespeicherter Moodle-Token Treffer"), "Gespeicherter Moodle-Token Anzahl")
+    def use_saved_token():
+        debug_notify("00 Token-Datei geprüft", "treffer=", out(token_match_count, "Gespeicherter Moodle-Token Anzahl"))
+        saved_token = first_match(token_matches, "Gespeicherter Moodle-Token")
+        setvar(out(saved_token, "Gespeicherter Moodle-Token"), "Moodle-Token")
+    def set_up_token():
+        note("- Die Moodle-Seite öffnet sich im Browser.\n- Nach Anmeldung den persönlichen Schlüssel kopieren und hier einfügen.\n- Ist die Seite oder der Schlüssel nicht verfügbar, muss Moodle die Berechtigung moodle/webservice:createtoken für die Lehrkraft freigeben.")
+        setup_url = u(); add("url", {"WFURLActionURL": token("https://", var("Moodle-Basis"), "/user/managetoken.php")}, setup_url, "Moodle-Token-Seite")
+        add("openurl", {"WFInput": attachment(out(setup_url, "Moodle-Token-Seite"))})
+        add("alert", {"WFAlertActionTitle": token("Moodle-Token einrichten"), "WFAlertActionMessage": token("1. Auf der geöffneten Moodle-Seite anmelden.\n2. Einen persönlichen Schlüssel für den Abhaklisten-Webservice erzeugen oder zurücksetzen.\n3. Den Schlüssel kopieren.\n4. Zu Kurzbefehle zurückkehren und ihn einfügen.\n\nFalls keine Schlüssel-Seite erscheint, Moodle-Administration um die Berechtigung moodle/webservice:createtoken und den Abhaklisten-Webservice bitten.")})
+        entered_token = ask("Persönlichen Moodle-Token einfügen", "Moodle-Token Eingabe")
+        entered_matches = token_match(out(entered_token, "Moodle-Token Eingabe"), "Eingegebener Moodle-Token")
+        entered_match_count = count(out(entered_matches, "Eingegebener Moodle-Token Treffer"), "Eingegebener Moodle-Token Anzahl")
+        def accept_entered_token():
+            debug_notify("00 Token-Eingabe geprüft", "treffer=", out(entered_match_count, "Eingegebener Moodle-Token Anzahl"))
+            entered_token_value = first_match(entered_matches, "Eingegebener Moodle-Token")
+            setvar(out(entered_token_value, "Eingegebener Moodle-Token"), "Moodle-Token")
+            named_token_file = set_name(var("Moodle-Token"), ".env.abhaklisten.txt", "Moodle-Token-Datei benannt")
+            save_file(out(named_token_file, "Moodle-Token-Datei benannt"), "Moodle-Token-Datei gespeichert")
+        if_count_positive_else(out(entered_match_count, "Eingegebener Moodle-Token Anzahl"), accept_entered_token, lambda: stop_with_alert("Moodle-Token prüfen", "Der eingefügte Text enthält keinen plausiblen Moodle-Token.\n\nBitte den persönlichen Schlüssel vollständig kopieren und den Kurzbefehl erneut starten."))
+    if_count_positive_else(out(token_match_count, "Gespeicherter Moodle-Token Anzahl"), use_saved_token, set_up_token)
 
     note("- core_course_get_contents wird für die Sichtbarkeit der Kursmodule verwendet.\n- Die versteckte Vorlage wird nicht in Auswahltexte übernommen.")
     contents_url=_url("core_course_get_contents", "", "Kursinhalt URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_course_get_contents&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
@@ -426,7 +468,7 @@ def main():
     note("Für jede Auswahl liest core_completion_get_activities_completion_status den Status. Neue Abschlüsse werden mit core_completion_override_activity_completion_status und newstate=1 geschrieben. Vor newstate=0 erscheint Entfernen oder Nicht entfernen.")
 
     root={"WFWorkflowActions":actions,"WFWorkflowClientVersion":"2700.0.4","WFWorkflowHasOutputFallback":False,"WFWorkflowIcon":{"WFWorkflowIconGlyphNumber":61587,"WFWorkflowIconStartColor":431817727},"WFWorkflowImportQuestions":[],"WFWorkflowInputContentItemClasses":[],"WFWorkflowMinimumClientVersion":900,"WFWorkflowMinimumClientVersionString":"900","WFWorkflowName":"Abhaklisten","WFWorkflowOutputContentItemClasses":[],"WFWorkflowTypes":[]}
-    with Path(__file__).with_name("Abhaklisten Kurskurzbefehl.xml").open("wb") as file: plistlib.dump(root,file,fmt=plistlib.FMT_XML,sort_keys=False)
+    with Path(__file__).with_name("Abhaklisten.xml").open("wb") as file: plistlib.dump(root,file,fmt=plistlib.FMT_XML,sort_keys=False)
     print(f"wrote {len(actions)} actions")
 
 
