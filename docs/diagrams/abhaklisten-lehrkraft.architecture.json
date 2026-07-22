@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Abhaklisten: Was Lehrkräfte damit tun",
+    "subtitle": "Die Lehrkraft arbeitet im Kurzbefehl; Moodle liefert Aktivitäten und speichert deren Abschluss.",
+    "output": "abhaklisten-lehrkraft.html",
+    "legend": false,
+    "viewBox": [1360, 560]
+  },
+  "components": [
+    { "id": "tasks", "type": "frontend", "label": "Vorgänge", "sublabel": "Vorgang wählen · offene Schüler", "pos": [80, 125], "size": [280, 76] },
+    { "id": "students", "type": "frontend", "label": "Schüler", "sublabel": "optional: offene Vorgänge", "pos": [80, 245], "size": [280, 76] },
+    { "id": "new_task", "type": "frontend", "label": "Neuer Vorgang", "sublabel": "Titel eingeben", "pos": [80, 365], "size": [280, 76] },
+
+    { "id": "load", "type": "backend", "label": "Abschlüsse abrufen", "sublabel": "offene und erledigte Einträge", "pos": [470, 125], "size": [280, 76] },
+    { "id": "change", "type": "backend", "label": "Abschlüsse ändern", "sublabel": "abhaken oder entfernen", "pos": [470, 245], "size": [280, 76] },
+    { "id": "create", "type": "backend", "label": "Vorgang anlegen", "sublabel": "Vorlage duplizieren · sichtbar machen", "pos": [470, 365], "size": [280, 76] },
+
+    { "id": "activities", "type": "database", "label": "Aktivitäten", "sublabel": "Vorlage versteckt · Vorgänge sichtbar", "pos": [860, 125], "size": [280, 76] },
+    { "id": "completion", "type": "database", "label": "Aktivitätsabschluss", "sublabel": "offen / erledigt · Quelle und Protokoll", "pos": [860, 245], "size": [280, 76] },
+
+    { "id": "admin", "type": "security", "label": "Admin-Freigabe", "sublabel": "Webservice + Funktionen einmalig einrichten", "pos": [860, 365], "size": [280, 76] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Lehrkraft-Zugang", "wraps": ["tasks", "students", "new_task"], "pad": 28 },
+    { "kind": "region", "label": "Kurzbefehl – Vorgänge verwalten", "wraps": ["load", "change", "create"], "pad": 28 },
+    { "kind": "region", "label": "Moodle-Kurs", "bounds": [832, 97, 336, 252] },
+    { "kind": "security-group", "label": "Webservice – Moodle-API", "labelPosition": "top-right", "bounds": [768, 55, 410, 406] }
+  ],
+  "connections": [
+    { "from": "tasks", "to": "load", "variant": "frontend", "fromSide": "right", "toSide": "left", "toOffset": -20 },
+    { "from": "students", "to": "load", "variant": "frontend", "fromSide": "right", "toSide": "left", "toOffset": 20, "via": [[400, 283], [400, 183]] },
+    { "from": "new_task", "to": "create", "variant": "frontend", "fromSide": "right", "toSide": "left" },
+
+    { "from": "load", "to": "activities", "variant": "backend", "fromSide": "right", "toSide": "left" },
+    { "from": "activities", "to": "completion", "variant": "database", "fromSide": "bottom", "toSide": "top" },
+    { "from": "completion", "to": "change", "variant": "database", "fromSide": "left", "fromOffset": -18, "toSide": "right", "toOffset": -18 },
+    { "from": "change", "to": "completion", "variant": "backend", "fromSide": "right", "fromOffset": 18, "toSide": "left", "toOffset": 18 },
+    { "from": "create", "to": "activities", "variant": "backend", "fromSide": "right", "toSide": "right", "via": [[760, 403], [760, 357], [1170, 357], [1170, 163]] },
+    { "from": "activities", "to": "tasks", "label": "Abhakliste = Vorgang = Aktivität", "labelAt": [620, 55], "variant": "database", "fromSide": "top", "toSide": "top", "via": [[1000, 65], [220, 65]] }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "So arbeiten Lehrkräfte",
+      "ordered": true,
+      "items": [
+        "Im Startmenü wählen sie Vorgänge, Schüler oder einen neuen Vorgang.",
+        "Der Kurzbefehl ruft entweder für einen Vorgang Schüler ohne Abschluss ab oder für einen Schüler alle offenen Vorgänge.",
+        "Die Lehrkraft kann offene Abschlüsse setzen und/oder in einem weiteren Schritt Abschlüsse kontrollieren und gegebenenfalls wieder entfernen.",
+        "Am Ende folgt immer eine Zusammenfassung aller Änderungen."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "So bildet Moodle ab",
+      "items": [
+        "Ein Kurs sammelt alle Abhaklisten.",
+        "Pro Abhakliste gibt es eine Aktivität.",
+        "Pro Schüler bedeutet eine Abgabe beziehungsweise ein Abhaken in Moodle den Abschluss der Aktivität.",
+        "Schüler können Abschlüsse nur sehen, nicht ändern. Die Lehrkraft überschreibt sie durch den Kurzbefehl."
+      ]
+    }
+  ]
+}
