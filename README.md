@@ -110,11 +110,11 @@ Die folgenden Ansichten zeigen einen beispielhaften Ablauf.
 
 ### Schüler: offene Vorgänge
 
-![Offene Vorgänge eines Schülers abhaken](docs/screenshots/schüler-offene.jpg)
+![Offene Vorgänge eines Schülers abhaken](docs/screenshots/schueler-offene.jpg)
 
 ### Schüler-Zusammenfassung
 
-![Zusammenfassung der Änderungen für einen Schüler](docs/screenshots/schüler-zusammenfassung.jpg)
+![Zusammenfassung der Änderungen für einen Schüler](docs/screenshots/schueler-zusammenfassung.jpg)
 
 ## Fehlerbehebung
 
@@ -131,11 +131,11 @@ Die folgenden Ansichten zeigen einen beispielhaften Ablauf.
 
 Die Schüleransicht zeigt sichtbare Vorgänge und ihren Abschlussstatus.
 
-![Moodle-Kursansicht für Schüler](docs/screenshots/Moodle-Schüleransicht.png)
+![Moodle-Kursansicht für Schüler](docs/screenshots/Moodle-Schueleransicht.png)
 
 In der Lehrkraftansicht bleiben die Aufgaben-Vorlage und der hervorgehobene Zielabschnitt sichtbar; neue Vorgänge werden in diesem Abschnitt angelegt.
 
-![Moodle-Kursansicht für Lehrkräfte in der Bearbeitung](docs/screenshots/Moodle-Lehrkräfteansicht-Bearbeitung.png)
+![Moodle-Kursansicht für Lehrkräfte in der Bearbeitung](docs/screenshots/Moodle-Lehrkraefteansicht-Bearbeitung.png)
 
 ## Weiterentwicklung
 
