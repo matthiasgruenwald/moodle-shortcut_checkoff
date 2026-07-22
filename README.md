@@ -49,6 +49,8 @@ Im Kurs werden Vorgänge als Aktivitäten vom Typ **Aufgabe** geführt. Für jed
 
 Die Vorlage enthält außerdem eine versteckte Aufgaben-Aktivität mit dem Namen **Vorlage**. Sie enthält die Grundeinstellungen für neue Vorgänge, bleibt für Schüler verborgen und wird nicht in den Auswahllisten angeboten. Beim Anlegen eines neuen Vorgangs kopiert der Kurzbefehl diese Vorlage in den hervorgehobenen Kursabschnitt, vergibt den eingegebenen Titel und schaltet die Kopie sichtbar.
 
+Der in Moodle hervorgehobene Kursabschnitt legt fest, in welchem Thema der Kurzbefehl neue Vorgänge anlegt. Vor der Nutzung von **Neuer Vorgang** muss die Lehrkraft deshalb den gewünschten Abschnitt in Moodle hervorheben.
+
 Die Vorlage einschließlich ihres Namens und aller Einstellungen darf nicht verändert, sichtbar geschaltet oder gelöscht werden. Sie verbindet „Abschluss durch Abgabe“ mit deaktivierten Abgabemöglichkeiten. Dadurch können Schüler den Abschluss nicht selbst auslösen; nur Lehrkräfte setzen oder entfernen ihn über den Kurzbefehl. Änderungen an der Vorlage würden nur künftig erzeugte Vorgänge betreffen und können diesen Ablauf beschädigen.
 
 Die Kurs-ID wird später für den Kurzbefehl benötigt. Sie steht in der Kursadresse hinter `id=`, etwa in `…/course/view.php?id=18`.
@@ -74,7 +76,7 @@ Das Startmenü bietet drei Wege: **Vorgänge**, **Schüler** und **Neuer Vorgang
 
 Über **Schüler** wird zuerst ein Schüler gewählt. Danach lassen sich dessen offene oder alle Vorgänge anzeigen und mehrere davon bearbeiten. Der Ablauf entspricht der Vorgangsansicht: Neue Abschlüsse werden sofort gesetzt, Entfernungen werden vorher bestätigt.
 
-Über **Neuer Vorgang** wird ein Titel eingegeben. Der Kurzbefehl kopiert die versteckte Vorlage, setzt den Titel, schaltet die neue Aufgabe sichtbar und öffnet anschließend direkt die Schülerauswahl zum Abhaken.
+Über **Neuer Vorgang** wird ein Titel eingegeben. Der Kurzbefehl kopiert die versteckte Vorlage in den hervorgehobenen Kursabschnitt, setzt den Titel, schaltet die neue Aufgabe sichtbar und öffnet anschließend direkt die Schülerauswahl zum Abhaken.
 
 Offene Einträge sind mit `🟥`, erledigte Einträge mit `🟩` gekennzeichnet. Nach Änderungen zeigt eine Zusammenfassung, welche Abschlüsse gesetzt oder entfernt wurden.
 
