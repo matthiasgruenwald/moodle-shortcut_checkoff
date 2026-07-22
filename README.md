@@ -6,6 +6,18 @@ Mit dem Abhaklisten-System verwalten Lehrkräfte schulische Vorgänge für einze
 
 Die Ablaufübersicht mit Erläuterungen steht als [PDF](docs/diagrams/abhaklisten-uebersicht.pdf) bereit. GitHub zeigt PDFs nicht innerhalb der README an, öffnet sie aber über diesen Link.
 
+## Version und Lizenz
+
+Die erste veröffentlichte Version ist **0.1.0** (22. Juli 2026). Sie umfasst
+immer gemeinsam die Moodle-Kursvorlage, den Apple-Kurzbefehl und diese
+Dokumentation. Änderungen und Erweiterungen sind im
+[Versionsverlauf](CHANGELOG.md) festgehalten.
+
+Das Projekt steht unter der [GNU Affero General Public License v3.0](LICENSE)
+(AGPL-3.0-only). Wer eine veränderte Version für andere über ein Netzwerk
+bereitstellt, muss deren vollständigen Quelltext unter derselben Lizenz
+zugänglich machen.
+
 ## Einrichtung in der richtigen Reihenfolge
 
 1. Der Moodle-Admin richtet den eingeschränkten Webservice für Abhaklisten ein und stellt die benötigten Zusatzblöcke bereit.

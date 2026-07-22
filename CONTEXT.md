@@ -13,6 +13,7 @@
 - **Lehrkraft**: Eine im Kurs als Trainer eingetragene Person, die dieselben Vorgänge und Bearbeitungsrechte wie die andere Lehrkraft hat.
 - **Teilmengenvorgang**: Ein Vorgang, der nur bestimmte Schüler eines Kurses betrifft. Er ist ausschließlich für diese Schüler sichtbar und wird bevorzugt über Moodle-Voraussetzungen, bei Bedarf über Gruppen, eingeschränkt.
 - **Kursgebundener Kurzbefehl**: Ein Kurzbefehl, der fest einem Moodle-Kurs zugeordnet ist. Für jeden weiteren Kurs wird ein eigener Kurzbefehl eingerichtet; die erste Version bietet kein kursübergreifendes Auswahlmenü.
+- **Abgeschlossener Vorgang**: Ein Vorgang, der im Kurzbefehl für alle bei seiner Bearbeitung berücksichtigten Schüler als erledigt markiert wurde. Er bleibt dauerhaft aus der Sammelliste ausgeblendet; spätere Kurseinschreibungen oder Einzelkorrekturen ändern diese Ausblendung nicht.
 
 ## Umfang der ersten Version
 
