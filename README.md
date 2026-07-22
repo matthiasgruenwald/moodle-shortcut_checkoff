@@ -31,9 +31,9 @@ Der Dienst enthält ausschließlich diese Funktionen:
 | `core_completion_get_activities_completion_status` | Abschlussstatus lesen |
 | `core_completion_override_activity_completion_status` | Abschluss für einen Schüler setzen oder entfernen |
 
-Weitere Funktionen sollen nicht hinzugefügt werden. Insbesondere benötigt der Kurzbefehl keine Gruppenverwaltung, keinen Kurswähler und keine allgemeine Kursbearbeitung. Die vollständige technische Referenz steht in [docs/agents/moodle-webservices.md](docs/agents/moodle-webservices.md).
+Die vollständige technische Referenz steht in [docs/agents/moodle-webservices.md](docs/agents/moodle-webservices.md).
 
-Für die Kursvorlage sollten außerdem die Moodle-Blöcke **Completion Progress** und **Mass Actions** installiert sein. `Completion Progress` zeigt den Abschlussfortschritt im Kurs; `Mass Actions` erleichtert Lehrkräften die Stapelbearbeitung von Kursinhalten. Die Blöcke sind für die technische Funktion des Kurzbefehls nicht erforderlich, gehören aber zur vorgesehenen Handhabung der Kursvorlage.
+Für die Kursvorlage sollten außerdem die Moodle-Blöcke **Fortschrittsbalken** (`completion_progress`, englisch: Completion Progress) und **Stapelverarbeitung** (`massaction`, englisch: Mass Actions) installiert sein. Der Fortschrittsbalken zeigt den Abschlussfortschritt im Kurs; die Stapelverarbeitung erleichtert Lehrkräften die Bearbeitung mehrerer Kursinhalte. Die Blöcke sind für die technische Funktion des Kurzbefehls nicht erforderlich, gehören aber zur vorgesehenen Handhabung der Kursvorlage.
 
 ## Moodle-Kurs importieren und vorbereiten
 
@@ -43,21 +43,22 @@ Im Kurs werden Vorgänge als Aktivitäten vom Typ **Aufgabe** geführt. Für jed
 
 Die Vorlage enthält außerdem eine versteckte Aufgaben-Aktivität mit dem Namen **Vorlage**. Sie enthält die Grundeinstellungen für neue Vorgänge, bleibt für Schüler verborgen und wird nicht in den Auswahllisten angeboten. Beim Anlegen eines neuen Vorgangs kopiert der Kurzbefehl diese Vorlage in den hervorgehobenen Kursabschnitt, vergibt den eingegebenen Titel und schaltet die Kopie sichtbar.
 
-Die Vorlage darf deshalb nicht gelöscht, sichtbar geschaltet oder in eine andere Aktivitätsart umgewandelt werden. Änderungen an ihren Grundeinstellungen gelten für künftig erzeugte Vorgänge; bereits angelegte Vorgänge bleiben davon unberührt.
+Die Vorlage einschließlich ihres Namens und aller Einstellungen darf nicht verändert, sichtbar geschaltet oder gelöscht werden. Sie verbindet „Abschluss durch Abgabe“ mit deaktivierten Abgabemöglichkeiten. Dadurch können Schüler den Abschluss nicht selbst auslösen; nur Lehrkräfte setzen oder entfernen ihn über den Kurzbefehl. Änderungen an der Vorlage würden nur künftig erzeugte Vorgänge betreffen und können diesen Ablauf beschädigen.
 
 Die Kurs-ID wird später für den Kurzbefehl benötigt. Sie steht in der Kursadresse hinter `id=`, etwa in `…/course/view.php?id=18`.
 
 ## Kurzbefehl einrichten
 
-Die teilbare Datei ist [shortcuts/output/Abhaklisten.shortcut](shortcuts/output/Abhaklisten.shortcut). Nach dem Import werden am Anfang des Kurzbefehls drei sichtbare Felder eingetragen:
+Die Datei [shortcuts/output/Abhaklisten.shortcut](shortcuts/output/Abhaklisten.shortcut) auf iPhone oder iPad öffnen. Die App **Kurzbefehle** öffnet sich; dort den Import bestätigen und anschließend den Kurzbefehl in der Bearbeitungsansicht öffnen. Dort werden die zwei Pflichtfelder eingetragen:
 
 1. **Moodle-Basis:** nur der Hostname, zum Beispiel `moodle.example.de`, ohne `https://` und ohne weiteren Pfad.
 2. **Kurs-ID:** die numerische ID des vorbereiteten Moodle-Kurses.
-3. **Debugmodus:** im Alltag `0`; mit `1` zeigt der Kurzbefehl zusätzliche Benachrichtigungen zur Fehlersuche.
 
-Beim ersten Start fordert der Kurzbefehl den persönlichen Moodle-Token an und öffnet dafür die Schlüssel-Seite von Moodle. Er speichert den Token lokal in `.env.abhaklisten.txt`; die teilbare Vorlage selbst enthält keinen Token. Erkennt Moodle einen ungültigen gespeicherten Token, startet der Kurzbefehl die persönliche Einrichtung erneut.
+Der **Debugmodus** ist optional: Im Alltag bleibt er auf `0`; mit `1` zeigt der Kurzbefehl zusätzliche Benachrichtigungen zur Fehlersuche.
 
-Tokens sind Zugangsdaten: Sie dürfen weder weitergegeben noch in eine geteilte Kurzbefehl-Datei, Dokumentation oder ein Git-Repository geschrieben werden.
+Beim ersten Start fordert der Kurzbefehl den persönlichen Moodle-Token an und öffnet dafür die Schlüssel-Seite von Moodle. Er speichert den Token lokal in `.env.abhaklisten.txt`; die Vorlage selbst enthält keinen Token. Erkennt Moodle einen ungültigen gespeicherten Token, startet der Kurzbefehl die persönliche Einrichtung erneut.
+
+Der persönliche Token ist für die freigegebenen Webservice-Funktionen so vertraulich wie Benutzername und Passwort. Wer ihn besitzt, kann diese Funktionen mit den Rechten der zugehörigen Lehrkraft ausführen. Den Token deshalb niemals weitergeben. Bei Verlust oder einem Verdacht auf Weitergabe in Moodle einen neuen persönlichen Schlüssel erzeugen; dadurch wird der bisherige Token ungültig.
 
 ## Mit dem Kurzbefehl arbeiten
 
@@ -71,12 +72,6 @@ Das Startmenü bietet drei Wege: **Vorgänge**, **Schüler** und **Neuer Vorgang
 
 Offene Einträge sind mit `🟥`, erledigte Einträge mit `🟩` gekennzeichnet. Nach Änderungen zeigt eine Zusammenfassung, welche Abschlüsse gesetzt oder entfernt wurden.
 
-## Hinweise für den Betrieb
-
-Die aktuelle Version arbeitet jeweils kursweit: Sie wertet keine Gruppen oder Teilmengen aus und enthält kein Stundenraster. Fälligkeiten werden nicht über den Kurzbefehl gesetzt. Für solche Erweiterungen wäre ein zusätzlicher, gezielt berechtigter Moodle-Webservice nötig.
-
-Bei einem Netzwerk- oder Moodle-Fehler können bereits zuvor ausgeführte Änderungen gespeichert sein. Es gibt keinen Gesamt-Rollback; nach einem Fehler sollte der Status im Moodle-Kurs oder durch einen erneuten Start des Kurzbefehls kontrolliert werden.
-
 ## Fehlerbehebung
 
 | Beobachtung | Zuerst prüfen |
@@ -86,8 +81,24 @@ Bei einem Netzwerk- oder Moodle-Fehler können bereits zuvor ausgeführte Änder
 | Ein Vorgang erscheint nicht | Aktivitätstyp **Aufgabe**, Sichtbarkeit und Aktivitätsabschluss prüfen |
 | Schüler fehlen | Kurseinschreibung und Moodle-Rolle `student` prüfen |
 | Neuer Vorgang wird nicht erzeugt | versteckte Aufgabe **Vorlage**, hervorgehobenen Zielabschnitt und Lehrkraftrechte prüfen |
-| Fehler ist nicht nachvollziehbar | Debugmodus vorübergehend auf `1` setzen |
+| Fehler ist nicht nachvollziehbar | Debugmodus vorübergehend auf `1` setzen, den Ablauf wiederholen und die angezeigten Benachrichtigungen zusammen mit den Arbeitsschritten in einem Issue oder einer Anfrage an eine KI weitergeben; Tokens und Schülerdaten dabei nicht mitschicken |
 
-## Technischer Stand
+## Weiterentwicklung
 
-Der aktuelle Kurzbefehl wird durch `shortcuts/test_abhaklisten_contract.py` gegen seinen vereinbarten Ablauf geprüft. Die Architekturentscheidung und die Entwicklerdokumentation werden separat gepflegt; diese README ist die Anleitung für Administration und Anwendung.
+Die Weiterentwicklung erfolgt mit Codex und dem Skill **Shortcuts Playground**. Dieser Skill ist erforderlich, weil er die XML-Struktur des Kurzbefehls prüft, den signierten `.shortcut` erzeugt und die Roh-XML archiviert. Die **Karpathy Guidelines** sind empfohlen: Sie halten Änderungen klein, machen Annahmen sichtbar und verlangen eine überprüfbare Erfolgskontrolle.
+
+Der Generator [shortcuts/build_abhaklisten_shortcut.py](shortcuts/build_abhaklisten_shortcut.py) ist die Quelle für [shortcuts/Abhaklisten.xml](shortcuts/Abhaklisten.xml). Nach jeder Änderung wird zuerst die XML-Datei neu erzeugt und anschließend der vereinbarte Ablauf geprüft:
+
+```sh
+python3 shortcuts/build_abhaklisten_shortcut.py
+python3 shortcuts/test_abhaklisten_contract.py
+```
+
+Danach wird die XML-Datei mit den Skripten des installierten Shortcuts-Playground-Skills validiert und signiert. `SKILL_DIR` steht dabei für dessen Installationsordner:
+
+```sh
+python3 "$SKILL_DIR/scripts/validate_shortcut.py" shortcuts/Abhaklisten.xml
+"$SKILL_DIR/scripts/sign_shortcut.sh" shortcuts/Abhaklisten.xml --name Abhaklisten
+```
+
+Vor einem Commit muss die signierte Datei vorhanden und größer als null Byte sein. Änderungen an der Shortcut-Logik, der XML-Datei, dem Generator und dem Vertragstest gehören stets zusammen.
