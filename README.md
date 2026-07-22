@@ -1,6 +1,8 @@
-# Abhaklisten für Moodle
+# MoKA – Moodle-Kurzbefehl für Abhaklisten
 
-Mit dem Abhaklisten-System verwalten Lehrkräfte schulische Vorgänge für einzelne oder mehrere Schüler direkt in einem Moodle-Kurs. Ein Vorgang ist eine Moodle-Aufgabe mit Aktivitätsabschluss. Moodle bleibt die Quelle für den aktuellen Status und das Abhakprotokoll; der Apple-Kurzbefehl macht die Bearbeitung auf iPhone oder iPad schnell zugänglich.
+*English name: MoSCo – Moodle Shortcut Check-off*
+
+MoKA ist ein Apple-Kurzbefehl, mit dem Lehrkräfte schulische Vorgänge in einem Moodle-Kurs für einzelne oder mehrere Schüler zügig abhaken. Ein Vorgang ist eine Moodle-Aufgabe mit Aktivitätsabschluss. Moodle bleibt die Quelle für den aktuellen Status, die Berechtigungen und das Abhakprotokoll; der Kurzbefehl ist der praxistaugliche Bearbeitungsweg auf iPhone, iPad und Mac.
 
 ![Übersicht über das Abhaklisten-System](docs/diagrams/abhaklisten-uebersicht.png)
 
@@ -8,7 +10,7 @@ Die Ablaufübersicht mit Erläuterungen steht als [PDF](docs/diagrams/abhakliste
 
 ## Version und Lizenz
 
-Die erste veröffentlichte Version ist **0.1.0** (22. Juli 2026). Sie umfasst immer gemeinsam die Moodle-Kursvorlage, den Apple-Kurzbefehl und diese Dokumentation. Änderungen und Erweiterungen sind im [Versionsverlauf](CHANGELOG.md) festgehalten.
+Die aktuelle veröffentlichte Version ist **0.1.2** (22. Juli 2026). Sie umfasst immer gemeinsam die Moodle-Kursvorlage, den Apple-Kurzbefehl und diese Dokumentation. Änderungen und Erweiterungen sind im [Versionsverlauf](CHANGELOG.md) festgehalten.
 
 Das Projekt steht unter der [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Wer eine veränderte Version für andere über ein Netzwerk bereitstellt, muss deren vollständigen Quelltext unter derselben Lizenz zugänglich machen.
 
@@ -57,7 +59,7 @@ Die Kurs-ID wird später für den Kurzbefehl benötigt. Sie steht in der Kursadr
 
 ## Kurzbefehl einrichten
 
-Die Datei [shortcuts/output/Abhaklisten.shortcut](shortcuts/output/Abhaklisten.shortcut) auf iPhone, iPad oder Mac öffnen. Die App **Kurzbefehle** öffnet sich; dort den Import bestätigen und anschließend den Kurzbefehl in der Bearbeitungsansicht öffnen. Dort werden die zwei Pflichtfelder eingetragen:
+Die Datei [shortcuts/output/MoKA.shortcut](shortcuts/output/MoKA.shortcut) auf iPhone, iPad oder Mac öffnen. Die App **Kurzbefehle** öffnet sich; dort den Import bestätigen und anschließend den Kurzbefehl in der Bearbeitungsansicht öffnen. Dort werden die zwei Pflichtfelder eingetragen:
 
 1. **Moodle-Basis:** nur der Hostname, zum Beispiel `moodle.example.de`, ohne `https://` und ohne weiteren Pfad.
 2. **Kurs-ID:** die numerische ID des vorbereiteten Moodle-Kurses.
@@ -150,7 +152,7 @@ Danach wird die XML-Datei mit den Skripten des installierten Shortcuts-Playgroun
 
 ```sh
 python3 "$SKILL_DIR/scripts/validate_shortcut.py" shortcuts/Abhaklisten.xml
-"$SKILL_DIR/scripts/sign_shortcut.sh" shortcuts/Abhaklisten.xml --name Abhaklisten
+"$SKILL_DIR/scripts/sign_shortcut.sh" shortcuts/Abhaklisten.xml --name MoKA
 ```
 
 Vor einem Commit muss die signierte Datei vorhanden und größer als null Byte sein. Änderungen an der Shortcut-Logik, der XML-Datei, dem Generator und dem Vertragstest gehören stets zusammen.

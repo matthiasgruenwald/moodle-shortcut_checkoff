@@ -1,8 +1,9 @@
-# Abhaklisten
+# MoKA
 
 ## Glossar
 
 - **Abhaklisten-System**: Das gemeinsame digitale System, mit dem Lehrkräfte offene und erledigte schulbezogene Vorgänge je Schüler verwalten.
+- **MoKA**: Der Produktname für den Moodle-Kurzbefehl für Abhaklisten. MoKA ist der zentrale Bearbeitungsweg, mit dem Lehrkräfte Vorgänge für Schüler praxistauglich abhaken.
 - **Vorgang**: Eine konkrete, für einen oder mehrere Schüler nachzuverfolgende Anforderung, etwa die Rückgabe eines Elternbriefs, ein zu zeigendes Zeugnis oder eine Unterschrift. In der ersten Version wird ein Vorgang durch eine Moodle-Aktivität „Aufgabe“ umgesetzt.
 - **Abhaken**: Das Markieren eines Vorgangs als erledigt für einen bestimmten Schüler.
 - **Abhakprotokoll**: Die nachvollziehbare Aufzeichnung, welche Lehrkraft einen Vorgang für welchen Schüler zu welchem Zeitpunkt als erledigt markiert hat.
@@ -12,7 +13,8 @@
 - **Kursübergreifende Nutzbarkeit**: Der Ablauf muss für jeden Moodle-Kurs mit Lehrkräften und Schülern wiederverwendbar sein; ein einzelner Klassen-Kurs ist lediglich der erste produktive Einsatz.
 - **Lehrkraft**: Eine im Kurs als Trainer eingetragene Person, die dieselben Vorgänge und Bearbeitungsrechte wie die andere Lehrkraft hat.
 - **Teilmengenvorgang**: Ein Vorgang, der nur bestimmte Schüler eines Kurses betrifft. Er ist ausschließlich für diese Schüler sichtbar und wird bevorzugt über Moodle-Voraussetzungen, bei Bedarf über Gruppen, eingeschränkt.
-- **Kursgebundener Kurzbefehl**: Ein Kurzbefehl, der fest einem Moodle-Kurs zugeordnet ist. Für jeden weiteren Kurs wird ein eigener Kurzbefehl eingerichtet; die erste Version bietet kein kursübergreifendes Auswahlmenü.
+- **Kursgebundener Kurzbefehl**: Ein Apple-Kurzbefehl, der fest einem Moodle-Kurs zugeordnet ist. Er ist der zentrale praxistaugliche Bearbeitungsweg für Abhaklisten: Lehrkräfte bearbeiten damit mehrere Vorgänge oder Schüler ohne die für die Moodle-Oberfläche unpraktischen Einzelschritte. Für jeden weiteren Kurs wird ein eigener Kurzbefehl eingerichtet; die erste Version bietet kein kursübergreifendes Auswahlmenü.
+- **Praxistauglicher Bearbeitungsweg**: Ein Ablauf, mit dem Lehrkräfte Vorgänge im Unterricht zügig für mehrere Schüler bearbeiten können. Die Moodle-Oberfläche allein erfüllt diesen Anspruch für Abhaklisten nicht zuverlässig; sie bleibt jedoch Quelle für Status, Berechtigungen und Abhakprotokoll.
 - **Abgeschlossener Vorgang**: Ein Vorgang, der im Kurzbefehl für alle bei seiner Bearbeitung berücksichtigten Schüler als erledigt markiert wurde. Er bleibt dauerhaft aus der Sammelliste ausgeblendet; spätere Kurseinschreibungen oder Einzelkorrekturen ändern diese Ausblendung nicht.
 
 ## Umfang der ersten Version
@@ -25,7 +27,7 @@
 - Schüler können nur ihre eigenen Vorgänge einsehen.
 - Die Schüleransicht zeigt offene und erledigte eigene Vorgänge und bietet einen Filter auf ausschließlich offene Vorgänge; Daten anderer Schüler bleiben unsichtbar.
 - Die Lehrkraftoberfläche muss auf dem iPhone schnell durchsuchbar, über eine Auswahl schnell auffindbar, zügig um neue Vorgänge ergänzbar und für Mehrfachauswahl übersichtlich sein.
-- Ein Kurzbefehl darf den Ablauf beschleunigen, ist aber keine Voraussetzung für die Grundfunktion.
+- Der Apple-Kurzbefehl ist für den vorgesehenen, praxistauglichen Einsatz zentral. Moodle ohne Kurzbefehl bleibt eine technische Rückfallmöglichkeit, ist jedoch nicht der vorgesehene Bearbeitungsweg.
 - Abhakänderungen müssen im Abhakprotokoll nachvollziehbar sein.
 - Teilmengenvorgänge sind ein Ausnahmefall; für nicht betroffene Schüler bleiben sie vollständig unsichtbar.
 - Die erste Version verwendet pro Moodle-Kurs einen eigenen kursgebundenen Kurzbefehl.

@@ -78,7 +78,7 @@ def next_action_index(actions, start, predicate):
 def main() -> int:
     with SOURCE.open("rb") as source:
         workflow = plistlib.load(source)
-    assert workflow.get("WFWorkflowName") == "Abhaklisten", "Kurzbefehlsname muss kurz bleiben"
+    assert workflow.get("WFWorkflowName") == "MoKA", "Kurzbefehlsname muss MoKA sein"
     assert workflow.get("WFWorkflowIcon", {}).get("WFWorkflowIconGlyphNumber") == 61587, "Icon muss die Checklisten-Glyphe nutzen"
     actions = list(values(workflow["WFWorkflowActions"]))
 

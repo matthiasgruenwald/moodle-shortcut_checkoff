@@ -4,6 +4,15 @@ Dieses Projekt verwendet [semantische Versionierung](https://semver.org/lang/de/
 Die Versionsnummer gilt immer für das gemeinsame Paket aus Moodle-Kursvorlage,
 Apple-Kurzbefehl und Dokumentation.
 
+## [0.1.2] – 2026-07-22
+
+### Benennung und Dokumentation
+
+- Das Projekt und der Apple-Kurzbefehl heißen jetzt **MoKA – Moodle-Kurzbefehl für Abhaklisten**.
+- Der signierte Download heißt jetzt `MoKA.shortcut`.
+- Die README nennt zusätzlich den englischen Namen **MoSCo – Moodle Shortcut Check-off**.
+- Das Glossar stellt klar: Der Kurzbefehl ist der zentrale praxistaugliche Bearbeitungsweg; Moodle bleibt Quelle für Status, Berechtigungen und Abhakprotokoll.
+
 ## [0.1.1] – 2026-07-22
 
 ### Verbessert
@@ -36,5 +45,6 @@ Erste veröffentlichte, im Moodle-Pilot geprüfte Version.
 - Entwicklungs- und Archivdateien aus dem Release-Bestand entfernt
 - Projekt unter die GNU Affero General Public License v3.0 gestellt
 
+[0.1.2]: https://github.com/matthiasgruenwald/Abhaklisten/releases/tag/v0.1.2
 [0.1.1]: https://github.com/matthiasgruenwald/Abhaklisten/releases/tag/v0.1.1
 [0.1.0]: https://github.com/matthiasgruenwald/Abhaklisten/releases/tag/v0.1.0
