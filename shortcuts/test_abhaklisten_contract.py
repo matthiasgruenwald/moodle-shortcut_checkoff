@@ -28,14 +28,28 @@ def strings(value):
 
 
 def prompt_sources(actions):
-    sources = {}
+    sources = []
     for identifier, parameters in actions:
         if identifier != "is.workflow.actions.choosefromlist":
             continue
         prompt = parameters.get("WFChooseFromListActionPrompt")
         source = parameters.get("WFInput", {}).get("Value", {}).get("VariableName")
-        sources[prompt] = source
+        sources.append((prompt, source))
     return sources
+
+
+def prompt_text(prompt):
+    return "\n".join(strings(prompt))
+
+
+def prompt_source_for(actions, label):
+    matches = [
+        source
+        for prompt, source in prompt_sources(actions)
+        if label in prompt_text(prompt)
+    ]
+    assert matches, f"Auswahlprompt fehlt: {label}"
+    return matches[0]
 
 
 def text_action_strings(actions):
@@ -76,24 +90,23 @@ def main() -> int:
     assert "is.workflow.actions.urlencode" in identifiers, "Neue Vorgangstitel müssen URL-kodiert werden"
 
     prompts = [
-        parameters.get("WFChooseFromListActionPrompt", "")
+        prompt_text(parameters.get("WFChooseFromListActionPrompt", ""))
         for identifier, parameters in actions
         if identifier == "is.workflow.actions.choosefromlist"
     ]
-    assert "Vorgang auswählen" in prompts, "Weg Vorgänge fehlt"
-    assert "Schüler auswählen" in prompts, "Weg Schüler fehlt"
-    assert "Offene Schüler hinzufügen" in prompts, "Offene Schülerliste fehlt"
-    assert "Erledigte Schüler kontrollieren/entfernen" in prompts, "Erledigte Schülerliste fehlt"
-    assert "Offene Vorgänge hinzufügen" in prompts, "Offene Vorgangsliste fehlt"
-    assert "Erledigte Vorgänge kontrollieren/entfernen" in prompts, "Erledigte Vorgangsliste fehlt"
-    assert prompts.count("Offene Schüler hinzufügen") >= 2, "Neuer Vorgang muss direkt in den Schüler-Abhakflow springen"
+    assert any("Vorgang auswählen" in prompt for prompt in prompts), "Weg Vorgänge fehlt"
+    assert any("Schüler auswählen" in prompt for prompt in prompts), "Weg Schüler fehlt"
+    assert any("Offene abhaken" in prompt for prompt in prompts), "Offene Abhakliste fehlt"
+    assert any("Erledigte prüfen/löschen" in prompt for prompt in prompts), "Erledigte Prüfliste fehlt"
+    assert sum("Offene abhaken" in prompt for prompt in prompts) >= 3, "Alle offenen Listen brauchen Kurzprompt"
     assert "Zielabschnitt auswählen" not in prompts, "Neuer Vorgang soll den hervorgehobenen Abschnitt automatisch nutzen"
 
-    sources = prompt_sources(actions)
-    assert sources["Offene Schüler hinzufügen"] == "Offene Schüler Auswahltexte"
-    assert sources["Erledigte Schüler kontrollieren/entfernen"] == "Erledigte Schüler Auswahltexte"
-    assert sources["Offene Vorgänge hinzufügen"] == "Offene Vorgang Auswahltexte Schüler"
-    assert sources["Erledigte Vorgänge kontrollieren/entfernen"] == "Erledigte Vorgang Auswahltexte Schüler"
+    assert prompt_source_for(actions, "Offene abhaken") == "Offene Schüler Auswahltexte"
+    assert prompt_source_for(actions, "Erledigte prüfen/löschen") == "Erledigte Schüler Auswahltexte"
+    assert any(source == "Offene Vorgang Auswahltexte Schüler" and "Offene abhaken" in prompt_text(prompt) for prompt, source in prompt_sources(actions)), "Offene Vorgangsliste muss den Schüler nennen"
+    assert any(source == "Erledigte Vorgang Auswahltexte Schüler" and "Erledigte prüfen/löschen" in prompt_text(prompt) for prompt, source in prompt_sources(actions)), "Erledigte Vorgangsliste muss den Schüler nennen"
+    assert any("Schüler: " not in prompt and "Vorgang: " not in prompt and ": Offene abhaken" in prompt for prompt in prompts), "Kurzprompt darf keine eigene Kontextzeile haben"
+    assert any("Schüler: " not in prompt and "Vorgang: " not in prompt and ": Erledigte prüfen/löschen" in prompt for prompt in prompts), "Erledigte Kurzprompt darf keine eigene Kontextzeile haben"
 
     texts = list(text_action_strings(actions))
     assert any("core_course_get_contents" in text for text in texts), "Sichtbarkeit wird nicht gelesen"
@@ -157,6 +170,10 @@ def main() -> int:
     assert "Neuer Vorgang" in visible_strings, "Startmenü ist unvollständig"
     assert "Zusammenfassung" in visible_strings, "Abschlussmeldung muss Zusammenfassung heißen"
     assert "Mit OK bestätigen." in visible_strings, "Zusammenfassung muss bewusst bestätigt werden"
+    assert "Abgehakt:" in visible_strings, "Zusammenfassung muss abgehakte Einträge klar benennen"
+    assert "Entfernt:" in visible_strings, "Zusammenfassung muss entfernte Einträge klar benennen"
+    assert "Aktiviert:" not in visible_strings, "Zusammenfassung soll nicht mehr Aktiviert sagen"
+    assert "Deaktiviert:" not in visible_strings, "Zusammenfassung soll nicht mehr Deaktiviert sagen"
     assert "Aktivierte Schüler Zusammenfassung" in visible_strings, "Vorgangspfad muss aktivierte Schüler zusammenfassen"
     assert "Deaktivierte Schüler Zusammenfassung" in visible_strings, "Vorgangspfad muss deaktivierte Schüler zusammenfassen"
     assert "Aktivierte Vorgänge Zusammenfassung" in visible_strings, "Schülerpfad muss aktivierte Vorgänge zusammenfassen"
