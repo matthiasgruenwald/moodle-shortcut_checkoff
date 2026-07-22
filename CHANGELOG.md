@@ -4,6 +4,19 @@ Dieses Projekt verwendet [semantische Versionierung](https://semver.org/lang/de/
 Die Versionsnummer gilt immer für das gemeinsame Paket aus Moodle-Kursvorlage,
 Apple-Kurzbefehl und Dokumentation.
 
+## [0.1.1] – 2026-07-22
+
+### Verbessert
+
+- Überschriften der Abhaklisten nennen jetzt den gewählten Vorgang beziehungsweise Schüler und eine kurze Handlungsanweisung, zum Beispiel „Testeintrag: Offene abhaken“.
+- Zusammenfassungen verwenden die verständlichen Bezeichnungen „Abgehakt“ und „Entfernt“.
+
+### Kursvorlage und Dokumentation
+
+- Moodle-Kursvorlage überarbeitet und mit einem Kursbild ergänzt.
+- README um den Hinweis ergänzt, dass der Kurzbefehl auf iPhone, iPad und Mac funktioniert.
+- Screenshots zum Ablauf im Kurzbefehl sowie zu Schüler- und Lehrkraftansicht in Moodle ergänzt.
+
 ## [0.1.0] – 2026-07-22
 
 Erste veröffentlichte, im Moodle-Pilot geprüfte Version.
@@ -23,4 +36,5 @@ Erste veröffentlichte, im Moodle-Pilot geprüfte Version.
 - Entwicklungs- und Archivdateien aus dem Release-Bestand entfernt
 - Projekt unter die GNU Affero General Public License v3.0 gestellt
 
+[0.1.1]: https://github.com/matthiasgruenwald/Abhaklisten/releases/tag/v0.1.1
 [0.1.0]: https://github.com/matthiasgruenwald/Abhaklisten/releases/tag/v0.1.0

@@ -57,12 +57,14 @@ Die Kurs-ID wird später für den Kurzbefehl benötigt. Sie steht in der Kursadr
 
 ## Kurzbefehl einrichten
 
-Die Datei [shortcuts/output/Abhaklisten.shortcut](shortcuts/output/Abhaklisten.shortcut) auf iPhone oder iPad öffnen. Die App **Kurzbefehle** öffnet sich; dort den Import bestätigen und anschließend den Kurzbefehl in der Bearbeitungsansicht öffnen. Dort werden die zwei Pflichtfelder eingetragen:
+Die Datei [shortcuts/output/Abhaklisten.shortcut](shortcuts/output/Abhaklisten.shortcut) auf iPhone, iPad oder Mac öffnen. Die App **Kurzbefehle** öffnet sich; dort den Import bestätigen und anschließend den Kurzbefehl in der Bearbeitungsansicht öffnen. Dort werden die zwei Pflichtfelder eingetragen:
 
 1. **Moodle-Basis:** nur der Hostname, zum Beispiel `moodle.example.de`, ohne `https://` und ohne weiteren Pfad.
 2. **Kurs-ID:** die numerische ID des vorbereiteten Moodle-Kurses.
 
 Der **Debugmodus** ist optional: Im Alltag bleibt er auf `0`; mit `1` zeigt der Kurzbefehl zusätzliche Benachrichtigungen zur Fehlersuche.
+
+Der Kurzbefehl funktioniert auf iPhone, iPad und Mac. Alle Varianten arbeiten über Moodle mit demselben Kurs.
 
 Beim ersten Start fordert der Kurzbefehl den persönlichen Moodle-Token an und öffnet dafür die Schlüssel-Seite von Moodle. Er speichert den Token lokal in `.env.abhaklisten.txt`; die Vorlage selbst enthält keinen Token. Erkennt Moodle einen ungültigen gespeicherten Token, startet der Kurzbefehl die persönliche Einrichtung erneut.
 
@@ -80,6 +82,38 @@ Das Startmenü bietet drei Wege: **Vorgänge**, **Schüler** und **Neuer Vorgang
 
 Offene Einträge sind mit `🟥`, erledigte Einträge mit `🟩` gekennzeichnet. Nach Änderungen zeigt eine Zusammenfassung, welche Abschlüsse gesetzt oder entfernt wurden.
 
+## Ablauf im Kurzbefehl
+
+Die folgenden Ansichten zeigen einen beispielhaften Ablauf.
+
+### Startmenü
+
+![Startmenü des Kurzbefehls](docs/screenshots/startbildschirm.jpg)
+
+### Neuer Vorgang
+
+![Zusammenfassung nach dem Anlegen eines Vorgangs](docs/screenshots/anlegen-zusammenfassung.jpg)
+
+### Vorgang: offene Schüler
+
+![Offene Schüler für einen Vorgang abhaken](docs/screenshots/vorgang-offene.jpg)
+
+### Vorgang: erledigte Schüler
+
+![Erledigte Schüler eines Vorgangs prüfen oder entfernen](docs/screenshots/vorgang-erledigte.jpg)
+
+### Vorgangs-Zusammenfassung
+
+![Zusammenfassung der Änderungen an einem Vorgang](docs/screenshots/vorgang-zusammenfassung.jpg)
+
+### Schüler: offene Vorgänge
+
+![Offene Vorgänge eines Schülers abhaken](docs/screenshots/schüler-offene.jpg)
+
+### Schüler-Zusammenfassung
+
+![Zusammenfassung der Änderungen für einen Schüler](docs/screenshots/schüler-zusammenfassung.jpg)
+
 ## Fehlerbehebung
 
 | Beobachtung | Zuerst prüfen |
@@ -90,6 +124,16 @@ Offene Einträge sind mit `🟥`, erledigte Einträge mit `🟩` gekennzeichnet.
 | Schüler fehlen | Kurseinschreibung und Moodle-Rolle `student` prüfen |
 | Neuer Vorgang wird nicht erzeugt | versteckte Aufgabe **Vorlage**, hervorgehobenen Zielabschnitt und Lehrkraftrechte prüfen |
 | Fehler ist nicht nachvollziehbar | Debugmodus vorübergehend auf `1` setzen, den Ablauf wiederholen und die angezeigten Benachrichtigungen zusammen mit den Arbeitsschritten in einem Issue oder einer Anfrage an eine KI weitergeben; Tokens und Schülerdaten dabei nicht mitschicken |
+
+## Moodle-Kursansichten
+
+Die Schüleransicht zeigt sichtbare Vorgänge und ihren Abschlussstatus.
+
+![Moodle-Kursansicht für Schüler](docs/screenshots/Moodle-Schüleransicht.png)
+
+In der Lehrkraftansicht bleiben die Aufgaben-Vorlage und der hervorgehobene Zielabschnitt sichtbar; neue Vorgänge werden in diesem Abschnitt angelegt.
+
+![Moodle-Kursansicht für Lehrkräfte in der Bearbeitung](docs/screenshots/Moodle-Lehrkräfteansicht-Bearbeitung.png)
 
 ## Weiterentwicklung
 
