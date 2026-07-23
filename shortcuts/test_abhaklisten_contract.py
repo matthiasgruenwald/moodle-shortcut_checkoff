@@ -88,6 +88,39 @@ def main() -> int:
     assert "is.workflow.actions.alert" in identifiers, "Abschluss-Zusammenfassung fehlt"
     assert "is.workflow.actions.exit" in identifiers, "Fehlerpfad muss den Kurzbefehl stoppen"
     assert "is.workflow.actions.urlencode" in identifiers, "Neue Vorgangstitel müssen URL-kodiert werden"
+    filter_files = [
+        parameters
+        for identifier, parameters in actions
+        if identifier == "is.workflow.actions.documentpicker.open"
+        and "Ausblendfilter-Dateiname" in action_text(parameters.get("WFGetFilePath", {}))
+    ]
+    assert filter_files and all(parameters.get("WFShowFilePicker") is False for parameters in filter_files), "Lokaler Ausblendfilter muss ohne Dateiauswahl gelesen werden"
+    filter_names = [
+        parameters
+        for identifier, parameters in actions
+        if identifier == "is.workflow.actions.gettext"
+        and parameters.get("CustomOutputName") == "Ausblendfilter-Dateiname"
+    ]
+    assert len(filter_names) == 1 and ".moka-ausblendfilter-" in action_text(filter_names[0]) and "Kurs-ID" in action_text(filter_names[0]), "Lokaler Ausblendfilter muss kursbezogen benannt werden"
+    assert any(
+        identifier == "is.workflow.actions.setitemname"
+        and "Ausblendfilter-Dateiname" in action_text(parameters.get("WFName", {}))
+        for identifier, parameters in actions
+    ), "Lokaler Ausblendfilter muss kursbezogen gespeichert werden"
+    assert any(
+        identifier == "is.workflow.actions.documentpicker.save"
+        and parameters.get("WFAskWhereToSave") is False
+        and parameters.get("WFSaveFileOverwrite") is True
+        for identifier, parameters in actions
+    ), "Lokaler Ausblendfilter muss ohne Rückfrage gespeichert werden"
+
+    main_menu = next(
+        parameters
+        for identifier, parameters in actions
+        if identifier == "is.workflow.actions.choosefrommenu"
+        and parameters.get("WFMenuPrompt") == "MoKA"
+    )
+    assert main_menu.get("WFMenuItems") == ["Vorgänge", "Schüler", "Neuer Vorgang", "Vorgänge aufräumen"], "Aufräumen muss am Ende des Hauptmenüs stehen"
 
     prompts = [
         prompt_text(parameters.get("WFChooseFromListActionPrompt", ""))
@@ -98,6 +131,8 @@ def main() -> int:
     assert any("Schüler auswählen" in prompt for prompt in prompts), "Weg Schüler fehlt"
     assert any("Offene abhaken" in prompt for prompt in prompts), "Offene Abhakliste fehlt"
     assert any("Erledigte prüfen/löschen" in prompt for prompt in prompts), "Erledigte Prüfliste fehlt"
+    assert any("👁 Sichtbare Vorgänge" in prompt for prompt in prompts), "Manuelles Aufräumen muss sichtbare Vorgänge zeigen"
+    assert any("🚫 Ausgeblendete Vorgänge" in prompt for prompt in prompts), "Manuelles Aufräumen muss ausgeblendete Vorgänge kontrollierbar machen"
     assert sum("Offene abhaken" in prompt for prompt in prompts) >= 3, "Alle offenen Listen brauchen Kurzprompt"
     assert "Zielabschnitt auswählen" not in prompts, "Neuer Vorgang soll den hervorgehobenen Abschnitt automatisch nutzen"
 
@@ -105,6 +140,8 @@ def main() -> int:
     assert prompt_source_for(actions, "Erledigte prüfen/löschen") == "Erledigte Schüler Auswahltexte"
     assert any(source == "Offene Vorgang Auswahltexte Schüler" and "Offene abhaken" in prompt_text(prompt) for prompt, source in prompt_sources(actions)), "Offene Vorgangsliste muss den Schüler nennen"
     assert any(source == "Erledigte Vorgang Auswahltexte Schüler" and "Erledigte prüfen/löschen" in prompt_text(prompt) for prompt, source in prompt_sources(actions)), "Erledigte Vorgangsliste muss den Schüler nennen"
+    assert prompt_source_for(actions, "👁 Sichtbare Vorgänge") == "Sichtbare Vorgang Auswahltexte"
+    assert prompt_source_for(actions, "🚫 Ausgeblendete Vorgänge") == "Ausgeblendete Vorgang Auswahltexte"
     assert any("Schüler: " not in prompt and "Vorgang: " not in prompt and ": Offene abhaken" in prompt for prompt in prompts), "Kurzprompt darf keine eigene Kontextzeile haben"
     assert any("Schüler: " not in prompt and "Vorgang: " not in prompt and ": Erledigte prüfen/löschen" in prompt for prompt in prompts), "Erledigte Kurzprompt darf keine eigene Kontextzeile haben"
 
@@ -161,6 +198,7 @@ def main() -> int:
     assert "courses.1.assignments" not in list(dictionary_keys(actions)), "Vorgänge dürfen nicht über den instabilen Aufgabenpfad gelesen werden"
     assert "modules" in list(dictionary_keys(actions)), "Kursmodule müssen aus Kursabschnitten gelesen werden"
     assert "modname" in list(dictionary_keys(actions)), "Nur Aufgabenmodule dürfen Vorgänge werden"
+    assert "visible" in list(dictionary_keys(actions)), "Nur aktuell sichtbare Vorgänge dürfen aufgeräumt werden"
     assert "⟦" not in visible_strings and "⟧" not in visible_strings, "Moodle-IDs dürfen nicht sichtbar in Auswahllisten stehen"
     assert "Anzahl zu entfernende Schüler" in visible_strings, "Entfernen-Abfrage muss leere Auswahl überspringen"
     assert "Entfernen" in visible_strings and "Nicht entfernen" in visible_strings, "Rücknahmebestätigung fehlt"
@@ -168,6 +206,13 @@ def main() -> int:
     assert "── Erledigt ──" in visible_strings, "Status-Trenner fehlt"
     assert "Trenner wird ignoriert" in visible_strings, "Trenner muss beim Schreiben ignoriert werden"
     assert "Neuer Vorgang" in visible_strings, "Startmenü ist unvollständig"
+    assert "Vorgänge aufräumen" in visible_strings and "Manuell aufräumen" in visible_strings, "Manueller Aufräumweg fehlt"
+    assert "lokal ausgeblendet" in visible_strings.lower() and "lokal wieder eingeblendet" in visible_strings.lower(), "Aufräumen braucht eine klare lokale Rückmeldung"
+    assert "Ausblendfilter" in visible_strings, "Lokaler Speicherweg muss im Kurzbefehl erklärt sein"
+    cleanup_start = next_action_index(actions, 0, lambda identifier, parameters: identifier == "is.workflow.actions.choosefrommenu" and parameters.get("WFMenuItemTitle") == "Vorgänge aufräumen")
+    main_menu_group = actions[cleanup_start][1].get("GroupingIdentifier")
+    cleanup_end = next_action_index(actions, cleanup_start + 1, lambda identifier, parameters: identifier == "is.workflow.actions.choosefrommenu" and parameters.get("GroupingIdentifier") == main_menu_group and parameters.get("WFControlFlowMode") == 2)
+    assert not any(identifier == "is.workflow.actions.downloadurl" for identifier, _ in actions[cleanup_start:cleanup_end]), "Manuelles Aufräumen darf keine Moodle-Statusserie starten"
     assert "Zusammenfassung" in visible_strings, "Abschlussmeldung muss Zusammenfassung heißen"
     assert "Mit OK bestätigen." in visible_strings, "Zusammenfassung muss bewusst bestätigt werden"
     assert "Abgehakt:" in visible_strings, "Zusammenfassung muss abgehakte Einträge klar benennen"

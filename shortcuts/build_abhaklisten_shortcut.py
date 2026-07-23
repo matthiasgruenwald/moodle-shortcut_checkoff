@@ -40,6 +40,14 @@ def set_name(source, filename, name):
     uid = u(); add("setitemname", {"WFInput": attachment(source), "WFName": filename}, uid, name); return uid
 def save_file(source, name):
     uid = u(); add("documentpicker.save", {"WFInput": attachment(source), "WFAskWhereToSave": False, "WFSaveFileOverwrite": True}, uid, name); return uid
+def load_local_filter(filename):
+    uid = u(); add("documentpicker.open", {"WFGetFilePath": token(filename), "WFFileErrorIfNotFound": False, "WFShowFilePicker": False}, uid, "Ausblendfilter-Datei")
+    contents = text(FFFC, "Ausblendfilter gelesen")
+    actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(uid, "Ausblendfilter-Datei"))
+    return contents
+def save_local_filter(source, filename):
+    uid = u(); add("setitemname", {"WFInput": attachment(source), "WFName": token(filename)}, uid, "Ausblendfilter-Datei benannt")
+    save_file(out(uid, "Ausblendfilter-Datei benannt"), "Ausblendfilter-Datei gespeichert")
 def get(source, key, name):
     uid = u(); add("getvalueforkey", {"WFInput": attachment(source), "WFDictionaryKey": token(key), "WFGetDictionaryValueType": "Value"}, uid, name); return uid
 def _url(function, extra, name):
@@ -125,6 +133,9 @@ def match_id(source, item_name, id_name):
     m = u(); add("text.match", {"WFMatchTextPattern": r".*\[(\d+)\]$", "text": token(source)}, m, item_name)
     current = u(); add("text.match.getgroup", {"WFGetGroupType": "Group At Index", "matches": attachment(out(m, item_name))}, current, id_name)
     return current
+def hidden_activity_count(cmid_ref, label):
+    match = u(); add("text.match", {"WFMatchTextPattern": token(r"\[", cmid_ref, r"\]"), "text": token(var("Lokaler Ausblendfilter"))}, match, f"{label} Ausblendfilter Treffer")
+    return count(out(match, f"{label} Ausblendfilter Treffer"), f"{label} Ausblendfilter Anzahl")
 def match_group(source, pattern, item_name, group_name):
     m = u(); add("text.match", {"WFMatchTextPattern": pattern, "text": token(source)}, m, item_name)
     current = u(); add("text.match.getgroup", {"WFGetGroupType": "Group At Index", "matches": attachment(out(m, item_name))}, current, group_name)
@@ -220,14 +231,17 @@ def build_activity_status_lists(user_ref, contents_ref, label):
         note("- Die Vorlage wird im Schülerpfad ebenfalls ausgeblendet.\n- Alle anderen Aufgaben werden nach Status einsortiert.")
         template_group=u(); add("conditional", {"GroupingIdentifier":template_group,"WFControlFlowMode":0,"WFCondition":5,"WFConditionalActionString":"Vorlage","WFInput":if_input(out(name_text,f"{label} Name Text"))})
         cmid=get(var("Repeat Item 2"),"id",f"{label} CMID")
-        pattern = text(FFFC+":1", f"{label} Suchzeile"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(cmid,f"{label} CMID"), ":1")
-        match = u(); add("text.match", {"WFMatchTextPattern": token(out(pattern, f"{label} Suchzeile")), "text": token(var(f"{label} Statuszeilen"))}, match, f"{label} Erledigt Treffer")
-        done_count = count(out(match, f"{label} Erledigt Treffer"), f"{label} Erledigt Anzahl")
-        def add_done_activity():
-            done_label=text("🟩 "+FFFC+" ["+FFFC+"]",f"{label} erledigter Vorgang"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,f"{label} Name")," [",out(cmid,f"{label} CMID"),"]"); add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte Schüler","WFInput":attachment(out(done_label,f"{label} erledigter Vorgang"))})
-        def add_open_activity():
-            open_label=text("🟥 "+FFFC+" ["+FFFC+"]",f"{label} offener Vorgang"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,f"{label} Name")," [",out(cmid,f"{label} CMID"),"]"); add("appendvariable", {"WFVariableName":"Offene Vorgang Auswahltexte Schüler","WFInput":attachment(out(open_label,f"{label} offener Vorgang"))})
-        if_count_positive_else(out(done_count, f"{label} Erledigt Anzahl"), add_done_activity, add_open_activity)
+        hidden_count = hidden_activity_count(out(cmid, f"{label} CMID"), f"{label} Vorgang")
+        def append_visible_status_activity():
+            pattern = text(FFFC+":1", f"{label} Suchzeile"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(cmid,f"{label} CMID"), ":1")
+            match = u(); add("text.match", {"WFMatchTextPattern": token(out(pattern, f"{label} Suchzeile")), "text": token(var(f"{label} Statuszeilen"))}, match, f"{label} Erledigt Treffer")
+            done_count = count(out(match, f"{label} Erledigt Treffer"), f"{label} Erledigt Anzahl")
+            def add_done_activity():
+                done_label=text("🟩 "+FFFC+" ["+FFFC+"]",f"{label} erledigter Vorgang"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,f"{label} Name")," [",out(cmid,f"{label} CMID"),"]"); add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte Schüler","WFInput":attachment(out(done_label,f"{label} erledigter Vorgang"))})
+            def add_open_activity():
+                open_label=text("🟥 "+FFFC+" ["+FFFC+"]",f"{label} offener Vorgang"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,f"{label} Name")," [",out(cmid,f"{label} CMID"),"]"); add("appendvariable", {"WFVariableName":"Offene Vorgang Auswahltexte Schüler","WFInput":attachment(out(open_label,f"{label} offener Vorgang"))})
+            if_count_positive_else(out(done_count, f"{label} Erledigt Anzahl"), add_done_activity, add_open_activity)
+        if_count_positive_else(out(hidden_count, f"{label} Vorgang Ausblendfilter Anzahl"), lambda: None, append_visible_status_activity)
         add("conditional", {"GroupingIdentifier":template_group,"WFControlFlowMode":2})
         add("conditional", {"GroupingIdentifier":mod_group,"WFControlFlowMode":2})
     def handle_activity_section():
@@ -251,6 +265,7 @@ def main():
     setvar(out(base,"Moodle-Basis"),"Moodle-Basis")
     setvar(out(course,"Kurs-ID"),"Kurs-ID")
     setvar(out(debug,"Debugmodus"),"Debugmodus")
+    filter_filename=text(".moka-ausblendfilter-"+FFFC+".txt", "Ausblendfilter-Dateiname"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(".moka-ausblendfilter-",var("Kurs-ID"),".txt"); setvar(out(filter_filename,"Ausblendfilter-Dateiname"),"Ausblendfilter-Dateiname")
     note("- REST-Endpunkt wird automatisch aus der Moodle-Basis gebaut.\n- Hier normalerweise nichts ändern.")
     endpoint=text("https://"+FFFC+"/webservice/rest/server.php", "REST-Endpunkt"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token("https://",var("Moodle-Basis"),"/webservice/rest/server.php"); setvar(out(endpoint,"REST-Endpunkt"),"REST-Endpunkt")
     stop_if_placeholder(var("Moodle-Basis"), "MOODLE-BASIS", "Moodle-Basis")
@@ -302,6 +317,10 @@ def main():
     user_count = count(students_ref, "Nutzer Anzahl")
     debug_notify("02 Nutzer geladen", "nutzer=", out(user_count, "Nutzer Anzahl"))
 
+    note("- Der lokale Ausblendfilter speichert nur Vorgangs-IDs in dieser Kurs-Kopie auf diesem Gerät.\n- Moodle, Schüleransicht und andere Lehrkräfte bleiben unverändert.")
+    hidden_activities = load_local_filter(var("Ausblendfilter-Dateiname"))
+    setvar(out(hidden_activities, "Ausblendfilter gelesen"), "Lokaler Ausblendfilter")
+
     def make_activity():
         modname=get(var("Repeat Item 2"),"modname","Vorgang Typ")
         mod_text=text(FFFC,"Vorgang Typ Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(modname,"Vorgang Typ"))
@@ -318,11 +337,22 @@ def main():
         add("conditional", {"GroupingIdentifier":template_found,"WFControlFlowMode":2})
         note("- Die unsichtbare Moodle-Vorlage mit dem Namen Vorlage wird nicht angeboten.")
         group=u(); add("conditional", {"GroupingIdentifier":group,"WFControlFlowMode":0,"WFCondition":5,"WFConditionalActionString":"Vorlage","WFInput":if_input(out(name_text,"Vorgang Name Text"))})
+        visible=get(var("Repeat Item 2"),"visible","Vorgang Moodle-Sichtbarkeit")
+        visible_text=text(FFFC,"Vorgang Moodle-Sichtbarkeit Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(visible,"Vorgang Moodle-Sichtbarkeit"))
+        note("- Nur in Moodle sichtbare Vorgänge werden in die Arbeitsliste übernommen.\n- Lokal ausgeblendete Vorgänge erscheinen nur mit 🚫 in der Aufräumkontrolle.")
+        visible_group=u(); add("conditional", {"GroupingIdentifier":visible_group,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"1","WFInput":if_input(out(visible_text,"Vorgang Moodle-Sichtbarkeit Text"))})
         cmid=get(var("Repeat Item 2"),"id","Vorgang CMID")
         debug_notify("04 Vorgang übernommen", out(name,"Vorgang Name"), " [", out(cmid,"Vorgang CMID"), "]")
-        label=text(FFFC+" ["+FFFC+"]","Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(name,"Vorgang Name")," [",out(cmid,"Vorgang CMID"),"]"); add("appendvariable", {"WFVariableName":"Vorgang Auswahltexte","WFInput":attachment(out(label,"Vorgang Text"))})
-        open_label=text("🟥 "+FFFC+" ["+FFFC+"]","Offener Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Vorgang Name")," [",out(cmid,"Vorgang CMID"),"]"); add("appendvariable", {"WFVariableName":"Offene Vorgang Auswahltexte","WFInput":attachment(out(open_label,"Offener Vorgang Text"))})
-        done_label=text("🟩 "+FFFC+" ["+FFFC+"]","Erledigter Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Vorgang Name")," [",out(cmid,"Vorgang CMID"),"]"); add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Vorgang Text"))})
+        hidden_count = hidden_activity_count(out(cmid, "Vorgang CMID"), "Vorgang")
+        def append_hidden_activity():
+            hidden_label=text("🚫 "+FFFC+" ["+FFFC+"]","Ausgeblendeter Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🚫 ",out(name,"Vorgang Name")," [",out(cmid,"Vorgang CMID"),"]"); add("appendvariable", {"WFVariableName":"Ausgeblendete Vorgang Auswahltexte","WFInput":attachment(out(hidden_label,"Ausgeblendeter Vorgang Text"))})
+        def append_visible_activity():
+            label=text(FFFC+" ["+FFFC+"]","Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token(out(name,"Vorgang Name")," [",out(cmid,"Vorgang CMID"),"]"); add("appendvariable", {"WFVariableName":"Vorgang Auswahltexte","WFInput":attachment(out(label,"Vorgang Text"))})
+            cleanup_label=text("👁 "+FFFC+" ["+FFFC+"]","Sichtbarer Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("👁 ",out(name,"Vorgang Name")," [",out(cmid,"Vorgang CMID"),"]"); add("appendvariable", {"WFVariableName":"Sichtbare Vorgang Auswahltexte","WFInput":attachment(out(cleanup_label,"Sichtbarer Vorgang Text"))})
+            open_label=text("🟥 "+FFFC+" ["+FFFC+"]","Offener Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,"Vorgang Name")," [",out(cmid,"Vorgang CMID"),"]"); add("appendvariable", {"WFVariableName":"Offene Vorgang Auswahltexte","WFInput":attachment(out(open_label,"Offener Vorgang Text"))})
+            done_label=text("🟩 "+FFFC+" ["+FFFC+"]","Erledigter Vorgang Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟩 ",out(name,"Vorgang Name")," [",out(cmid,"Vorgang CMID"),"]"); add("appendvariable", {"WFVariableName":"Erledigte Vorgang Auswahltexte","WFInput":attachment(out(done_label,"Erledigter Vorgang Text"))})
+        if_count_positive_else(out(hidden_count, "Vorgang Ausblendfilter Anzahl"), append_hidden_activity, append_visible_activity)
+        add("conditional", {"GroupingIdentifier":visible_group,"WFControlFlowMode":2})
         add("conditional", {"GroupingIdentifier":group,"WFControlFlowMode":2})
         add("conditional", {"GroupingIdentifier":mod_group,"WFControlFlowMode":2})
     def make_section_activities():
@@ -397,8 +427,8 @@ def main():
         note("- Die Zusammenfassung erscheint nur nach tatsächlich geschriebenen Änderungen.\n- Ohne Auswahl wird der Ablauf nicht durch eine leere Zusammenfassung blockiert.")
         if_count_positive(out(changes_count,"Änderungen Anzahl Zusammenfassung"), lambda: summary_alert("Zusammenfassung", "Vorgang: ", activity_summary_name, "\n\nAbgehakt:\n", var("Aktivierte Schüler Anzeige"), "\n\nEntfernt:\n", var("Deaktivierte Schüler Anzeige")))
 
-    note("- Das Startmenü führt direkt zu Vorgängen, Schülern oder dem späteren neuen Vorgang.")
-    menu=u(); add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":0,"WFMenuItems":["Vorgänge","Schüler","Neuer Vorgang"],"WFMenuPrompt":"MoKA"})
+    note("- Das Startmenü führt direkt zu Vorgängen, Schülern, neuen Vorgängen oder dem lokalen Aufräumen.")
+    menu=u(); add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":0,"WFMenuItems":["Vorgänge","Schüler","Neuer Vorgang","Vorgänge aufräumen"],"WFMenuPrompt":"MoKA"})
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Vorgänge"})
     activity_choice=choose("Vorgang auswählen",var("Vorgang Auswahltexte"),False,"Vorgang Auswahl")
     activity_id=out(match_id(out(activity_choice,"Vorgang Auswahl"),"Vorgang-ID Treffer","Vorgang CMID Auswahl"),"Vorgang CMID Auswahl")
@@ -494,6 +524,32 @@ def main():
     debug_notify("23 Sichtbar schalten bestätigt", out(show_response,"Neuer Vorgang sichtbar schalten Antwort"))
     summary_alert("Zusammenfassung", "Vorgang angelegt:\n", out(new_title, "Neuer Vorgang Titel"), "\n\nCMID: ", var("Neuer Vorgang CMID"), "\n\nJetzt Schüler abhaken.")
     run_student_check_for_activity(var("Neuer Vorgang CMID"), out(new_title, "Neuer Vorgang Titel"))
+    add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Vorgänge aufräumen"})
+    note("- Dieser Bereich ändert nur den lokalen Ausblendfilter.\n- Moodle und die Schüleransicht werden nicht verändert.")
+    cleanup_menu=u(); add("choosefrommenu", {"GroupingIdentifier":cleanup_menu,"WFControlFlowMode":0,"WFMenuItems":["Manuell aufräumen"],"WFMenuPrompt":"Vorgänge aufräumen"})
+    add("choosefrommenu", {"GroupingIdentifier":cleanup_menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Manuell aufräumen"})
+    hide_choices=choose("👁 Sichtbare Vorgänge",var("Sichtbare Vorgang Auswahltexte"),True,"Lokal auszublendende Vorgänge")
+    def hide_selected_activity():
+        cmid=out(match_id(var("Repeat Item"),"Auszublendende Vorgang-ID Treffer","Auszublendende Vorgang-ID"),"Auszublendende Vorgang-ID")
+        hidden_id=text("["+FFFC+"]","Auszublendende Vorgang-ID Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token("[",cmid,"]")
+        add("appendvariable", {"WFVariableName":"Lokaler Ausblendfilter","WFInput":attachment(out(hidden_id,"Auszublendende Vorgang-ID Text"))})
+        hidden_label=replace_marker(var("Repeat Item"),"👁","🚫","Neu ausgeblendeter Vorgang Text")
+        add("appendvariable", {"WFVariableName":"Ausgeblendete Vorgang Auswahltexte","WFInput":attachment(out(hidden_label,"Neu ausgeblendeter Vorgang Text"))})
+    note("- Jede Auswahl wird sofort in den lokalen Ausblendfilter übernommen.\n- Danach erscheinen die neuen Einträge mit 🚫 zur Kontrolle.")
+    loop(out(hide_choices,"Lokal auszublendende Vorgänge"),hide_selected_activity)
+    save_local_filter(var("Lokaler Ausblendfilter"), var("Ausblendfilter-Dateiname"))
+    restore_choices=choose("🚫 Ausgeblendete Vorgänge",var("Ausgeblendete Vorgang Auswahltexte"),True,"Lokal wieder einzublendende Vorgänge")
+    def restore_selected_activity():
+        cmid=out(match_id(var("Repeat Item"),"Wieder einzublendende Vorgang-ID Treffer","Wieder einzublendende Vorgang-ID"),"Wieder einzublendende Vorgang-ID")
+        restored_filter=replace_text(var("Lokaler Ausblendfilter"),r"\["+FFFC+r"\]","","Ausblendfilter nach Wiederherstellung",regex=True); actions[-1]["WFWorkflowActionParameters"]["WFReplaceTextFind"] = token(r"\[",cmid,r"\]")
+        setvar(out(restored_filter,"Ausblendfilter nach Wiederherstellung"),"Lokaler Ausblendfilter")
+    note("- Ausgewählte 🚫 Einträge werden ohne weitere Rückfrage lokal wieder eingeblendet.\n- Moodle bleibt dabei unverändert.")
+    loop(out(restore_choices,"Lokal wieder einzublendende Vorgänge"),restore_selected_activity)
+    save_local_filter(var("Lokaler Ausblendfilter"), var("Ausblendfilter-Dateiname"))
+    hidden_count=count(out(hide_choices,"Lokal auszublendende Vorgänge"),"Lokal ausgeblendete Vorgänge Anzahl")
+    restored_count=count(out(restore_choices,"Lokal wieder einzublendende Vorgänge"),"Lokal wieder eingeblendete Vorgänge Anzahl")
+    add("alert", {"WFAlertActionTitle":token("Vorgangsliste aufgeräumt"),"WFAlertActionMessage":token("Lokal ausgeblendet: ",out(hidden_count,"Lokal ausgeblendete Vorgänge Anzahl"),"\nLokal wieder eingeblendet: ",out(restored_count,"Lokal wieder eingeblendete Vorgänge Anzahl"),"\n\nMoodle und die Schüleransicht bleiben unverändert.")})
+    add("choosefrommenu", {"GroupingIdentifier":cleanup_menu,"WFControlFlowMode":2})
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":2})
     note("Für jede Auswahl liest core_completion_get_activities_completion_status den Status. Neue Abschlüsse werden mit core_completion_override_activity_completion_status und newstate=1 geschrieben. Vor newstate=0 erscheint Entfernen oder Nicht entfernen.")
 

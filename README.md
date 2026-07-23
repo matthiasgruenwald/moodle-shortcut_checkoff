@@ -74,13 +74,15 @@ Der persönliche Token ist für die freigegebenen Webservice-Funktionen so vertr
 
 ## Mit dem Kurzbefehl arbeiten
 
-Das Startmenü bietet drei Wege: **Vorgänge**, **Schüler** und **Neuer Vorgang**.
+Das Startmenü bietet vier Wege: **Vorgänge**, **Schüler**, **Neuer Vorgang** und **Vorgänge aufräumen**.
 
 Über **Vorgänge** wird zuerst eine sichtbare Aufgabe gewählt. Danach zeigt der Kurzbefehl die offenen Schüler als Mehrfachauswahl. Die ausgewählten Schüler werden unmittelbar als erledigt markiert. Anschließend kann die vollständige Liste kontrolliert werden; bereits erledigte Einträge lassen sich nach Bestätigung wieder öffnen.
 
 Über **Schüler** wird zuerst ein Schüler gewählt. Danach lassen sich dessen offene oder alle Vorgänge anzeigen und mehrere davon bearbeiten. Der Ablauf entspricht der Vorgangsansicht: Neue Abschlüsse werden sofort gesetzt, Entfernungen werden vorher bestätigt.
 
 Über **Neuer Vorgang** wird ein Titel eingegeben. Der Kurzbefehl kopiert die versteckte Vorlage in den hervorgehobenen Kursabschnitt, setzt den Titel, schaltet die neue Aufgabe sichtbar und öffnet anschließend direkt die Schülerauswahl zum Abhaken.
+
+Über **Vorgänge aufräumen** → **Manuell aufräumen** lassen sich mehrere aktuell sichtbare Vorgänge mit `👁` lokal ausblenden. Direkt danach zeigt die Kontrolle alle ausgeblendeten Vorgänge mit `🚫`; ausgewählte Einträge werden ohne weitere Rückfrage wieder eingeblendet. Der Filter speichert nur Vorgangs-IDs in einer nach Kurs-ID benannten lokalen Datei der jeweiligen Kurzbefehls-Kopie. Er verändert weder Moodle noch die Schüleransicht oder die Arbeitsliste anderer Lehrkräfte.
 
 Offene Einträge sind mit `🟥`, erledigte Einträge mit `🟩` gekennzeichnet. Nach Änderungen zeigt eine Zusammenfassung, welche Abschlüsse gesetzt oder entfernt wurden.
 
