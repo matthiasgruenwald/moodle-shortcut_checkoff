@@ -208,6 +208,10 @@ def main() -> int:
     assert "Trenner wird ignoriert" in visible_strings, "Trenner muss beim Schreiben ignoriert werden"
     assert "Neuer Vorgang" in visible_strings, "Startmenü ist unvollständig"
     assert "Vorgänge aufräumen" in visible_strings and "Manuell aufräumen" in visible_strings, "Manueller Aufräumweg fehlt"
+    assert "Automatisch aufräumen" in visible_strings, "Automatischer Aufräumweg fehlt"
+    assert "Automatisch neu ausgeblendete Vorgänge" in visible_strings, "Automatische Kontrollansicht fehlt"
+    assert "Keine neuen vollständig erledigten Vorgänge" in visible_strings, "Automatischer Leerlauf braucht eine klare Rückmeldung"
+    assert "Automatisch übersprungene Vorgänge" in visible_strings, "Fehlerhafte Statusprüfungen müssen als übersprungene Vorgänge sichtbar werden"
     assert "lokal ausgeblendet" in visible_strings.lower() and "lokal wieder eingeblendet" in visible_strings.lower(), "Aufräumen braucht eine klare lokale Rückmeldung"
     assert "Ausgeblendet:\n" not in visible_strings and "Wieder eingeblendet:\n" not in visible_strings, "Aufräumzusammenfassung darf die Zählerzeilen nicht wiederholen"
     assert "Lokal ausgeblendete Vorgänge Anzeige" in visible_strings and "Lokal wieder eingeblendete Vorgänge Anzeige" in visible_strings, "Aufräumzusammenfassung muss Detailvariablen nutzen"
@@ -222,7 +226,18 @@ def main() -> int:
     cleanup_start = next_action_index(actions, 0, lambda identifier, parameters: identifier == "is.workflow.actions.choosefrommenu" and parameters.get("WFMenuItemTitle") == "Vorgänge aufräumen")
     main_menu_group = actions[cleanup_start][1].get("GroupingIdentifier")
     cleanup_end = next_action_index(actions, cleanup_start + 1, lambda identifier, parameters: identifier == "is.workflow.actions.choosefrommenu" and parameters.get("GroupingIdentifier") == main_menu_group and parameters.get("WFControlFlowMode") == 2)
-    assert not any(identifier == "is.workflow.actions.downloadurl" for identifier, _ in actions[cleanup_start:cleanup_end]), "Manuelles Aufräumen darf keine Moodle-Statusserie starten"
+    automatic_start = next_action_index(actions, cleanup_start, lambda identifier, parameters: identifier == "is.workflow.actions.choosefrommenu" and parameters.get("WFMenuItemTitle") == "Automatisch aufräumen")
+    manual_start = next_action_index(actions, cleanup_start, lambda identifier, parameters: identifier == "is.workflow.actions.choosefrommenu" and parameters.get("WFMenuItemTitle") == "Manuell aufräumen")
+    automatic_actions = actions[automatic_start:manual_start]
+    assert any(identifier == "is.workflow.actions.downloadurl" for identifier, _ in automatic_actions), "Automatisches Aufräumen muss Statusprüfungen starten"
+    assert any(identifier == "is.workflow.actions.repeat.each" and "Sichtbare Vorgang Auswahltexte" in action_text(parameters) for identifier, parameters in automatic_actions), "Automatisches Aufräumen muss alle sichtbaren Vorgänge prüfen"
+    assert any(identifier == "is.workflow.actions.repeat.each" and "Schüler Antwort" in action_text(parameters) for identifier, parameters in automatic_actions), "Automatisches Aufräumen muss die eingeschriebenen Schüler prüfen"
+    assert any(identifier == "is.workflow.actions.conditional" and "Automatisch Statusfehler Anzahl" in action_text(parameters) for identifier, parameters in automatic_actions), "Statusfehler müssen den Ausblendpfad sperren"
+    assert any(identifier == "is.workflow.actions.conditional" and "Automatisch offene Schüler Anzahl" in action_text(parameters) for identifier, parameters in automatic_actions), "Offene Schüler müssen den Ausblendpfad sperren"
+    assert any(identifier == "is.workflow.actions.appendvariable" and parameters.get("WFVariableName") == "Automatisch übersprungene Vorgänge" for identifier, parameters in automatic_actions), "Fehlerhafte Vorgänge müssen übersprungen werden"
+    assert any(identifier == "is.workflow.actions.appendvariable" and parameters.get("WFVariableName") == "Automatisch neu ausgeblendete Vorgänge" for identifier, parameters in automatic_actions), "Nur vollständig erledigte Vorgänge dürfen automatisch ausgeblendet werden"
+    assert any(identifier == "is.workflow.actions.choosefromlist" and parameters.get("WFInput", {}).get("Value", {}).get("VariableName") == "Automatisch neu ausgeblendete Vorgänge" for identifier, parameters in automatic_actions), "Die automatische Kontrolle darf nur neue Ausblendungen zeigen"
+    assert not any(identifier == "is.workflow.actions.downloadurl" for identifier, _ in actions[manual_start:cleanup_end]), "Manuelles Aufräumen darf keine Moodle-Statusserie starten"
     assert "Zusammenfassung" in visible_strings, "Abschlussmeldung muss Zusammenfassung heißen"
     assert "Mit OK bestätigen." in visible_strings, "Zusammenfassung muss bewusst bestätigt werden"
     assert "Abgehakt:" in visible_strings, "Zusammenfassung muss abgehakte Einträge klar benennen"
