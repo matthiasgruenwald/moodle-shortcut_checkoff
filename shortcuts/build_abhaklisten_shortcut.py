@@ -166,6 +166,10 @@ def if_count_positive(count_uid, body):
 def if_count_positive_else(count_uid, true_body, false_body):
     note("- Bedingung prüft, ob die gezählte Liste Einträge enthält.\n- Danach wird zwischen erledigt und offen verzweigt.")
     g=u(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":0,"WFCondition":2,"WFNumberValue":"0","WFInput":if_input(count_uid)}); true_body(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":1}); false_body(); add("conditional", {"GroupingIdentifier":g,"WFControlFlowMode":2})
+def stop_if_no_visible_activities(source, label):
+    item_count = count(source, f"{label} Anzahl")
+    note("- Die Vorgangsliste wird vor der Auswahl auf sichtbare Einträge geprüft.\n- Ohne Eintrag erscheint nur ein Hinweis und der Kurzbefehl endet.")
+    if_count_positive_else(out(item_count, f"{label} Anzahl"), lambda: None, lambda: stop_with_alert("Keine sichtbaren Vorgänge", "Es sind keine sichtbaren Vorgänge vorhanden.\n\nDer Kurzbefehl wird beendet."))
 def completion(user_ref, cmid_ref, state, label):
     status = _url("core_completion_get_activities_completion_status", "", f"{label} Status URL")
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_completion_get_activities_completion_status&moodlewsrestformat=json&courseid=",var("Kurs-ID"),"&userid=",user_ref)
@@ -430,6 +434,7 @@ def main():
     note("- Das Startmenü führt direkt zu Vorgängen, Schülern, neuen Vorgängen oder dem lokalen Aufräumen.")
     menu=u(); add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":0,"WFMenuItems":["Vorgänge","Schüler","Neuer Vorgang","Vorgänge aufräumen"],"WFMenuPrompt":"MoKA"})
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Vorgänge"})
+    stop_if_no_visible_activities(var("Vorgang Auswahltexte"), "Vorgang Auswahltexte")
     activity_choice=choose("Vorgang auswählen",var("Vorgang Auswahltexte"),False,"Vorgang Auswahl")
     activity_id=out(match_id(out(activity_choice,"Vorgang Auswahl"),"Vorgang-ID Treffer","Vorgang CMID Auswahl"),"Vorgang CMID Auswahl")
     activity_summary_name = out(summary_name(out(activity_choice,"Vorgang Auswahl"), "Vorgang Zusammenfassung Name"), "Vorgang Zusammenfassung Name")
@@ -528,16 +533,26 @@ def main():
     note("- Dieser Bereich ändert nur den lokalen Ausblendfilter.\n- Moodle und die Schüleransicht werden nicht verändert.")
     cleanup_menu=u(); add("choosefrommenu", {"GroupingIdentifier":cleanup_menu,"WFControlFlowMode":0,"WFMenuItems":["Manuell aufräumen"],"WFMenuPrompt":"Vorgänge aufräumen"})
     add("choosefrommenu", {"GroupingIdentifier":cleanup_menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Manuell aufräumen"})
-    hide_choices=choose("👁 Sichtbare Vorgänge",var("Sichtbare Vorgang Auswahltexte"),True,"Lokal auszublendende Vorgänge")
     def hide_selected_activity():
         cmid=out(match_id(var("Repeat Item"),"Auszublendende Vorgang-ID Treffer","Auszublendende Vorgang-ID"),"Auszublendende Vorgang-ID")
         hidden_id=text("["+FFFC+"]","Auszublendende Vorgang-ID Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token("[",cmid,"]")
         add("appendvariable", {"WFVariableName":"Lokaler Ausblendfilter","WFInput":attachment(out(hidden_id,"Auszublendende Vorgang-ID Text"))})
         hidden_label=replace_marker(var("Repeat Item"),"👁","🚫","Neu ausgeblendeter Vorgang Text")
         add("appendvariable", {"WFVariableName":"Ausgeblendete Vorgang Auswahltexte","WFInput":attachment(out(hidden_label,"Neu ausgeblendeter Vorgang Text"))})
-    note("- Jede Auswahl wird sofort in den lokalen Ausblendfilter übernommen.\n- Danach erscheinen die neuen Einträge mit 🚫 zur Kontrolle.")
-    loop(out(hide_choices,"Lokal auszublendende Vorgänge"),hide_selected_activity)
-    save_local_filter(var("Lokaler Ausblendfilter"), var("Ausblendfilter-Dateiname"))
+        add("appendvariable", {"WFVariableName":"Lokal ausgeblendete Vorgänge","WFInput":attachment(out(hidden_label,"Neu ausgeblendeter Vorgang Text"))})
+    empty_hidden_activities=u(); add("list", {"WFItems": []}, empty_hidden_activities, "Lokal ausgeblendete Vorgänge leer")
+    setvar(out(empty_hidden_activities,"Lokal ausgeblendete Vorgänge leer"),"Lokal ausgeblendete Vorgänge")
+    visible_cleanup_count=count(var("Sichtbare Vorgang Auswahltexte"),"Sichtbare Vorgang Auswahltexte Anzahl")
+    def hide_visible_activities():
+        hide_choices=choose("👁 Sichtbare Vorgänge",var("Sichtbare Vorgang Auswahltexte"),True,"Lokal auszublendende Vorgänge")
+        note("- Jede Auswahl wird sofort in den lokalen Ausblendfilter übernommen.\n- Danach erscheinen die neuen Einträge mit 🚫 zur Kontrolle.")
+        loop(out(hide_choices,"Lokal auszublendende Vorgänge"),hide_selected_activity)
+        save_local_filter(var("Lokaler Ausblendfilter"), var("Ausblendfilter-Dateiname"))
+    def stop_if_no_hidden_activities():
+        hidden_cleanup_count=count(var("Ausgeblendete Vorgang Auswahltexte"),"Ausgeblendete Vorgang Auswahltexte Anzahl")
+        note("- Ohne sichtbare Vorgänge bleibt die 🚫-Kontrolle verfügbar.\n- Nur ohne sichtbare und ausgeblendete Vorgänge endet der Kurzbefehl mit einem Hinweis.")
+        if_count_positive_else(out(hidden_cleanup_count,"Ausgeblendete Vorgang Auswahltexte Anzahl"),lambda: None,lambda: stop_with_alert("Keine sichtbaren Vorgänge","Es sind keine sichtbaren oder ausgeblendeten Vorgänge vorhanden.\n\nDer Kurzbefehl wird beendet."))
+    if_count_positive_else(out(visible_cleanup_count,"Sichtbare Vorgang Auswahltexte Anzahl"),hide_visible_activities,stop_if_no_hidden_activities)
     restore_choices=choose("🚫 Ausgeblendete Vorgänge",var("Ausgeblendete Vorgang Auswahltexte"),True,"Lokal wieder einzublendende Vorgänge")
     def restore_selected_activity():
         cmid=out(match_id(var("Repeat Item"),"Wieder einzublendende Vorgang-ID Treffer","Wieder einzublendende Vorgang-ID"),"Wieder einzublendende Vorgang-ID")
@@ -546,7 +561,7 @@ def main():
     note("- Ausgewählte 🚫 Einträge werden ohne weitere Rückfrage lokal wieder eingeblendet.\n- Moodle bleibt dabei unverändert.")
     loop(out(restore_choices,"Lokal wieder einzublendende Vorgänge"),restore_selected_activity)
     save_local_filter(var("Lokaler Ausblendfilter"), var("Ausblendfilter-Dateiname"))
-    hidden_count=count(out(hide_choices,"Lokal auszublendende Vorgänge"),"Lokal ausgeblendete Vorgänge Anzahl")
+    hidden_count=count(var("Lokal ausgeblendete Vorgänge"),"Lokal ausgeblendete Vorgänge Anzahl")
     restored_count=count(out(restore_choices,"Lokal wieder einzublendende Vorgänge"),"Lokal wieder eingeblendete Vorgänge Anzahl")
     add("alert", {"WFAlertActionTitle":token("Vorgangsliste aufgeräumt"),"WFAlertActionMessage":token("Lokal ausgeblendet: ",out(hidden_count,"Lokal ausgeblendete Vorgänge Anzahl"),"\nLokal wieder eingeblendet: ",out(restored_count,"Lokal wieder eingeblendete Vorgänge Anzahl"),"\n\nMoodle und die Schüleransicht bleiben unverändert.")})
     add("choosefrommenu", {"GroupingIdentifier":cleanup_menu,"WFControlFlowMode":2})
