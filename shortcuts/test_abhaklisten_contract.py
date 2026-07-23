@@ -209,12 +209,16 @@ def main() -> int:
     assert "Neuer Vorgang" in visible_strings, "Startmenü ist unvollständig"
     assert "Vorgänge aufräumen" in visible_strings and "Manuell aufräumen" in visible_strings, "Manueller Aufräumweg fehlt"
     assert "lokal ausgeblendet" in visible_strings.lower() and "lokal wieder eingeblendet" in visible_strings.lower(), "Aufräumen braucht eine klare lokale Rückmeldung"
+    assert "Ausgeblendet:\n" in visible_strings and "Wieder eingeblendet:\n" in visible_strings, "Aufräumzusammenfassung muss konkrete Vorgänge nennen"
+    assert "Lokal ausgeblendete Vorgänge Anzeige" in visible_strings and "Lokal wieder eingeblendete Vorgänge Anzeige" in visible_strings, "Aufräumzusammenfassung muss Detailvariablen nutzen"
+    assert "24 Aufräumen gestartet" in visible_strings and "25 Ausblend-Auswahl" in visible_strings and "26 Wiederherstell-Auswahl" in visible_strings and "27 Aufräumen beendet" in visible_strings, "Debugmodus muss den Aufräumweg melden"
     assert "Ausblendfilter" in visible_strings, "Lokaler Speicherweg muss im Kurzbefehl erklärt sein"
     assert "Der lokale Ausblendfilter wird hier nicht angewendet" in visible_strings, "Schülerpfad muss lokal ausgeblendete Moodle-Vorgänge weiter zeigen"
     assert "Vorgangliste Schüler Vorgang Ausblendfilter" not in visible_strings, "Schülerpfad darf nicht durch den lokalen Ausblendfilter gefiltert werden"
     assert "Keine sichtbaren Vorgänge" in visible_strings, "Leere Vorgangslisten müssen klar erklärt werden"
     assert "Vorgang Auswahltexte Anzahl" in visible_strings and "Sichtbare Vorgang Auswahltexte Anzahl" in visible_strings and "Ausgeblendete Vorgang Auswahltexte Anzahl" in visible_strings, "Normale und manuelle Vorgangsauswahl müssen leere Listen vorab prüfen"
     assert any(identifier == "is.workflow.actions.list" and parameters.get("CustomOutputName") == "Lokal ausgeblendete Vorgänge leer" and parameters.get("WFItems") == [] for identifier, parameters in actions), "Die Aufräumzusammenfassung muss ohne Auswahl bei null beginnen"
+    assert any(identifier == "is.workflow.actions.list" and parameters.get("CustomOutputName") == "Lokal wieder eingeblendete Vorgänge leer" and parameters.get("WFItems") == [] for identifier, parameters in actions), "Die Wiederherstellungszusammenfassung muss ohne Auswahl bei null beginnen"
     cleanup_start = next_action_index(actions, 0, lambda identifier, parameters: identifier == "is.workflow.actions.choosefrommenu" and parameters.get("WFMenuItemTitle") == "Vorgänge aufräumen")
     main_menu_group = actions[cleanup_start][1].get("GroupingIdentifier")
     cleanup_end = next_action_index(actions, cleanup_start + 1, lambda identifier, parameters: identifier == "is.workflow.actions.choosefrommenu" and parameters.get("GroupingIdentifier") == main_menu_group and parameters.get("WFControlFlowMode") == 2)
