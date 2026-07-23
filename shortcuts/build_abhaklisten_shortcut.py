@@ -195,7 +195,7 @@ def rename_activity(cmid_ref, title_ref, label):
     url = _url("core_update_inplace_editable", "", f"{label} URL")
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_update_inplace_editable&moodlewsrestformat=json&component=core_course&itemtype=activityname&itemid=",cmid_ref,"&value=",title_ref)
     return download(url, f"{label} Antwort")
-def completion_status_done(user_ref, cmid_ref, label, include_error_count=False):
+def completion_status_done(user_ref, cmid_ref, label, include_error_count=False, status_repeat_item="Repeat Item 2"):
     debug_notify("07 Statusabruf gestartet", "course=", var("Kurs-ID"), " userid=", user_ref, " cmid=", cmid_ref)
     empty = text("keine", f"{label} Statuszeilen leer")
     setvar(out(empty, f"{label} Statuszeilen leer"), f"{label} Statuszeilen")
@@ -213,8 +213,8 @@ def completion_status_done(user_ref, cmid_ref, label, include_error_count=False)
     status_count = count(out(statuses, f"{label} Statusliste"), f"{label} Statusanzahl")
     debug_notify("09 Statusliste gelesen", "userid=", user_ref, " einträge=", out(status_count, f"{label} Statusanzahl"))
     def append_status_line():
-        item_cmid=get(var("Repeat Item 2"),"cmid",f"{label} Eintrag CMID")
-        item_state=get(var("Repeat Item 2"),"state",f"{label} Eintrag Status")
+        item_cmid=get(var(status_repeat_item),"cmid",f"{label} Eintrag CMID")
+        item_state=get(var(status_repeat_item),"state",f"{label} Eintrag Status")
         line=text(FFFC+":"+FFFC, f"{label} Statuszeile"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(item_cmid, f"{label} Eintrag CMID"), ":", out(item_state, f"{label} Eintrag Status"))
         debug_notify("10 Statuszeile gebaut", out(line, f"{label} Statuszeile"))
         add("appendvariable", {"WFVariableName":f"{label} Statuszeilen","WFInput":attachment(out(line, f"{label} Statuszeile"))})
@@ -440,8 +440,12 @@ def main():
         summary_value(out(activated_students_count,"Aktivierte Schüler Anzahl Zusammenfassung"), "Aktivierte Schüler Zusammenfassung", "Aktivierte Schüler Anzeige")
         summary_value(out(deactivated_students_count,"Deaktivierte Schüler Anzahl Zusammenfassung"), "Deaktivierte Schüler Zusammenfassung", "Deaktivierte Schüler Anzeige")
         changes_count=count(var("Änderungen Zusammenfassung"),"Änderungen Anzahl Zusammenfassung")
-        note("- Die Zusammenfassung erscheint nur nach tatsächlich geschriebenen Änderungen.\n- Ohne Auswahl wird der Ablauf nicht durch eine leere Zusammenfassung blockiert.")
-        if_count_positive(out(changes_count,"Änderungen Anzahl Zusammenfassung"), lambda: summary_alert("Zusammenfassung", "Vorgang: ", activity_summary_name, "\n\nAbgehakt:\n", var("Aktivierte Schüler Anzeige"), "\n\nEntfernt:\n", var("Deaktivierte Schüler Anzeige")))
+        note("- Die Zusammenfassung erscheint auch ohne geschriebene Änderungen.\n- Dadurch ist klar, dass der Prüflauf bewusst beendet wurde.")
+        if_count_positive_else(
+            out(changes_count,"Änderungen Anzahl Zusammenfassung"),
+            lambda: summary_alert("Zusammenfassung", "Vorgang: ", activity_summary_name, "\n\nAbgehakt:\n", var("Aktivierte Schüler Anzeige"), "\n\nEntfernt:\n", var("Deaktivierte Schüler Anzeige")),
+            lambda: summary_alert("Zusammenfassung", "Vorgang: ", activity_summary_name, "\n\nAbgehakt:\n", var("Aktivierte Schüler Anzeige"), "\n\nEntfernt:\n", var("Deaktivierte Schüler Anzeige"), "\n\nKeine Änderung vorgenommen."),
+        )
 
     note("- Das Startmenü führt direkt zu Vorgängen, Schülern, neuen Vorgängen oder dem lokalen Aufräumen.")
     menu=u(); add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":0,"WFMenuItems":["Vorgänge","Schüler","Neuer Vorgang","Vorgänge aufräumen"],"WFMenuPrompt":"MoKA"})
@@ -491,8 +495,12 @@ def main():
     summary_value(out(activated_activities_count,"Aktivierte Vorgänge Anzahl Zusammenfassung"), "Aktivierte Vorgänge Zusammenfassung", "Aktivierte Vorgänge Anzeige")
     summary_value(out(deactivated_activities_count,"Deaktivierte Vorgänge Anzahl Zusammenfassung"), "Deaktivierte Vorgänge Zusammenfassung", "Deaktivierte Vorgänge Anzeige")
     changes_count=count(var("Änderungen Zusammenfassung"),"Änderungen Anzahl Zusammenfassung")
-    note("- Die Zusammenfassung erscheint nur nach tatsächlich geschriebenen Änderungen.\n- Ohne Auswahl wird der Ablauf nicht durch eine leere Zusammenfassung blockiert.")
-    if_count_positive(out(changes_count,"Änderungen Anzahl Zusammenfassung"), lambda: summary_alert("Zusammenfassung", "Schüler: ", student_summary_name, "\n\nAbgehakt:\n", var("Aktivierte Vorgänge Anzeige"), "\n\nEntfernt:\n", var("Deaktivierte Vorgänge Anzeige")))
+    note("- Die Zusammenfassung erscheint auch ohne geschriebene Änderungen.\n- Dadurch ist klar, dass der Prüflauf bewusst beendet wurde.")
+    if_count_positive_else(
+        out(changes_count,"Änderungen Anzahl Zusammenfassung"),
+        lambda: summary_alert("Zusammenfassung", "Schüler: ", student_summary_name, "\n\nAbgehakt:\n", var("Aktivierte Vorgänge Anzeige"), "\n\nEntfernt:\n", var("Deaktivierte Vorgänge Anzeige")),
+        lambda: summary_alert("Zusammenfassung", "Schüler: ", student_summary_name, "\n\nAbgehakt:\n", var("Aktivierte Vorgänge Anzeige"), "\n\nEntfernt:\n", var("Deaktivierte Vorgänge Anzeige"), "\n\nKeine Änderung vorgenommen."),
+    )
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Neuer Vorgang"})
     new_title=ask("Titel für neuen Vorgang", "Neuer Vorgang Titel")
     moodle_title=replace_text(out(new_title, "Neuer Vorgang Titel"), r"[\r\n]+", " ", "Neuer Vorgang Titel für Moodle", regex=True)
@@ -543,13 +551,14 @@ def main():
     run_student_check_for_activity(var("Neuer Vorgang CMID"), out(new_title, "Neuer Vorgang Titel"))
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Vorgänge aufräumen"})
     note("- Dieser Bereich ändert nur den lokalen Ausblendfilter.\n- Die Anzeige in Moodle bleibt für Schüler und Lehrkräfte unverändert.")
-    def hide_selected_activity(newly_hidden_name=None):
-        cmid=out(match_id(var("Repeat Item"),"Auszublendende Vorgang-ID Treffer","Auszublendende Vorgang-ID"),"Auszublendende Vorgang-ID")
+    def hide_selected_activity(newly_hidden_name=None, item_ref=None):
+        activity_ref = item_ref or var("Repeat Item")
+        cmid=out(match_id(activity_ref,"Auszublendende Vorgang-ID Treffer","Auszublendende Vorgang-ID"),"Auszublendende Vorgang-ID")
         hidden_id=text("["+FFFC+"]","Auszublendende Vorgang-ID Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token("[",cmid,"]")
         add("appendvariable", {"WFVariableName":"Lokaler Ausblendfilter","WFInput":attachment(out(hidden_id,"Auszublendende Vorgang-ID Text"))})
-        hidden_label=replace_marker(var("Repeat Item"),"👁","🚫","Neu ausgeblendeter Vorgang Text")
+        hidden_label=replace_marker(activity_ref,"👁","🚫","Neu ausgeblendeter Vorgang Text")
         add("appendvariable", {"WFVariableName":"Ausgeblendete Vorgang Auswahltexte","WFInput":attachment(out(hidden_label,"Neu ausgeblendeter Vorgang Text"))})
-        hidden_summary=cleanup_summary_name(var("Repeat Item"),"Lokal ausgeblendeter Vorgang Zusammenfassung")
+        hidden_summary=cleanup_summary_name(activity_ref,"Lokal ausgeblendeter Vorgang Zusammenfassung")
         add("appendvariable", {"WFVariableName":"Lokal ausgeblendete Vorgänge","WFInput":attachment(out(hidden_summary,"Lokal ausgeblendeter Vorgang Zusammenfassung"))})
         if newly_hidden_name:
             add("appendvariable", {"WFVariableName":newly_hidden_name,"WFInput":attachment(out(hidden_label,"Neu ausgeblendeter Vorgang Text"))})
@@ -566,30 +575,35 @@ def main():
     note("- Nur die aktuell sichtbaren Vorgänge werden geprüft.\n- Jeder berücksichtigte Schüler muss den Vorgang erledigt haben.")
     empty_automatically_hidden=u(); add("list", {"WFItems": []}, empty_automatically_hidden, "Automatisch neu ausgeblendete Vorgänge leer")
     setvar(out(empty_automatically_hidden,"Automatisch neu ausgeblendete Vorgänge leer"),"Automatisch neu ausgeblendete Vorgänge")
-    empty_automatically_skipped=u(); add("list", {"WFItems": []}, empty_automatically_skipped, "Automatisch übersprungene Vorgänge leer")
-    setvar(out(empty_automatically_skipped,"Automatisch übersprungene Vorgänge leer"),"Automatisch übersprungene Vorgänge")
+    empty_automatically_skipped=u(); add("list", {"WFItems": []}, empty_automatically_skipped, "Automatisch wegen Statusfehler übersprungene Vorgänge leer")
+    setvar(out(empty_automatically_skipped,"Automatisch wegen Statusfehler übersprungene Vorgänge leer"),"Automatisch wegen Statusfehler übersprungene Vorgänge")
     empty_automatically_restored=u(); add("list", {"WFItems": []}, empty_automatically_restored, "Automatisch wieder eingeblendete Vorgänge leer")
     setvar(out(empty_automatically_restored,"Automatisch wieder eingeblendete Vorgänge leer"),"Automatisch wieder eingeblendete Vorgänge")
     automatic_visible_count=count(var("Sichtbare Vorgang Auswahltexte"),"Automatisch sichtbare Vorgänge Anzahl")
     automatic_student_count=count(var("Schüler Auswahltexte"),"Automatisch Schüler Anzahl")
     def check_visible_activities_automatically():
         def check_visible_activity():
-            activity_summary=cleanup_summary_name(var("Repeat Item"),"Automatisch geprüfter Vorgang")
-            cmid=out(match_id(var("Repeat Item"),"Automatisch Vorgang-ID Treffer","Automatisch Vorgang-ID"),"Automatisch Vorgang-ID")
+            setvar(var("Repeat Item"), "Automatisch sichtbarer Vorgang")
+            activity_summary=cleanup_summary_name(var("Automatisch sichtbarer Vorgang"),"Automatisch geprüfter Vorgang")
+            cmid=out(match_id(var("Automatisch sichtbarer Vorgang"),"Automatisch Vorgang-ID Treffer","Automatisch Vorgang-ID"),"Automatisch Vorgang-ID")
             empty_open=u(); add("list", {"WFItems": []}, empty_open, "Automatisch offene Schüler leer")
             setvar(out(empty_open,"Automatisch offene Schüler leer"),"Automatisch offene Schüler")
             empty_errors=u(); add("list", {"WFItems": []}, empty_errors, "Automatisch Statusfehler leer")
             setvar(out(empty_errors,"Automatisch Statusfehler leer"),"Automatisch Statusfehler")
+            empty_done=u(); add("list", {"WFItems": []}, empty_done, "Automatisch erledigte Schüler leer")
+            setvar(out(empty_done,"Automatisch erledigte Schüler leer"),"Automatisch erledigte Schüler")
             def check_student():
                 role_count=student_role_count(var("Repeat Item 2"), "Automatisch Teilnehmer")
                 def check_student_status():
                     user=get(var("Repeat Item 2"),"id","Automatisch Schüler ID")
-                    done_count, error_count=completion_status_done(out(user,"Automatisch Schüler ID"), cmid, "Automatisch Status", include_error_count=True)
+                    done_count, error_count=completion_status_done(out(user,"Automatisch Schüler ID"), cmid, "Automatisch Status", include_error_count=True, status_repeat_item="Repeat Item 3")
                     def add_status_error():
                         error=text("Fehler","Automatisch Statusfehler Eintrag")
                         add("appendvariable", {"WFVariableName":"Automatisch Statusfehler","WFInput":attachment(out(error,"Automatisch Statusfehler Eintrag"))})
+                    def add_done_student():
+                        add("appendvariable", {"WFVariableName":"Automatisch erledigte Schüler","WFInput":attachment(out(user,"Automatisch Schüler ID"))})
                     def sort_done_status():
-                        if_count_positive_else(out(done_count,"Automatisch Status Erledigt Anzahl"), lambda: None, lambda: add("appendvariable", {"WFVariableName":"Automatisch offene Schüler","WFInput":attachment(out(user,"Automatisch Schüler ID"))}))
+                        if_count_positive_else(out(done_count,"Automatisch Status Erledigt Anzahl"), add_done_student, lambda: add("appendvariable", {"WFVariableName":"Automatisch offene Schüler","WFInput":attachment(out(user,"Automatisch Schüler ID"))}))
                     if_count_positive_else(out(error_count,"Automatisch Status Statusfehler Anzahl"), add_status_error, sort_done_status)
                 note("- Nur eingeschriebene Schüler werden geprüft.\n- Fehlerhafte Statusantworten markieren den Vorgang als übersprungen.")
                 if_count_positive(out(role_count,"Automatisch Teilnehmer Rollen Anzahl"), check_student_status)
@@ -597,10 +611,12 @@ def main():
             loop(students_ref, check_student)
             error_count=count(var("Automatisch Statusfehler"),"Automatisch Statusfehler Anzahl")
             open_count=count(var("Automatisch offene Schüler"),"Automatisch offene Schüler Anzahl")
+            done_count=count(var("Automatisch erledigte Schüler"),"Automatisch erledigte Schüler Anzahl")
+            debug_notify("28 Automatik Vorgang geprüft", out(activity_summary,"Automatisch geprüfter Vorgang"), " cmid=", cmid, " erledigt=", out(done_count,"Automatisch erledigte Schüler Anzahl"), "/", out(automatic_student_count,"Automatisch Schüler Anzahl"), " offen=", out(open_count,"Automatisch offene Schüler Anzahl"), " fehler=", out(error_count,"Automatisch Statusfehler Anzahl"))
             def skip_activity():
-                add("appendvariable", {"WFVariableName":"Automatisch übersprungene Vorgänge","WFInput":attachment(out(activity_summary,"Automatisch geprüfter Vorgang"))})
+                add("appendvariable", {"WFVariableName":"Automatisch wegen Statusfehler übersprungene Vorgänge","WFInput":attachment(out(activity_summary,"Automatisch geprüfter Vorgang"))})
             def hide_if_complete():
-                if_count_positive_else(out(open_count,"Automatisch offene Schüler Anzahl"), lambda: None, lambda: hide_selected_activity("Automatisch neu ausgeblendete Vorgänge"))
+                if_count_positive_else(out(open_count,"Automatisch offene Schüler Anzahl"), lambda: None, lambda: hide_selected_activity("Automatisch neu ausgeblendete Vorgänge", var("Automatisch sichtbarer Vorgang")))
             note("- Nur ohne offene Schüler und ohne Fehler wird lokal ausgeblendet.\n- Fehlerhafte Vorgänge bleiben sichtbar und werden in der Rückmeldung genannt.")
             if_count_positive_else(out(error_count,"Automatisch Statusfehler Anzahl"), skip_activity, hide_if_complete)
         loop(var("Sichtbare Vorgang Auswahltexte"), check_visible_activity)
@@ -610,9 +626,11 @@ def main():
         if_count_positive_else(out(automatic_student_count,"Automatisch Schüler Anzahl"), check_visible_activities_automatically, no_automatic_students)
     if_count_positive_else(out(automatic_visible_count,"Automatisch sichtbare Vorgänge Anzahl"), run_automatic_cleanup, lambda: stop_with_alert("Keine sichtbaren Vorgänge","Es sind keine sichtbaren Vorgänge zum automatischen Aufräumen vorhanden."))
     automatically_hidden_count=count(var("Automatisch neu ausgeblendete Vorgänge"),"Automatisch neu ausgeblendete Vorgänge Anzahl")
-    automatically_skipped_count=count(var("Automatisch übersprungene Vorgänge"),"Automatisch übersprungene Vorgänge Anzahl")
+    automatically_skipped_count=count(var("Automatisch wegen Statusfehler übersprungene Vorgänge"),"Automatisch wegen Statusfehler übersprungene Vorgänge Anzahl")
+    already_hidden_count=count(var("Ausgeblendete Vorgang Auswahltexte"),"Bereits lokal ausgeblendete Vorgänge Anzahl")
     summary_value(out(automatically_hidden_count,"Automatisch neu ausgeblendete Vorgänge Anzahl"), "Automatisch neu ausgeblendete Vorgänge", "Automatisch neu ausgeblendete Vorgänge Anzeige")
-    summary_value(out(automatically_skipped_count,"Automatisch übersprungene Vorgänge Anzahl"), "Automatisch übersprungene Vorgänge", "Automatisch übersprungene Vorgänge Anzeige")
+    summary_value(out(automatically_skipped_count,"Automatisch wegen Statusfehler übersprungene Vorgänge Anzahl"), "Automatisch wegen Statusfehler übersprungene Vorgänge", "Automatisch wegen Statusfehler übersprungene Vorgänge Anzeige")
+    summary_value(out(already_hidden_count,"Bereits lokal ausgeblendete Vorgänge Anzahl"), "Ausgeblendete Vorgang Auswahltexte", "Bereits lokal ausgeblendete Vorgänge Anzeige")
     def restore_automatically_hidden():
         restore_choices=choose("Automatisch neu ausgeblendete Vorgänge",var("Automatisch neu ausgeblendete Vorgänge"),True,"Automatisch wieder einzublendende Vorgänge")
         note("- Diese Kontrolle zeigt ausschließlich die in diesem Lauf neu ausgeblendeten Vorgänge.\n- Ausgewählte Einträge werden wieder lokal eingeblendet.")
@@ -623,9 +641,9 @@ def main():
     automatically_restored_count=count(var("Automatisch wieder eingeblendete Vorgänge"),"Automatisch wieder eingeblendete Vorgänge Anzahl")
     summary_value(out(automatically_restored_count,"Automatisch wieder eingeblendete Vorgänge Anzahl"), "Automatisch wieder eingeblendete Vorgänge", "Automatisch wieder eingeblendete Vorgänge Anzeige")
     def show_automatic_result():
-        add("alert", {"WFAlertActionTitle":token("Automatisch aufgeräumt"),"WFAlertActionMessage":token("Neu lokal ausgeblendet im Lauf: ",out(automatically_hidden_count,"Automatisch neu ausgeblendete Vorgänge Anzahl"),"\n",var("Automatisch neu ausgeblendete Vorgänge Anzeige"),"\n\nDirekt wieder eingeblendet: ",out(automatically_restored_count,"Automatisch wieder eingeblendete Vorgänge Anzahl"),"\n",var("Automatisch wieder eingeblendete Vorgänge Anzeige"),"\n\nAutomatisch übersprungene Vorgänge: ",out(automatically_skipped_count,"Automatisch übersprungene Vorgänge Anzahl"),"\n",var("Automatisch übersprungene Vorgänge Anzeige"))})
+        add("alert", {"WFAlertActionTitle":token("Automatisch aufgeräumt"),"WFAlertActionMessage":token("Neu lokal ausgeblendet im Lauf: ",out(automatically_hidden_count,"Automatisch neu ausgeblendete Vorgänge Anzahl"),"\n",var("Automatisch neu ausgeblendete Vorgänge Anzeige"),"\n\nDirekt wieder eingeblendet: ",out(automatically_restored_count,"Automatisch wieder eingeblendete Vorgänge Anzahl"),"\n",var("Automatisch wieder eingeblendete Vorgänge Anzeige"),"\n\nBereits lokal ausgeblendet: ",out(already_hidden_count,"Bereits lokal ausgeblendete Vorgänge Anzahl"),"\n",var("Bereits lokal ausgeblendete Vorgänge Anzeige"),"\n\nWegen Statusfehler übersprungen: ",out(automatically_skipped_count,"Automatisch wegen Statusfehler übersprungene Vorgänge Anzahl"),"\n",var("Automatisch wegen Statusfehler übersprungene Vorgänge Anzeige"))})
     def show_automatic_idle():
-        add("alert", {"WFAlertActionTitle":token("Keine neuen vollständig erledigten Vorgänge"),"WFAlertActionMessage":token("Es wurde nichts zusätzlich ausgeblendet.\n\nAutomatisch übersprungene Vorgänge: ",out(automatically_skipped_count,"Automatisch übersprungene Vorgänge Anzahl"),"\n",var("Automatisch übersprungene Vorgänge Anzeige"))})
+        add("alert", {"WFAlertActionTitle":token("Keine neuen vollständig erledigten Vorgänge"),"WFAlertActionMessage":token("Es wurde nichts zusätzlich ausgeblendet.\n\nBereits lokal ausgeblendet: ",out(already_hidden_count,"Bereits lokal ausgeblendete Vorgänge Anzahl"),"\n",var("Bereits lokal ausgeblendete Vorgänge Anzeige"),"\n\nWegen Statusfehler übersprungen: ",out(automatically_skipped_count,"Automatisch wegen Statusfehler übersprungene Vorgänge Anzahl"),"\n",var("Automatisch wegen Statusfehler übersprungene Vorgänge Anzeige"))})
     if_count_positive_else(out(automatically_hidden_count,"Automatisch neu ausgeblendete Vorgänge Anzahl"), show_automatic_result, show_automatic_idle)
     add("choosefrommenu", {"GroupingIdentifier":cleanup_menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Manuell aufräumen"})
     debug_notify("24 Aufräumen gestartet", "sichtbar=", var("Sichtbare Vorgang Auswahltexte"), " ausgeblendet=", var("Ausgeblendete Vorgang Auswahltexte"))
