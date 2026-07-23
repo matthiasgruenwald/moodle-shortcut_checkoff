@@ -209,7 +209,7 @@ def main() -> int:
     assert "Neuer Vorgang" in visible_strings, "Startmenü ist unvollständig"
     assert "Vorgänge aufräumen" in visible_strings and "Manuell aufräumen" in visible_strings, "Manueller Aufräumweg fehlt"
     assert "lokal ausgeblendet" in visible_strings.lower() and "lokal wieder eingeblendet" in visible_strings.lower(), "Aufräumen braucht eine klare lokale Rückmeldung"
-    assert "Ausgeblendet:\n" in visible_strings and "Wieder eingeblendet:\n" in visible_strings, "Aufräumzusammenfassung muss konkrete Vorgänge nennen"
+    assert "Ausgeblendet:\n" not in visible_strings and "Wieder eingeblendet:\n" not in visible_strings, "Aufräumzusammenfassung darf die Zählerzeilen nicht wiederholen"
     assert "Lokal ausgeblendete Vorgänge Anzeige" in visible_strings and "Lokal wieder eingeblendete Vorgänge Anzeige" in visible_strings, "Aufräumzusammenfassung muss Detailvariablen nutzen"
     assert "24 Aufräumen gestartet" in visible_strings and "25 Ausblend-Auswahl" in visible_strings and "26 Wiederherstell-Auswahl" in visible_strings and "27 Aufräumen beendet" in visible_strings, "Debugmodus muss den Aufräumweg melden"
     assert "Ausblendfilter" in visible_strings, "Lokaler Speicherweg muss im Kurzbefehl erklärt sein"
