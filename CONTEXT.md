@@ -15,7 +15,8 @@
 - **Teilmengenvorgang**: Ein Vorgang, der nur bestimmte Schüler eines Kurses betrifft. Er ist ausschließlich für diese Schüler sichtbar und wird bevorzugt über Moodle-Voraussetzungen, bei Bedarf über Gruppen, eingeschränkt.
 - **Kursgebundener Kurzbefehl**: Ein Apple-Kurzbefehl, der fest einem Moodle-Kurs zugeordnet ist. Er ist der zentrale praxistaugliche Bearbeitungsweg für Abhaklisten: Lehrkräfte bearbeiten damit mehrere Vorgänge oder Schüler ohne die für die Moodle-Oberfläche unpraktischen Einzelschritte. Für jeden weiteren Kurs wird ein eigener Kurzbefehl eingerichtet; die erste Version bietet kein kursübergreifendes Auswahlmenü.
 - **Praxistauglicher Bearbeitungsweg**: Ein Ablauf, mit dem Lehrkräfte Vorgänge im Unterricht zügig für mehrere Schüler bearbeiten können. Die Moodle-Oberfläche allein erfüllt diesen Anspruch für Abhaklisten nicht zuverlässig; sie bleibt jedoch Quelle für Status, Berechtigungen und Abhakprotokoll.
-- **Abgeschlossener Vorgang**: Ein Vorgang, der im Kurzbefehl für alle bei seiner Bearbeitung berücksichtigten Schüler als erledigt markiert wurde. Er bleibt dauerhaft aus der Sammelliste ausgeblendet; spätere Kurseinschreibungen oder Einzelkorrekturen ändern diese Ausblendung nicht.
+- **Lokaler Ausblendfilter**: Die gerätebezogene Liste der Vorgänge, die nur aus der Vorgangsliste dieses Kurzbefehls ausgeblendet werden. Er ändert weder Moodle noch die Schüleransicht oder die Arbeitsliste einer anderen Lehrkraft.
+- **Vorgangsliste aufräumen**: Der Menübereich zum Verwalten des lokalen Ausblendfilters. Er bietet eine automatische Vollständigkeitsprüfung der noch sichtbaren Vorgänge und ein manuelles Ausblenden ausgewählter Vorgänge.
 
 ## Umfang der ersten Version
 
