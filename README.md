@@ -68,7 +68,7 @@ Der **Debugmodus** ist optional: Im Alltag bleibt er auf `0`; mit `1` zeigt der 
 
 Der Kurzbefehl funktioniert auf iPhone, iPad und Mac. Alle Varianten arbeiten über Moodle mit demselben Kurs.
 
-Beim ersten Start fordert der Kurzbefehl den persönlichen Moodle-Token an und öffnet dafür die Schlüssel-Seite von Moodle. Er speichert den Token lokal in `.env.abhaklisten.txt`; die Vorlage selbst enthält keinen Token. Erkennt Moodle einen ungültigen gespeicherten Token, startet der Kurzbefehl die persönliche Einrichtung erneut.
+Beim ersten Start fordert der Kurzbefehl den persönlichen Moodle-Token an und öffnet dafür die Schlüssel-Seite von Moodle. Er speichert den Token lokal in `.env.moka.txt`; die Vorlage selbst enthält keinen Token. Erkennt Moodle einen ungültigen gespeicherten Token, startet der Kurzbefehl die persönliche Einrichtung erneut.
 
 Der persönliche Token ist für die freigegebenen Webservice-Funktionen so vertraulich wie Benutzername und Passwort. Wer ihn besitzt, kann diese Funktionen mit den Rechten der zugehörigen Lehrkraft ausführen. Den Token deshalb niemals weitergeben. Bei Verlust oder einem Verdacht auf Weitergabe in Moodle einen neuen persönlichen Schlüssel erzeugen; dadurch wird der bisherige Token ungültig.
 
@@ -82,7 +82,7 @@ Das Startmenü bietet vier Wege: **Vorgänge**, **Schüler**, **Neuer Vorgang** 
 
 Über **Neuer Vorgang** wird ein Titel eingegeben. Der Kurzbefehl kopiert die versteckte Vorlage in den hervorgehobenen Kursabschnitt, setzt den Titel, schaltet die neue Aufgabe sichtbar und öffnet anschließend direkt die Schülerauswahl zum Abhaken.
 
-Über **Vorgänge aufräumen** → **Manuell aufräumen** lassen sich mehrere aktuell sichtbare Vorgänge mit `👁` lokal ausblenden. Direkt danach zeigt die Kontrolle alle ausgeblendeten Vorgänge mit `🚫`; ausgewählte Einträge werden ohne weitere Rückfrage wieder eingeblendet. Der Filter speichert nur Vorgangs-IDs in einer nach Kurs-ID benannten lokalen Datei der jeweiligen Kurzbefehls-Kopie. Er verändert weder Moodle noch die Schüleransicht oder die Arbeitsliste anderer Lehrkräfte.
+Über **Vorgänge aufräumen** → **Manuell aufräumen** lassen sich mehrere aktuell sichtbare Vorgänge mit `👁` lokal ausblenden. Direkt danach zeigt die Kontrolle alle ausgeblendeten Vorgänge mit `🚫`; ausgewählte Einträge werden ohne weitere Rückfrage wieder eingeblendet. Der Filter speichert nur Vorgangs-IDs in einer nach Kurs-ID benannten lokalen Datei der jeweiligen Kurzbefehls-Kopie. Die Anzeige in Moodle bleibt für Schüler und Lehrkräfte unverändert; im Kurzbefehl bleiben lokal ausgeblendete Vorgänge über **Schüler** weiterhin für nachträgliche Korrekturen erreichbar.
 
 Offene Einträge sind mit `🟥`, erledigte Einträge mit `🟩` gekennzeichnet. Nach Änderungen zeigt eine Zusammenfassung, welche Abschlüsse gesetzt oder entfernt wurden.
 

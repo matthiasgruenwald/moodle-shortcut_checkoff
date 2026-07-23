@@ -105,8 +105,9 @@ def main() -> int:
     assert any(
         identifier == "is.workflow.actions.setitemname"
         and "Ausblendfilter-Dateiname" in action_text(parameters.get("WFName", {}))
+        and "Ausblendfilter Speichertext" in action_text(parameters.get("WFInput", {}))
         for identifier, parameters in actions
-    ), "Lokaler Ausblendfilter muss kursbezogen gespeichert werden"
+    ), "Lokaler Ausblendfilter muss vor dem kursbezogenen Speichern zu Text werden"
     assert any(
         identifier == "is.workflow.actions.documentpicker.save"
         and parameters.get("WFAskWhereToSave") is False
@@ -209,6 +210,8 @@ def main() -> int:
     assert "Vorgänge aufräumen" in visible_strings and "Manuell aufräumen" in visible_strings, "Manueller Aufräumweg fehlt"
     assert "lokal ausgeblendet" in visible_strings.lower() and "lokal wieder eingeblendet" in visible_strings.lower(), "Aufräumen braucht eine klare lokale Rückmeldung"
     assert "Ausblendfilter" in visible_strings, "Lokaler Speicherweg muss im Kurzbefehl erklärt sein"
+    assert "Der lokale Ausblendfilter wird hier nicht angewendet" in visible_strings, "Schülerpfad muss lokal ausgeblendete Moodle-Vorgänge weiter zeigen"
+    assert "Vorgangliste Schüler Vorgang Ausblendfilter" not in visible_strings, "Schülerpfad darf nicht durch den lokalen Ausblendfilter gefiltert werden"
     assert "Keine sichtbaren Vorgänge" in visible_strings, "Leere Vorgangslisten müssen klar erklärt werden"
     assert "Vorgang Auswahltexte Anzahl" in visible_strings and "Sichtbare Vorgang Auswahltexte Anzahl" in visible_strings and "Ausgeblendete Vorgang Auswahltexte Anzahl" in visible_strings, "Normale und manuelle Vorgangsauswahl müssen leere Listen vorab prüfen"
     assert any(identifier == "is.workflow.actions.list" and parameters.get("CustomOutputName") == "Lokal ausgeblendete Vorgänge leer" and parameters.get("WFItems") == [] for identifier, parameters in actions), "Die Aufräumzusammenfassung muss ohne Auswahl bei null beginnen"
@@ -234,7 +237,8 @@ def main() -> int:
     assert "Für den Unterricht auf 0 lassen" in visible_strings, "Debugmodus soll standardmäßig aus sein"
     assert "Konfiguration prüfen" in visible_strings, "Platzhalterwerte müssen früh gemeldet werden"
     assert "Moodle-Abruf prüfen" in visible_strings, "Moodle-Fehlerantworten müssen früh gemeldet werden"
-    assert "persönlichen Token in .env.abhaklisten.txt" in visible_strings, "Fehlerhinweis muss auf die Token-Datei zeigen"
+    assert "persönlichen Token in .env.moka.txt" in visible_strings, "Fehlerhinweis muss auf die Token-Datei zeigen"
+    assert ".env.abhaklisten.txt" not in visible_strings, "Alter Token-Dateiname darf nicht mehr im Kurzbefehl stehen"
     assert "Der gespeicherte persönliche Moodle-Token ist nicht mehr gültig" in visible_strings, "Ungültige gespeicherte Tokens müssen in die Erneuerung führen"
     assert "Der persönliche Moodle-Token ist weiterhin nicht gültig" in visible_strings, "Auch nach Erneuerung darf invalidtoken keine Rohantwort zeigen"
     assert "wird jetzt ersetzt" in visible_strings, "Token-Erneuerung muss vor der erneuten Einrichtung erklärt werden"
@@ -255,8 +259,8 @@ def main() -> int:
         assert initial_download < token_check < renew_alert < token_prompt < token_save < retry_download < safe_invalid_stop < general_error, f"{label}: Token-Erneuerung muss vor allgemeiner Fehlerprüfung liegen"
     assert "MOODLE-TOKEN-HIER-EINTRAGEN" not in visible_strings, "Die Vorlage darf keinen Token-Platzhalter enthalten"
     assert "ALLOW_TOKEN_FILE" in visible_strings, "Dateibasierter Tokenzugriff muss ausdrücklich markiert sein"
-    token_file_actions = [parameters for identifier, parameters in actions if identifier == "is.workflow.actions.documentpicker.open" and parameters.get("WFGetFilePath") == ".env.abhaklisten.txt"]
-    assert token_file_actions and all(parameters.get("WFShowFilePicker") is False for parameters in token_file_actions), "Der Token muss ohne Dateiauswahl aus .env.abhaklisten.txt gelesen werden"
+    token_file_actions = [parameters for identifier, parameters in actions if identifier == "is.workflow.actions.documentpicker.open" and parameters.get("WFGetFilePath") == ".env.moka.txt"]
+    assert token_file_actions and all(parameters.get("WFShowFilePicker") is False for parameters in token_file_actions), "Der Token muss ohne Dateiauswahl aus .env.moka.txt gelesen werden"
     save_actions = [parameters for identifier, parameters in actions if identifier == "is.workflow.actions.documentpicker.save"]
     assert any(parameters.get("WFAskWhereToSave") is False and parameters.get("WFSaveFileOverwrite") is True for parameters in save_actions), "Die Token-Datei muss ohne Rückfrage im Standardordner aktualisiert werden"
     assert "Moodle-Token einrichten" in visible_strings, "Ersteinrichtung muss erklärt werden"

@@ -6,6 +6,7 @@ import uuid
 
 FFFC = "￼"
 actions = []
+TOKEN_FILENAME = ".env.moka.txt"
 
 
 def u(): return str(uuid.uuid4()).upper()
@@ -46,7 +47,9 @@ def load_local_filter(filename):
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(uid, "Ausblendfilter-Datei"))
     return contents
 def save_local_filter(source, filename):
-    uid = u(); add("setitemname", {"WFInput": attachment(source), "WFName": token(filename)}, uid, "Ausblendfilter-Datei benannt")
+    materialized = text(FFFC, "Ausblendfilter Speichertext")
+    actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(source)
+    uid = u(); add("setitemname", {"WFInput": attachment(out(materialized, "Ausblendfilter Speichertext")), "WFName": token(filename)}, uid, "Ausblendfilter-Datei benannt")
     save_file(out(uid, "Ausblendfilter-Datei benannt"), "Ausblendfilter-Datei gespeichert")
 def get(source, key, name):
     uid = u(); add("getvalueforkey", {"WFInput": attachment(source), "WFDictionaryKey": token(key), "WFGetDictionaryValueType": "Value"}, uid, name); return uid
@@ -107,7 +110,7 @@ def stop_if_moodle_error(response_ref, label):
     error_match=u(); add("text.match", {"WFMatchTextPattern": r'"exception"|"errorcode"|invalidparameter|dml_missing_record_exception', "text": token(out(response_text, f"{label} Fehlerprüfung Text"))}, error_match, f"{label} Fehler Treffer")
     error_count=count(out(error_match, f"{label} Fehler Treffer"), f"{label} Fehler Anzahl")
     note("- Moodle-Fehlerantworten werden vor dem Listenaufbau erkannt.\n- Sonst würden Fehlerobjekte als ein Kursabschnitt oder ein Nutzer gezählt.")
-    if_count_positive(out(error_count, f"{label} Fehler Anzahl"), lambda: stop_with_alert("Moodle-Abruf prüfen", label, " konnte nicht geladen werden.\n\nBitte Moodle-Basis und Kurs-ID im Kurzbefehl sowie den persönlichen Token in .env.abhaklisten.txt prüfen.\n\nAntwort:\n", out(response_text, f"{label} Fehlerprüfung Text")))
+    if_count_positive(out(error_count, f"{label} Fehler Anzahl"), lambda: stop_with_alert("Moodle-Abruf prüfen", label, " konnte nicht geladen werden.\n\nBitte Moodle-Basis und Kurs-ID im Kurzbefehl sowie den persönlichen Token in ", TOKEN_FILENAME, " prüfen.\n\nAntwort:\n", out(response_text, f"{label} Fehlerprüfung Text")))
 def invalid_token_count(response_ref, label):
     response_text=text(FFFC, f"{label} Tokenprüfung Text")
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(response_ref)
@@ -232,10 +235,9 @@ def build_activity_status_lists(user_ref, contents_ref, label):
         mod_group=u(); add("conditional", {"GroupingIdentifier":mod_group,"WFControlFlowMode":0,"WFCondition":4,"WFConditionalActionString":"assign","WFInput":if_input(out(mod_text,f"{label} Typ Text"))})
         name=get(var("Repeat Item 2"),"name",f"{label} Name")
         name_text=text(FFFC,f"{label} Name Text"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(name,f"{label} Name"))
-        note("- Die Vorlage wird im Schülerpfad ebenfalls ausgeblendet.\n- Alle anderen Aufgaben werden nach Status einsortiert.")
+        note("- Die Vorlage wird im Schülerpfad ebenfalls ausgeblendet.\n- Der lokale Ausblendfilter wird hier nicht angewendet, damit nachträgliche Korrekturen möglich bleiben.")
         template_group=u(); add("conditional", {"GroupingIdentifier":template_group,"WFControlFlowMode":0,"WFCondition":5,"WFConditionalActionString":"Vorlage","WFInput":if_input(out(name_text,f"{label} Name Text"))})
         cmid=get(var("Repeat Item 2"),"id",f"{label} CMID")
-        hidden_count = hidden_activity_count(out(cmid, f"{label} CMID"), f"{label} Vorgang")
         def append_visible_status_activity():
             pattern = text(FFFC+":1", f"{label} Suchzeile"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(cmid,f"{label} CMID"), ":1")
             match = u(); add("text.match", {"WFMatchTextPattern": token(out(pattern, f"{label} Suchzeile")), "text": token(var(f"{label} Statuszeilen"))}, match, f"{label} Erledigt Treffer")
@@ -245,7 +247,7 @@ def build_activity_status_lists(user_ref, contents_ref, label):
             def add_open_activity():
                 open_label=text("🟥 "+FFFC+" ["+FFFC+"]",f"{label} offener Vorgang"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"]=token("🟥 ",out(name,f"{label} Name")," [",out(cmid,f"{label} CMID"),"]"); add("appendvariable", {"WFVariableName":"Offene Vorgang Auswahltexte Schüler","WFInput":attachment(out(open_label,f"{label} offener Vorgang"))})
             if_count_positive_else(out(done_count, f"{label} Erledigt Anzahl"), add_done_activity, add_open_activity)
-        if_count_positive_else(out(hidden_count, f"{label} Vorgang Ausblendfilter Anzahl"), lambda: None, append_visible_status_activity)
+        append_visible_status_activity()
         add("conditional", {"GroupingIdentifier":template_group,"WFControlFlowMode":2})
         add("conditional", {"GroupingIdentifier":mod_group,"WFControlFlowMode":2})
     def handle_activity_section():
@@ -258,7 +260,7 @@ def main():
 
     note("MoKA – Moodle-Kurzbefehl für Abhaklisten: Vorgänge auswählen, Schülerabschlüsse setzen oder entfernen und bei Bedarf direkt aus einer Vorlage einen neuen Vorgang anlegen.\n- 🟥 ist offen, 🟩 ist erledigt.\n- Der Eintrag ── Erledigt ── ist ein Trenner und wird ignoriert.\n- Nach dem Anlegen eines neuen Vorgangs öffnet sich direkt die Schülerauswahl zum Abhaken.")
     note("Shortcuts generated by Shortcuts Playground. May contain mistakes. Always check the shortcut's actions first.\nVor dem Unterricht einmal in Kurzbefehle prüfen.")
-    note("Konfiguration: Moodle-Basis, Kurs-ID und Debugmodus bleiben in der teilbaren Vorlage sichtbar. Der persönliche Moodle-Token wird beim ersten Start in .env.abhaklisten.txt abgelegt und gehört nicht in den Kurzbefehl.")
+    note("Konfiguration: Moodle-Basis, Kurs-ID und Debugmodus bleiben in der teilbaren Vorlage sichtbar. Der persönliche Moodle-Token wird beim ersten Start in .env.moka.txt abgelegt und gehört nicht in den Kurzbefehl.")
     note("Moodle-Basis/Moodle-Domain im folgenden \"Text\"-Feld eintragen, ohne \"https://\".\nBeispiel: moodle.example.de")
     base=text("MOODLE-BASIS", "Moodle-Basis")
     note("Numerische Moodle-Kurs-ID im folgenden \"Text\"-Feld eintragen. Sie steht in der Kurs-URL hinter id=, zum Beispiel in /course/view.php?id=18.")
@@ -275,8 +277,8 @@ def main():
     stop_if_placeholder(var("Moodle-Basis"), "MOODLE-BASIS", "Moodle-Basis")
     stop_if_placeholder(var("Kurs-ID"), "123", "Kurs-ID")
 
-    note("ALLOW_TOKEN_FILE\n- Der persönliche Moodle-Token wird einmal aus .env.abhaklisten.txt gelesen.\n- Die teilbare Vorlage enthält keinen Token.")
-    token_file = open_file(".env.abhaklisten.txt", "Moodle-Token-Datei")
+    note("ALLOW_TOKEN_FILE\n- Der persönliche Moodle-Token wird einmal aus .env.moka.txt gelesen.\n- Die teilbare Vorlage enthält keinen Token.")
+    token_file = open_file(TOKEN_FILENAME, "Moodle-Token-Datei")
     token_text = text(FFFC, "Moodle-Token-Datei Text")
     actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(out(token_file, "Moodle-Token-Datei"))
     token_matches = token_match(out(token_text, "Moodle-Token-Datei Text"), "Gespeicherter Moodle-Token")
@@ -297,7 +299,7 @@ def main():
             debug_notify("00 Token-Eingabe geprüft", "treffer=", out(entered_match_count, "Eingegebener Moodle-Token Anzahl"))
             entered_token_value = first_match(entered_matches, "Eingegebener Moodle-Token")
             setvar(out(entered_token_value, "Eingegebener Moodle-Token"), "Moodle-Token")
-            named_token_file = set_name(var("Moodle-Token"), ".env.abhaklisten.txt", "Moodle-Token-Datei benannt")
+            named_token_file = set_name(var("Moodle-Token"), TOKEN_FILENAME, "Moodle-Token-Datei benannt")
             save_file(out(named_token_file, "Moodle-Token-Datei benannt"), "Moodle-Token-Datei gespeichert")
         if_count_positive_else(out(entered_match_count, "Eingegebener Moodle-Token Anzahl"), accept_entered_token, lambda: stop_with_alert("Moodle-Token prüfen", "Der eingefügte Text enthält keinen plausiblen Moodle-Token.\n\nBitte den persönlichen Schlüssel vollständig kopieren und den Kurzbefehl erneut starten."))
     if_count_positive_else(out(token_match_count, "Gespeicherter Moodle-Token Anzahl"), use_saved_token, set_up_token)
@@ -321,7 +323,7 @@ def main():
     user_count = count(students_ref, "Nutzer Anzahl")
     debug_notify("02 Nutzer geladen", "nutzer=", out(user_count, "Nutzer Anzahl"))
 
-    note("- Der lokale Ausblendfilter speichert nur Vorgangs-IDs in dieser Kurs-Kopie auf diesem Gerät.\n- Moodle, Schüleransicht und andere Lehrkräfte bleiben unverändert.")
+    note("- Der lokale Ausblendfilter speichert nur Vorgangs-IDs in dieser Kurs-Kopie auf diesem Gerät.\n- Die Anzeige in Moodle bleibt für Schüler und Lehrkräfte unverändert.")
     hidden_activities = load_local_filter(var("Ausblendfilter-Dateiname"))
     setvar(out(hidden_activities, "Ausblendfilter gelesen"), "Lokaler Ausblendfilter")
 
@@ -530,7 +532,7 @@ def main():
     summary_alert("Zusammenfassung", "Vorgang angelegt:\n", out(new_title, "Neuer Vorgang Titel"), "\n\nCMID: ", var("Neuer Vorgang CMID"), "\n\nJetzt Schüler abhaken.")
     run_student_check_for_activity(var("Neuer Vorgang CMID"), out(new_title, "Neuer Vorgang Titel"))
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Vorgänge aufräumen"})
-    note("- Dieser Bereich ändert nur den lokalen Ausblendfilter.\n- Moodle und die Schüleransicht werden nicht verändert.")
+    note("- Dieser Bereich ändert nur den lokalen Ausblendfilter.\n- Die Anzeige in Moodle bleibt für Schüler und Lehrkräfte unverändert.")
     cleanup_menu=u(); add("choosefrommenu", {"GroupingIdentifier":cleanup_menu,"WFControlFlowMode":0,"WFMenuItems":["Manuell aufräumen"],"WFMenuPrompt":"Vorgänge aufräumen"})
     add("choosefrommenu", {"GroupingIdentifier":cleanup_menu,"WFControlFlowMode":1,"WFMenuItemTitle":"Manuell aufräumen"})
     def hide_selected_activity():
@@ -558,12 +560,12 @@ def main():
         cmid=out(match_id(var("Repeat Item"),"Wieder einzublendende Vorgang-ID Treffer","Wieder einzublendende Vorgang-ID"),"Wieder einzublendende Vorgang-ID")
         restored_filter=replace_text(var("Lokaler Ausblendfilter"),r"\["+FFFC+r"\]","","Ausblendfilter nach Wiederherstellung",regex=True); actions[-1]["WFWorkflowActionParameters"]["WFReplaceTextFind"] = token(r"\[",cmid,r"\]")
         setvar(out(restored_filter,"Ausblendfilter nach Wiederherstellung"),"Lokaler Ausblendfilter")
-    note("- Ausgewählte 🚫 Einträge werden ohne weitere Rückfrage lokal wieder eingeblendet.\n- Moodle bleibt dabei unverändert.")
+    note("- Ausgewählte 🚫 Einträge werden ohne weitere Rückfrage lokal wieder eingeblendet.\n- Die Anzeige in Moodle bleibt für Schüler und Lehrkräfte unverändert.")
     loop(out(restore_choices,"Lokal wieder einzublendende Vorgänge"),restore_selected_activity)
     save_local_filter(var("Lokaler Ausblendfilter"), var("Ausblendfilter-Dateiname"))
     hidden_count=count(var("Lokal ausgeblendete Vorgänge"),"Lokal ausgeblendete Vorgänge Anzahl")
     restored_count=count(out(restore_choices,"Lokal wieder einzublendende Vorgänge"),"Lokal wieder eingeblendete Vorgänge Anzahl")
-    add("alert", {"WFAlertActionTitle":token("Vorgangsliste aufgeräumt"),"WFAlertActionMessage":token("Lokal ausgeblendet: ",out(hidden_count,"Lokal ausgeblendete Vorgänge Anzahl"),"\nLokal wieder eingeblendet: ",out(restored_count,"Lokal wieder eingeblendete Vorgänge Anzahl"),"\n\nMoodle und die Schüleransicht bleiben unverändert.")})
+    add("alert", {"WFAlertActionTitle":token("Vorgangsliste aufgeräumt"),"WFAlertActionMessage":token("Lokal ausgeblendet: ",out(hidden_count,"Lokal ausgeblendete Vorgänge Anzahl"),"\nLokal wieder eingeblendet: ",out(restored_count,"Lokal wieder eingeblendete Vorgänge Anzahl"),"\n\nDie Anzeige in Moodle bleibt für Schüler und Lehrkräfte unverändert.")})
     add("choosefrommenu", {"GroupingIdentifier":cleanup_menu,"WFControlFlowMode":2})
     add("choosefrommenu", {"GroupingIdentifier":menu,"WFControlFlowMode":2})
     note("Für jede Auswahl liest core_completion_get_activities_completion_status den Status. Neue Abschlüsse werden mit core_completion_override_activity_completion_status und newstate=1 geschrieben. Vor newstate=0 erscheint Entfernen oder Nicht entfernen.")

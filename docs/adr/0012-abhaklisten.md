@@ -27,7 +27,7 @@ Die drei nicht geheimen Text-Aktionen am Anfang sind sichtbar: Moodle-Basis-URL,
 Kurs-ID und Debugmodus. In die Basis-URL kommt nur der Host, etwa
 `meinmoodle.de`; `https://` und der Pfad `/webservice/rest/server.php` werden
 später intern ergänzt. Der persönliche Token wird beim ersten Start über Moodles
-Schlüssel-Seite abgefragt und als `.env.abhaklisten.txt` gespeichert; er steht nie
+Schlüssel-Seite abgefragt und als `.env.moka.txt` gespeichert; er steht nie
 in der teilbaren Vorlage. Der Debugmodus ist zentral (`1` zeigt die
 Override-Rohantwort, `0` unterdrückt sie).
 
