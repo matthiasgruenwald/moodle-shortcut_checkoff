@@ -194,6 +194,14 @@ def main() -> int:
     assert "Neuer Vorgang Titel für Moodle" in "\n".join(strings(actions[encoded_title_index][1])), "Nur der für Moodle normalisierte Titel darf URL-kodiert werden"
     assert "Schüler Dictionary" not in visible_strings, "Teilnehmerantwort ist eine Liste, kein users-Dictionary"
     assert "users" not in list(dictionary_keys(actions)), "Teilnehmerantwort darf nicht über users gelesen werden"
+    student_urls = [text for text in texts if "core_enrol_get_enrolled_users" in text]
+    assert student_urls and all(
+        "options%5B0%5D%5Bname%5D=sortby" in text
+        and "options%5B0%5D%5Bvalue%5D=lastname" in text
+        and "options%5B1%5D%5Bname%5D=sortdirection" in text
+        and "options%5B1%5D%5Bvalue%5D=ASC" in text
+        for text in student_urls
+    ), "Schülerlisten müssen nach Nachname aufsteigend aus Moodle geladen werden"
     assert "roles.1.shortname" not in list(dictionary_keys(actions)), "Rollen dürfen nicht über einen fragilen Pflichtpfad gelesen werden"
     assert r'"shortname"\s*:\s*"student"' in visible_strings, "Schüler müssen über die Moodle-Rolle student gefiltert werden"
     assert "courses.1.assignments" not in list(dictionary_keys(actions)), "Vorgänge dürfen nicht über den instabilen Aufgabenpfad gelesen werden"
@@ -245,6 +253,8 @@ def main() -> int:
     assert "Mit OK bestätigen." in visible_strings, "Zusammenfassung muss bewusst bestätigt werden"
     assert "Abgehakt:" in visible_strings, "Zusammenfassung muss abgehakte Einträge klar benennen"
     assert "Entfernt:" in visible_strings, "Zusammenfassung muss entfernte Einträge klar benennen"
+    assert "Abgehakt (￼):\n" in visible_strings, "Vorgangszusammenfassung muss die Anzahl abgehakter Schüler im Header zeigen"
+    assert "Entfernt (￼):\n" in visible_strings, "Vorgangszusammenfassung muss die Anzahl entfernter Schüler im Header zeigen"
     assert "Aktiviert:" not in visible_strings, "Zusammenfassung soll nicht mehr Aktiviert sagen"
     assert "Deaktiviert:" not in visible_strings, "Zusammenfassung soll nicht mehr Deaktiviert sagen"
     assert "Aktivierte Schüler Zusammenfassung" in visible_strings, "Vorgangspfad muss aktivierte Schüler zusammenfassen"

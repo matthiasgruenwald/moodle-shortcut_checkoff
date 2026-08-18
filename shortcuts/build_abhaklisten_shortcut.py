@@ -318,7 +318,7 @@ def main():
         contents_url=_url("core_course_get_contents", "", f"{label} URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_course_get_contents&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
         return download(contents_url, f"{label} Antwort")
     def read_students(label="Schüler"):
-        users_url=_url("core_enrol_get_enrolled_users", "", f"{label} URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_enrol_get_enrolled_users&moodlewsrestformat=json&courseid=",var("Kurs-ID"))
+        users_url=_url("core_enrol_get_enrolled_users", "", f"{label} URL"); actions[-1]["WFWorkflowActionParameters"]["WFTextActionText"] = token(var("REST-Endpunkt"),"?wstoken=",var("Moodle-Token"),"&wsfunction=core_enrol_get_enrolled_users&moodlewsrestformat=json&courseid=",var("Kurs-ID"),"&options%5B0%5D%5Bname%5D=sortby&options%5B0%5D%5Bvalue%5D=lastname&options%5B1%5D%5Bname%5D=sortdirection&options%5B1%5D%5Bvalue%5D=ASC")
         return download(users_url, f"{label} Antwort")
     note("- core_course_get_contents wird für die Sichtbarkeit der Kursmodule verwendet.\n- Die versteckte Vorlage wird nicht in Auswahltexte übernommen.")
     contents=read_contents()
@@ -443,8 +443,8 @@ def main():
         note("- Die Zusammenfassung erscheint auch ohne geschriebene Änderungen.\n- Dadurch ist klar, dass der Prüflauf bewusst beendet wurde.")
         if_count_positive_else(
             out(changes_count,"Änderungen Anzahl Zusammenfassung"),
-            lambda: summary_alert("Zusammenfassung", "Vorgang: ", activity_summary_name, "\n\nAbgehakt:\n", var("Aktivierte Schüler Anzeige"), "\n\nEntfernt:\n", var("Deaktivierte Schüler Anzeige")),
-            lambda: summary_alert("Zusammenfassung", "Vorgang: ", activity_summary_name, "\n\nAbgehakt:\n", var("Aktivierte Schüler Anzeige"), "\n\nEntfernt:\n", var("Deaktivierte Schüler Anzeige"), "\n\nKeine Änderung vorgenommen."),
+            lambda: summary_alert("Zusammenfassung", "Vorgang: ", activity_summary_name, "\n\nAbgehakt (", out(activated_students_count,"Aktivierte Schüler Anzahl Zusammenfassung"), "):\n", var("Aktivierte Schüler Anzeige"), "\n\nEntfernt (", out(deactivated_students_count,"Deaktivierte Schüler Anzahl Zusammenfassung"), "):\n", var("Deaktivierte Schüler Anzeige")),
+            lambda: summary_alert("Zusammenfassung", "Vorgang: ", activity_summary_name, "\n\nAbgehakt (", out(activated_students_count,"Aktivierte Schüler Anzahl Zusammenfassung"), "):\n", var("Aktivierte Schüler Anzeige"), "\n\nEntfernt (", out(deactivated_students_count,"Deaktivierte Schüler Anzahl Zusammenfassung"), "):\n", var("Deaktivierte Schüler Anzeige"), "\n\nKeine Änderung vorgenommen."),
         )
 
     note("- Das Startmenü führt direkt zu Vorgängen, Schülern, neuen Vorgängen oder dem lokalen Aufräumen.")
