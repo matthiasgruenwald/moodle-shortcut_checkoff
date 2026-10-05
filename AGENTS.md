@@ -10,7 +10,7 @@ Die fünf Standardlabels bilden die Triage-Rollen ab. Siehe `docs/agents/triage-
 
 ### Domain docs
 
-Single-Context: Das Glossar liegt in `CONTEXT.md`; wichtige Architekturentscheidungen liegen unter `docs/adr/`. Siehe `docs/agents/domain.md`.
+Single-Context: Das Glossar liegt in `GLOSSARY.md`; wichtige Architekturentscheidungen liegen unter `docs/adr/`. Siehe `docs/agents/domain.md`.
 Die Entscheidung für Issue #12 steht in `docs/adr/0012-abhaklisten.md`.
 
 ### Moodle-Webservices

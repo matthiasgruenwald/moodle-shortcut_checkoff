@@ -2,7 +2,7 @@
 
 ## Vor der Arbeit lesen
 
-- `CONTEXT.md` im Repository-Stamm
+- `GLOSSARY.md` im Repository-Stamm
 - passende Entscheidungen unter `docs/adr/`, sobald sie existieren
 
 Fehlende Dateien werden dabei nicht beanstandet. Das Glossar und Architekturentscheidungen entstehen nur bei tatsächlichem Bedarf.
@@ -13,11 +13,11 @@ Dies ist ein Single-Context-Repository:
 
 ```text
 /
-├── CONTEXT.md
+├── GLOSSARY.md
 └── docs/
     └── adr/
 ```
 
 ## Gemeinsame Sprache
 
-In Issues, Vorschlägen, Tests und Dokumentation sind die Begriffe aus `CONTEXT.md` zu verwenden. Neue, noch unklare Begriffe werden mit `/domain-modeling` geschärft. Widersprüche zu bestehenden ADRs werden ausdrücklich benannt.
+In Issues, Vorschlägen, Tests und Dokumentation sind die Begriffe aus `GLOSSARY.md` zu verwenden. Neue, noch unklare Begriffe werden mit `/domain-modeling` geschärft. Widersprüche zu bestehenden ADRs werden ausdrücklich benannt.
